@@ -244,13 +244,13 @@ describe("JournalViewLeaf", () => {
       const view = buildView(VIEW_A, {
         blocks: [
           {
-            id: "11111111-1111-1111-1111-111111111111" as BlockInstanceId,
+            id: "11111111-1111-4111-8111-111111111111" as BlockInstanceId,
             key: "toolbar",
             config: {
-              items: [{ id: "22222222-2222-2222-2222-222222222222", key: "shelf-selector", config: {} }],
+              items: [{ id: "22222222-2222-4222-8222-222222222222", key: "shelf-selector", config: {} }],
             },
           },
-          { id: "33333333-3333-3333-3333-333333333333" as BlockInstanceId, key: "divider", config: {} },
+          { id: "33333333-3333-4333-8333-333333333333" as BlockInstanceId, key: "divider", config: {} },
         ],
       });
       // viewsCoreModule already registers the real toolbar/divider/shelf-selector definitions,
