@@ -81,6 +81,20 @@ export class NotesService {
     return toNote(file);
   }
 
+  #trash(entry: TFile | TFolder, path: VaultPath): AsyncResult<void, NoteDeleteError> {
+    // From 1.15 trashFile resolves false when it left the entry in place — the system trash
+    // refused the move (Obsidian shows its own notice) or the entry is the vault root. Earlier
+    // versions resolve undefined, which is a success: `!removed` would fail every delete there.
+    return AsyncResult.fromPromise<boolean | undefined, NoteDeleteError>(
+      this.#app.fileManager.trashFile(entry),
+      (cause) => new NoteDeleteError(path, cause),
+    ).flatMap((removed) =>
+      removed === undefined || removed
+        ? AsyncResult.ok()
+        : AsyncResult.err(new NoteDeleteError(path, "Obsidian left it in place")),
+    );
+  }
+
   async #ensureFolderExists(path: VaultPath): Promise<void> {
     const segments = path.split("/");
     if (path.endsWith(".md")) segments.pop();
@@ -220,19 +234,13 @@ export class NotesService {
   delete(path: VaultPath): AsyncResult<void, NoteNotFoundError | NoteDeleteError> {
     const file = this.#requireFile(path);
     if (!file.isOk()) return AsyncResult.err(file.error);
-    return AsyncResult.fromPromise(
-      this.#app.fileManager.trashFile(file.value),
-      (cause) => new NoteDeleteError(path, cause),
-    );
+    return this.#trash(file.value, path);
   }
 
   deleteFolder(path: VaultPath): AsyncResult<void, FolderNotFoundError | NoteDeleteError> {
     const folder = this.#app.vault.getFolderByPath(path);
     if (!folder) return AsyncResult.err(new FolderNotFoundError(path));
-    return AsyncResult.fromPromise(
-      this.#app.fileManager.trashFile(folder),
-      (cause) => new NoteDeleteError(path, cause),
-    );
+    return this.#trash(folder, path);
   }
 
   updateFrontmatter(

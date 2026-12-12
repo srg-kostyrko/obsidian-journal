@@ -557,7 +557,7 @@ export function createFakeHost(): FakeHost {
         metadata: metadataWithFrontmatter(existing.metadata, next),
       });
     },
-    async trashFile(file: TFile | TFolder): Promise<void> {
+    async trashFile(file: TFile | TFolder): Promise<boolean> {
       detachChild(file);
       if (file instanceof TFolder) {
         // Obsidian's adapter removes everything under a folder, deepest first, and the vault raises
@@ -587,6 +587,7 @@ export function createFakeHost(): FakeHost {
         dropLinks(file.path);
       }
       vault.emit("delete", file);
+      return true;
     },
   };
 
