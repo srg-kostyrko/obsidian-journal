@@ -3,6 +3,7 @@ import { ref } from "vue";
 
 import type { AnchorString } from "@/calendar";
 import type { JournalConfig, JournalNavBlock } from "@/journals";
+import { isHTMLElement } from "@/ui/dom";
 
 import NavBlockSegment from "./NavBlockSegment.vue";
 
@@ -24,7 +25,7 @@ defineEmits<{ edit: [lineIndex: number, segmentIndex: number] }>();
 // this stays correct if this template's line markup ever changes shape.
 const lineEls = ref<(HTMLElement | null)[]>([]);
 function setLineEl(index: number, el: Element | null): void {
-  lineEls.value[index] = el?.instanceOf(HTMLElement) ? el : null;
+  lineEls.value[index] = isHTMLElement(el) ? el : null;
 }
 </script>
 

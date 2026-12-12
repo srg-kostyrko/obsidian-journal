@@ -40,7 +40,7 @@ async function toggleSection(section: (typeof SECTIONS)[number]): Promise<void> 
 // UiPropertySuggest and FolderInput pass a testid to a wrapper or to the input itself.
 function input(testId: string): HTMLInputElement {
   const element = screen.getByTestId(testId);
-  const found = element.instanceOf(HTMLInputElement) ? element : element.querySelector("input");
+  const found = element instanceof HTMLInputElement ? element : element.querySelector("input");
   if (!found) throw new Error(`${testId} holds no input`);
   return found;
 }

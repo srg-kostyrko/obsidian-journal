@@ -401,6 +401,23 @@ describe("NotesService", () => {
       expectErr(result);
       expect(result.error).toBeInstanceOf(NoteDeleteError);
     });
+
+    it("returns NoteDeleteError when Obsidian reports it left the file in place", async () => {
+      const { service, host } = build();
+      host.putFile(path);
+      vi.spyOn(host.app.fileManager, "trashFile").mockResolvedValueOnce(false);
+      const result = await service.delete(path);
+      expectErr(result);
+      expect(result.error).toBeInstanceOf(NoteDeleteError);
+    });
+
+    it("succeeds when trashFile resolves undefined, as it does before Obsidian 1.15", async () => {
+      const { service, host } = build();
+      host.putFile(path);
+      vi.spyOn(host.app.fileManager, "trashFile").mockResolvedValueOnce(undefined as unknown as boolean);
+      const result = await service.delete(path);
+      expectOk(result);
+    });
   });
 
   describe("deleteFolder", () => {
@@ -444,6 +461,15 @@ describe("NotesService", () => {
       const { service, host } = build();
       host.putFolder("Daily/2026");
       vi.spyOn(host.app.fileManager, "trashFile").mockRejectedValueOnce(new Error("io"));
+      const result = await service.deleteFolder("Daily/2026" as VaultPath);
+      expectErr(result);
+      expect(result.error).toBeInstanceOf(NoteDeleteError);
+    });
+
+    it("returns NoteDeleteError when Obsidian reports it left the folder in place", async () => {
+      const { service, host } = build();
+      host.putFolder("Daily/2026");
+      vi.spyOn(host.app.fileManager, "trashFile").mockResolvedValueOnce(false);
       const result = await service.deleteFolder("Daily/2026" as VaultPath);
       expectErr(result);
       expect(result.error).toBeInstanceOf(NoteDeleteError);

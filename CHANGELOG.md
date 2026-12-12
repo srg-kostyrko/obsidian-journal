@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Bug Fixes
+
+- Bulk add with **Merge** now tells you when Obsidian could not delete the source note. If moving it to the system trash fails, Obsidian 1.15 and later shows its own notice and leaves the note where it is; the bulk add log used to report the merge alone, and now follows it with a failure naming the note it could not delete, so you know a copy of the content is still in the source folder. The content has already been appended to the connected note by then, so delete the source note yourself rather than running the merge again.
+
 ## [3.8.0] - 2026-11-28
 
 ### Features

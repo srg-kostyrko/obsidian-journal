@@ -1,6 +1,8 @@
 import { useSortable } from "@vueuse/integrations/useSortable";
 import { ref, type Ref } from "vue";
 
+import { isHTMLElement } from "@/ui/dom";
+
 export interface SortableListOptions {
   // Sharing a group name across multiple useSortableList calls lets items cross between
   // their containers; omit it to keep a list self-contained (the original behavior).
@@ -21,9 +23,9 @@ export interface SortableListOptions {
 }
 
 function idsInDomOrder(container: HTMLElement): string[] {
-  return Array.from(container.children, (child) =>
-    child.instanceOf(HTMLElement) ? child.dataset.id : undefined,
-  ).filter((id): id is string => id !== undefined);
+  return Array.from(container.children, (child) => (isHTMLElement(child) ? child.dataset.id : undefined)).filter(
+    (id): id is string => id !== undefined,
+  );
 }
 
 export function useSortableList<T extends { id: string }>(
