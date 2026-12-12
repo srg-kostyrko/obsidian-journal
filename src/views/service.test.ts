@@ -497,7 +497,7 @@ describe("ViewsService", () => {
       expectOk(b);
       const result = await service.setBlockOrder(created.value, [
         a.value,
-        "cccccccc-cccc-cccc-cccc-cccccccccccc" as BlockInstanceId,
+        "cccccccc-cccc-4ccc-8ccc-cccccccccccc" as BlockInstanceId,
       ]);
       expectOk(result);
       const ids = repo.get(created.value).match({ some: (v) => v.blocks.map((x) => x.id), none: () => [] });

@@ -15,7 +15,7 @@ import { provideViewPreviewContext } from "./preview-view-context";
 
 import type { ViewId } from "../config";
 
-const viewId = "11111111-1111-1111-1111-111111111111" as ViewId;
+const viewId = "11111111-1111-4111-8111-111111111111" as ViewId;
 
 const Child = defineComponent({
   setup() {

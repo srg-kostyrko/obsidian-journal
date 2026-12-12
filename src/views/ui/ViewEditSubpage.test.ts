@@ -22,7 +22,7 @@ import ViewEditSubpage from "./ViewEditSubpage.vue";
 
 import type { View, ViewId } from "../config";
 
-const viewId = "11111111-1111-1111-1111-111111111111" as ViewId;
+const viewId = "11111111-1111-4111-8111-111111111111" as ViewId;
 
 async function setup(viewOverrides: Partial<View> = {}) {
   const harness = await testContainer({

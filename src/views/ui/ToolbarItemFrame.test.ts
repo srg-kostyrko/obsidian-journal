@@ -12,7 +12,7 @@ import ToolbarItemFrame from "./ToolbarItemFrame.vue";
 import type { BlockInstanceId } from "../config";
 import type { ToolbarItemDefinition } from "../define-toolbar-item";
 
-const itemId = "11111111-1111-1111-1111-aaaaaaaaaaaa" as BlockInstanceId;
+const itemId = "11111111-1111-4111-8111-aaaaaaaaaaaa" as BlockInstanceId;
 
 const definition = buildToolbarItemDefinition("button", {
   component: { render: () => h("span", "PREVIEW") },
