@@ -1,6 +1,8 @@
 import { useResizeObserver } from "@vueuse/core";
 import { computed, onMounted, onUpdated, readonly, ref, type Ref } from "vue";
 
+import { isHTMLElement } from "@/ui/dom";
+
 // Set on the row for the duration of a read; the rule that sizes each column to its own content
 // lives beside the layout it belongs to, in NavigationCodeBlock.vue.
 const MEASURING_CLASS = "nav-view--measuring";
@@ -17,7 +19,7 @@ export function useStackWhenTight(row: Ref<HTMLElement | undefined>): Readonly<R
   const stacked = ref(false);
 
   function neededWidth(el: HTMLElement): number {
-    const columns = [...el.children].filter((child): child is HTMLElement => child.instanceOf(HTMLElement));
+    const columns = [...el.children].filter((child) => isHTMLElement(child));
     // Size every column to its own content for the duration of the read, whatever the row is doing
     // right now, so the answer can never depend on the decision it feeds.
     el.classList.add(MEASURING_CLASS);
