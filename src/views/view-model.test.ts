@@ -11,8 +11,8 @@ import { ViewsViewModel } from "./view-model";
 
 import type { View, ViewId } from "./config";
 
-const ID_A = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
-const ID_B = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
+const ID_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const ID_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 
 async function buildHarness(views: Record<string, View> = {}): Promise<TestHarness> {
   return testContainer({

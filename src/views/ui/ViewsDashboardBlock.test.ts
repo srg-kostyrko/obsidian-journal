@@ -39,8 +39,8 @@ describe("ViewsDashboardBlock", () => {
   });
 
   it("lists each view sorted by name", async () => {
-    const id1 = "11111111-1111-1111-1111-111111111111";
-    const id2 = "22222222-2222-2222-2222-222222222222";
+    const id1 = "11111111-1111-4111-8111-111111111111";
+    const id2 = "22222222-2222-4222-8222-222222222222";
     const { harness } = await setup({
       [id1]: buildView(id1, { name: "Zeta" }),
       [id2]: buildView(id2, { name: "Alpha" }),
@@ -60,7 +60,7 @@ describe("ViewsDashboardBlock", () => {
   });
 
   it("pushes the edit subpage when open is clicked", async () => {
-    const id = "11111111-1111-1111-1111-111111111111";
+    const id = "11111111-1111-4111-8111-111111111111";
     const { harness } = await setup({ [id]: buildView(id, { name: "Weekly" }) });
     mount(harness);
     const ui = harness.resolve(SettingsUiService);
@@ -71,7 +71,7 @@ describe("ViewsDashboardBlock", () => {
   });
 
   it("clones the view when clone is clicked", async () => {
-    const id = "11111111-1111-1111-1111-111111111111";
+    const id = "11111111-1111-4111-8111-111111111111";
     const { harness } = await setup({ [id]: buildView(id, { name: "Weekly" }) });
     mount(harness);
     const repository = harness.resolve(ViewsRepository);
@@ -81,7 +81,7 @@ describe("ViewsDashboardBlock", () => {
   });
 
   it("invokes DeleteViewFlow when delete is clicked", async () => {
-    const id = "11111111-1111-1111-1111-111111111111";
+    const id = "11111111-1111-4111-8111-111111111111";
     const { harness } = await setup({ [id]: buildView(id, { name: "Weekly" }) });
     mount(harness);
     const spy = vi.spyOn(harness.resolve(Flows), "invoke").mockReturnValue({ tap: () => undefined } as never);
