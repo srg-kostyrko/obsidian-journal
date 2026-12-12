@@ -45,14 +45,11 @@ export default defineConfig(({ mode }) => ({
     target: "esnext",
     sourcemap: isWatch && "inline",
     minify: !isWatch,
-    commonjsOptions: {
-      ignoreTryCatch: false,
-    },
     lib: {
       entry: fileURLToPath(new URL("./src/main.ts", import.meta.url)),
       formats: ["cjs"],
     },
-    rollupOptions: {
+    rolldownOptions: {
       // Paraglide only warns when it cannot load its plugin, then emits no messages and the
       // build still succeeds; every message import then reads undefined and the plugin fails
       // to load in Obsidian. Vite's handler only prints an "error" level, so throw.
