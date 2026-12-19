@@ -1,0 +1,165 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { NoteMetadataService, NoteNotFoundError, NotesService, type VaultPath } from "@/infrastructure/host";
+import { FakeNoteMetadataService, FakeNotesService } from "@/infrastructure/host/testing";
+import { overrideWith, testContainer } from "@/testing";
+
+import { journalsCoreModule } from "../module";
+
+import { classifyRoutineValue, RoutineValueService, type RoutineValue } from "./values";
+
+import type { Routine, RoutineId } from "./config";
+
+const PATH = "daily/2026-08-01.md" as VaultPath;
+
+const mood: Routine = {
+  id: "r_mood" as RoutineId,
+  name: "Mood",
+  frontmatterKey: "mood",
+  kind: "rating",
+  start: 1,
+  end: 5,
+  labels: {},
+};
+const slept: Routine = { id: "r_slept" as RoutineId, name: "Slept", frontmatterKey: "slept", kind: "check" };
+const weight: Routine = {
+  id: "r_weight" as RoutineId,
+  name: "Weight",
+  frontmatterKey: "weight",
+  kind: "number",
+  unit: "kg",
+};
+
+const recorded = (value: number | "done" | "missed"): RoutineValue => ({ kind: "recorded", value });
+const invalid = (raw: unknown): RoutineValue => ({ kind: "invalid", raw });
+const absent: RoutineValue = { kind: "absent" };
+
+describe("classifyRoutineValue", () => {
+  it.each<[string, Routine, Record<string, unknown>, RoutineValue]>([
+    ["rating in range", mood, { mood: 3 }, recorded(3)],
+    ["rating lower bound", mood, { mood: 1 }, recorded(1)],
+    ["rating upper bound", mood, { mood: 5 }, recorded(5)],
+    ["rating key absent", mood, {}, absent],
+    ["rating above the scale", mood, { mood: 6 }, invalid(6)],
+    ["rating below the scale", mood, { mood: 0 }, invalid(0)],
+    ["rating fractional", mood, { mood: 2.5 }, invalid(2.5)],
+    ["rating as a string", mood, { mood: "4" }, invalid("4")],
+    ["rating null", mood, { mood: null }, invalid(null)],
+    ["rating empty string", mood, { mood: "" }, invalid("")],
+    ["check done", slept, { slept: "done" }, recorded("done")],
+    ["check missed", slept, { slept: "missed" }, recorded("missed")],
+    ["check boolean", slept, { slept: true }, invalid(true)],
+    ["check number", slept, { slept: 7 }, invalid(7)],
+    ["check wrong case", slept, { slept: "Done" }, invalid("Done")],
+    ["check unknown word", slept, { slept: "skipped" }, invalid("skipped")],
+    ["number fractional", weight, { weight: 7.5 }, recorded(7.5)],
+    ["number negative", weight, { weight: -2 }, recorded(-2)],
+    ["number zero", weight, { weight: 0 }, recorded(0)],
+    ["number as a string", weight, { weight: "7" }, invalid("7")],
+    ["number NaN", weight, { weight: NaN }, invalid(NaN)],
+    ["number Infinity", weight, { weight: Infinity }, invalid(Infinity)],
+  ])("%s", (_, routine, properties, expected) => {
+    expect(classifyRoutineValue(routine, properties)).toEqual(expected);
+  });
+
+  it("treats a key holding undefined as present", () => {
+    expect(classifyRoutineValue(mood, { mood: undefined })).toEqual(invalid(undefined));
+  });
+
+  it("does not read inherited properties", () => {
+    expect(classifyRoutineValue({ ...mood, frontmatterKey: "toString" }, {})).toEqual(absent);
+  });
+});
+
+async function setup(properties?: Record<string, unknown>) {
+  const notes = new FakeNotesService();
+  const metadata = new FakeNoteMetadataService();
+  const harness = await testContainer({
+    modules: [journalsCoreModule],
+    overrides: [
+      overrideWith(NotesService, notes as unknown as NotesService),
+      overrideWith(NoteMetadataService, metadata as unknown as NoteMetadataService),
+    ],
+  });
+  if (properties) {
+    notes.seed(PATH, "", properties);
+    metadata.setMetadata(PATH, { title: "2026-08-01", tags: [], properties });
+  }
+  return { notes, metadata, service: harness.resolve(RoutineValueService) };
+}
+
+describe("RoutineValueService", () => {
+  it("reads absent for a note with no metadata", async () => {
+    const { service } = await setup();
+    expect(service.read(PATH, mood)).toEqual(absent);
+  });
+
+  it("reads the stored value", async () => {
+    const { service } = await setup({ mood: 4 });
+    expect(service.read(PATH, mood)).toEqual(recorded(4));
+  });
+
+  it("set writes the value under the property name", async () => {
+    const { service, notes } = await setup({ other: "kept" });
+    const result = await service.set(PATH, mood, 4);
+    expect(result.isOk()).toBe(true);
+    expect(notes.frontmatterOf(PATH)).toEqual({ other: "kept", mood: 4 });
+  });
+
+  it("set overwrites an invalid stored value", async () => {
+    const { service, notes } = await setup({ mood: "4" });
+    await service.set(PATH, mood, 4);
+    expect(notes.frontmatterOf(PATH)?.mood).toBe(4);
+  });
+
+  it("set of the value already recorded writes nothing", async () => {
+    const { service, notes } = await setup({ mood: 4 });
+    const spy = vi.spyOn(notes, "updateFrontmatter");
+    const result = await service.set(PATH, mood, 4);
+    expect(result.isOk()).toBe(true);
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("set writes when the stored value differs", async () => {
+    const { service, notes } = await setup({ slept: "done" });
+    await service.set(PATH, slept, "missed");
+    expect(notes.frontmatterOf(PATH)?.slept).toBe("missed");
+  });
+
+  it("clear removes the key rather than nulling it", async () => {
+    const { service, notes } = await setup({ mood: 4, other: 1 });
+    const result = await service.clear(PATH, mood);
+    expect(result.isOk()).toBe(true);
+    expect(notes.frontmatterOf(PATH)).toEqual({ other: 1 });
+    expect(Object.hasOwn(notes.frontmatterOf(PATH) ?? {}, "mood")).toBe(false);
+  });
+
+  it("clear removes an invalid stored value", async () => {
+    const { service, notes } = await setup({ mood: "4" });
+    await service.clear(PATH, mood);
+    expect(notes.frontmatterOf(PATH)).toEqual({});
+  });
+
+  it("clear of an absent key writes nothing", async () => {
+    const { service, notes } = await setup({ other: 1 });
+    const spy = vi.spyOn(notes, "updateFrontmatter");
+    const result = await service.clear(PATH, mood);
+    expect(result.isOk()).toBe(true);
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("set on a missing file fails with NoteNotFoundError", async () => {
+    const { service } = await setup();
+    const result = await service.set(PATH, mood, 4);
+    expect(result.isErr() && result.error).toBeInstanceOf(NoteNotFoundError);
+  });
+
+  it("reads the new value once the metadata cache catches up", async () => {
+    const { service, notes, metadata } = await setup({});
+    metadata.setMetadata(PATH, { title: "2026-08-01", tags: [], properties: {} });
+    await service.set(PATH, mood, 2);
+    expect(service.read(PATH, mood)).toEqual(absent);
+    metadata.setMetadata(PATH, { title: "2026-08-01", tags: [], properties: notes.frontmatterOf(PATH) ?? {} });
+    expect(service.read(PATH, mood)).toEqual(recorded(2));
+  });
+});
