@@ -1,4 +1,5 @@
 import { reservedFrontmatterKeys } from "../config";
+import { DEFAULT_NOTELET_COUNTER_KEY } from "../notelets/config";
 
 import type { JournalConfig } from "../config";
 import type { RoutineId } from "./config";
@@ -16,6 +17,8 @@ export function takenRoutineKeys(config: JournalConfig, exceptId?: RoutineId): s
       type.counter.frontmatterKey,
       ...type.prompts.map((prompt) => prompt.frontmatterKey),
     ]),
+    // A notelet type added later takes this counter key unasked.
+    DEFAULT_NOTELET_COUNTER_KEY,
     ...config.numbering.sources.map((source) => source.frontmatterKey),
     ...reservedFrontmatterKeys(config),
     ...routineKeys({ routines: config.routines.filter((routine) => routine.id !== exceptId) }),

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { DEFAULT_NOTELET_COUNTER_KEY } from "../notelets/config";
 import { buildNoteletType, fixedJournal } from "../testing";
 
 import { routineKeys, takenRoutineKeys } from "./keys";
@@ -58,6 +59,11 @@ describe("takenRoutineKeys", () => {
       },
     );
     expect(takenRoutineKeys(withType)).toEqual(expect.arrayContaining(["feeling", "meeting-index"]));
+  });
+
+  it("holds the default notelet counter key even before any notelet type exists", () => {
+    const noTypes = fixedJournal("daily", { type: "day" }, { notelets: {} });
+    expect(takenRoutineKeys(noTypes)).toContain(DEFAULT_NOTELET_COUNTER_KEY);
   });
 
   it("leaves out the routine being edited", () => {

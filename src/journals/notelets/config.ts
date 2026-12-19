@@ -24,13 +24,15 @@ const noteletCounterSchema = v.object({
   frontmatterKey: v.pipe(v.string(), v.minLength(1), climb("notelets already carry their index under this key")),
 });
 
+export const DEFAULT_NOTELET_COUNTER_KEY = "journal-notelet-index";
+
 export const noteletTypeSchema = v.object({
   id: v.optional(typeIdSchema, "" as TypeId),
   name: v.optional(v.pipe(v.string(), v.minLength(1)), "Notelet"),
   folder: v.optional(v.string(), ""),
   nameTemplate: v.optional(v.string(), "{{journal_name}} {{notelet_index}}"),
   templates: v.optional(v.array(v.string()), []),
-  counter: v.optional(noteletCounterSchema, () => ({ enabled: true, frontmatterKey: "journal-notelet-index" })),
+  counter: v.optional(noteletCounterSchema, () => ({ enabled: true, frontmatterKey: DEFAULT_NOTELET_COUNTER_KEY })),
   confirmCreation: v.optional(v.boolean(), false),
   prompts: v.optional(promptsSchema, () => []),
 });
@@ -51,7 +53,7 @@ export function noteletTypeDefaults(id: string, raw?: unknown): NoteletType {
     folder: "",
     nameTemplate: "{{journal_name}} {{notelet_index}}",
     templates: [],
-    counter: { enabled: true, frontmatterKey: "journal-notelet-index" },
+    counter: { enabled: true, frontmatterKey: DEFAULT_NOTELET_COUNTER_KEY },
     confirmCreation: false,
     prompts: [],
   };

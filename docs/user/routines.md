@@ -31,7 +31,9 @@ A **Check** routine has no settings of its own.
 A property name can't be one that another routine of the journal, one of its questions, one of its
 [numbering digits](/journals#sequential-numbers), a question or the number property of one of its
 [notelet types](/notelets), or one of the journal's own [properties](/journals#frontmatter) —
-`journal`, its date properties and its notelet type property — already uses. The same holds the
+`journal`, its date properties and its notelet type property — already uses. `journal-notelet-index`
+is never available, even on a journal with no notelet types: it is the number property every new
+notelet type starts with. The same holds the
 other way round: a question, digit, notelet type's question or number property, or date property
 can't take a routine's property name.
 
