@@ -15,6 +15,7 @@ export interface StoredJournal {
   decorations?: { mode?: string }[];
   navBlock?: { lines?: { template?: string }[][] };
   notelets?: Record<string, { name?: string; confirmCreation?: boolean }>;
+  routines?: { name?: string; frontmatterKey?: string; kind?: string }[];
 }
 
 export interface StoredShelf {

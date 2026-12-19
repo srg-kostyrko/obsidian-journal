@@ -15,6 +15,7 @@ import {
   openShelfSubpage,
   pickModalIcon,
   pickModalProperty,
+  selectModalDropdownByLabel,
   selectModalOption,
   selectModalSelect,
   setModalRowText,
@@ -879,6 +880,32 @@ describe("settings", () => {
         expect(settled.cell.height).toBeCloseTo(settled.cell.width, 0);
         expectSameBox(settled);
       });
+    });
+  });
+
+  // Like the property condition above, this is the only check against Obsidian's real registry:
+  // the unit fake answers the way we assume metadataTypeManager does.
+  describe("routines", () => {
+    it("warns when the picked property's type conflicts with the routine's kind", async () => {
+      await seedNote("props/mood.md", "---\nmood: great\n---\n");
+      await openJournalSubpage("core", "daily");
+      await expandSection(m.journal_routine_section_title());
+      await clickIcon(m.journal_routine_add());
+      await waitForModalOpen();
+
+      await setModalRowText(m.journal_routine_name(), "Mood");
+      await selectModalDropdownByLabel(m.journal_routine_kind(), "rating");
+      await pickModalProperty("mood");
+
+      await expect($(".modal-container .routine-form-warning")).toHaveText(
+        m.journal_routine_type_conflict({ property: "mood", type: "text" }),
+      );
+
+      await submitModal();
+      await waitForSettings((s) => {
+        const routine = s.journals?.daily?.routines?.[0];
+        return routine?.frontmatterKey === "mood" && routine.kind === "rating";
+      }, "routine with a conflicting property type not persisted");
     });
   });
 
