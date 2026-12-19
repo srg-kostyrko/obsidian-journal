@@ -2513,16 +2513,16 @@
     {
       "declarations": ["input mode"],
       "selectors": ["mode"],
-      "match": { "mode=add": "Додати рутину", "mode=edit": "Змінити рутину" }
+      "match": { "mode=add": "Додати звичку", "mode=edit": "Змінити звичку" }
     }
   ],
   "journal_routine_name": "Назва",
-  "journal_routine_name_required": "Введіть назву рутини.",
+  "journal_routine_name_required": "Введіть назву звички.",
   "journal_routine_property": "Назва властивості",
   "journal_routine_scale_end": "Шкала закінчується на",
   "journal_routine_scale_invalid": "Шкала має закінчуватися вище за початок і містити не більше {max} балів.",
   "journal_routine_scale_start": "Шкала починається з",
-  "journal_routine_type_conflict": "Obsidian уже вважає «{property}» типом {type}, а ця рутина записує інші значення.",
+  "journal_routine_type_conflict": "Obsidian уже вважає «{property}» типом {type}, а ця звичка записує інші значення.",
   "journal_routine_unit": "Одиниця",
   "journal_sequence_count_min": "Введіть 2 або більше.",
   "journal_sequence_digit_add": "Додати розряд",

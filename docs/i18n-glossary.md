@@ -63,12 +63,15 @@ everything below. Adding a locale or a new domain noun means extending it there.
 | **status**      | Status           | estado        | état          | stato        | ステータス       | 상태       | estado           | статус        | статус         | 状态        |
 | **checkbox**    | Kontrollkästchen | casilla       | case à cocher | casella      | チェックボックス | 체크박스   | caixa de seleção | чекбокс       | чекбокс        | 复选框      |
 | **tag**         | Tag              | etiqueta      | étiquette     | tag          | タグ             | 태그       | tag              | тег           | тег            | 标签        |
+| **routine**     | Routine          | rutina        | routine       | routine      | ルーティン       | 루틴       | rotina           | привычка      | звичка         | 习惯        |
 
 Grammatical gender, where it decides agreement: `Journal` n. / `Notiz` f. / `Regal` n.
 (de) · `diario` m. / `nota` f. / `estante` m. (es) · `journal` m. / `note` f. /
 `étagère` f. (fr) · `diario` m. / `nota` f. / `scaffale` m. (it) · `diário` m. /
 `nota` f. / `prateleira` f. (pt) · `журнал` m. / `заметка` f. / `полка` f. (ru) ·
 `журнал` m. / `нотатка` f. / `полиця` f. / `представлення` n. / `оформлення` n. (uk).
+`Routine` f. (de) · `rutina` f. (es) · `routine` f. (fr, it) · `rotina` f. (pt) ·
+`привычка` f. (ru) · `звичка` f. (uk).
 
 ## Notes on the picks
 
@@ -140,6 +143,18 @@ Grammatical gender, where it decides agreement: `Journal` n. / `Notiz` f. / `Reg
   year where the plugin means `trimestre`. The same word is also the ordinal "fourth",
   which the date condition's "4th Thursday" needs, so the checker allows it under
   `decoration_condition_date_describe_weekday_of_month` only.
+- **`routine`.** A value the user records about a period by choice — a mood rating, a
+  done/missed check, a number. Two wrong senses are in reach: the programming subroutine, and
+  routine as **drudgery**. The European locales, ja and ko keep their own word for routine,
+  which carries the "regular practice" sense in everyday use (ja ルーティン, as in
+  モーニングルーティン; ko 루틴 likewise), and the checker bans each locale's subroutine word
+  (ja ルーチン is that one). **ru/uk** `рутина` is the drudgery sense first, so both use the
+  word habit trackers use — `привычка` / `звичка`, "habit" — and `рутин` is banned outright.
+  **zh** has no neutral calque: 例程 is the programming routine and 例行公事 / 例行事项 read as
+  perfunctory chores, so it uses 习惯, the habit-tracker word (习惯打卡), and bans `例行`. The
+  cost of the habit reading in ru/uk/zh is that a mood rating is not quite a habit; it was
+  judged closer than any word naming a measurement, which would lose the "kept on purpose"
+  sense. All eleven picks are agent choices, not native-verified.
 
 ## Literal tokens
 
@@ -398,6 +413,12 @@ Be precise about what that pass was, because "reviewed" overstates it for nine o
   `ui_color_theme_variable_label` wording for "CSS variable". `journal_edit_code_block_copied`
   was renamed `common_copied_to_clipboard`, its values unchanged, when the copy box moved to a
   shared component. Not native-verified.
+- The `journal_routine_*` keys — the add/edit routine modal — were translated by an agent
+  working from this file, with each locale's canonical **property** term and the **routine**
+  row above (ru/uk/zh moved from `рутина` / 例行事项 to the habit word when the row was
+  added). Not native-verified. Worth a native eye: whether the habit word reads naturally on
+  a mood rating in ru/uk/zh, and ko's `을(를)` / `(으)로` particle forms around the
+  `{property}` and `{type}` placeholders in `journal_routine_type_conflict`.
 - **uk** was reviewed by a native speaker, apart from the agent-translated additions
   noted below. It is the only locale where the rest of the output was verified by
   someone who reads the language.
