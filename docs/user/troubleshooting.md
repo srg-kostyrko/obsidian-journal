@@ -122,9 +122,9 @@ none to offer. Put the journals on one shelf — see
 ## A code block shows nothing, or an error
 
 - **Nothing at all, or plain code.** The fence name is wrong — `journal-nav`, `calendar-timeline`,
-  `journals-home`, `journal-notelets` — or the note is open in Obsidian's Source mode, which shows code
+  `journals-home`, `journal-notelets`, `journal-tasks`, `journal-routines` — or the note is open in Obsidian's Source mode, which shows code
   blocks as plain text. Switch to Live Preview or Reading view.
-- **"Note is not connected to a journal".** Navigation and notelet blocks read their journal from the
+- **"Note is not connected to a journal".** Navigation, notelet, task and routine blocks read their journal from the
   note they sit in. Connect the note, or use them only in journal notes.
 - **A message about options.** An option name the block does not know is listed above the block, and a
   value it does not understand falls back to the default — except in `journal-tasks`, which shows an

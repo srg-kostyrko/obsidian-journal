@@ -29,8 +29,9 @@ to open its control:
   one and with its number otherwise.
 - A **Check** shows **Done** and **Missed**.
 - A **Number** shows a field, followed by the unit if the routine has one. Press Enter to save
-  the number, or move focus away from the field after changing it. Anything that is not a number
-  keeps the field open and marks it as invalid.
+  the number, or move focus away from the field after changing it. Where the keyboard offers only a
+  comma, `7,5` is read as 7.5; a comma next to a point (`1,000.5`) or two commas are not numbers.
+  Anything that is not a number keeps the field open and marks it as invalid.
 
 Choosing a button saves the value and closes the control. The current value's button is highlighted.
 Press Escape to close the control without saving. **Clear** appears once the note has a value for the
@@ -42,12 +43,13 @@ The block has two options:
 - `layout` — `rows` lists one routine per line; `inline` flows them side by side and opens a
   routine's control on a line of its own. `rows` is the default.
 - `routines` — the property names of the routines to show, in the order given. Leave it out to show
-  every routine of the journal, in the order of the journal's settings.
+  every routine of the journal, in the order of the journal's settings. A property name listed twice
+  is shown once.
 
 `routines` is matched by property name, not by routine name. A name that matches no routine of the
 journal appears as "Unknown routine: " followed by that name, so a block that still names a property
 you renamed shows it instead of silently dropping it. A journal with no routines shows a note saying
-so.
+so, unless the block names properties, which are then listed as unknown.
 
 The block needs a note that a journal manages. In any other note, in a [notelet](/notelets) and in a
 template file, it reads "Note is not connected to a journal" and records nothing.
