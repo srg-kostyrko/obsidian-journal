@@ -113,6 +113,14 @@ describe("journal routine repair on load", () => {
     expect(journal.routines).toEqual([meditated(), sleep()]);
   });
 
+  it("a journal whose only routine is bad keeps no routine and every other field", async () => {
+    const stored = withRoutines([]);
+
+    const journal = await loadJournal(withRoutines([{ ...mood(), start: 3, end: 3 }]));
+
+    expect(journal).toEqual(stored);
+  });
+
   it("unreadable labels reset to none, keeping the routine", async () => {
     const journal = await loadJournal(withRoutines([{ ...mood(), labels: 5 }, sleep()]));
 

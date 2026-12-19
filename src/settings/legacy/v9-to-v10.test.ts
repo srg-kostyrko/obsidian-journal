@@ -22,13 +22,12 @@ describe("v9ToV10Migration", () => {
     expect(v9ToV10Migration.migrate(raw)).toEqual(before);
   });
 
-  it("migrates a version-9 root to version 10 with nothing else changed", () => {
+  it("migrates a version-9 root to the current version with nothing else changed", () => {
     const raw = { version: 9, journals: { daily: { prompts: [] } }, calendar: { decorations: [] } };
 
     const result = runMigrations(structuredClone(raw), legacyMigrations, CURRENT_VERSION);
 
-    expect(CURRENT_VERSION).toBe(10);
-    expect(result.isOk() ? result.value : undefined).toEqual({ ...raw, version: 10 });
+    expect(result.isOk() ? result.value : undefined).toEqual({ ...raw, version: CURRENT_VERSION });
   });
 
   it("makes a version-9 reader refuse a version-10 file instead of loading and saving over it", () => {
