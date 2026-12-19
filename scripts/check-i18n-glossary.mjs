@@ -228,7 +228,7 @@ const GLOSSARY = {
     { term: "move", banned: /(?<!\p{L})двигаться(?!\p{L})/iu, use: "переместить" },
     { term: "item", banned: /(?<!\p{L})предмет\p{L}*/iu, use: "элемент" },
     // "рутина" is drudgery in Russian, not a practice anyone keeps on purpose.
-    { term: "routine", banned: /рутин/i, use: "привычка" },
+    { term: "routine", banned: /рутин/i, use: "трекер" },
   ],
   uk: [
     { term: "task", banned: /(?<!\p{L})(задач\p{L}*|таск\p{L}*)(?!\p{L})/iu, use: "завдання" },
@@ -254,7 +254,7 @@ const GLOSSARY = {
     { term: "condition", banned: /хвороб/i, use: "умова" },
     { term: "startup", banned: /стартап/i, use: "запуск" },
     // "рутина" is drudgery in Ukrainian, not a practice anyone keeps on purpose.
-    { term: "routine", banned: /рутин/i, use: "звичка" },
+    { term: "routine", banned: /рутин/i, use: "трекер" },
   ],
   zh: [
     { term: "task", banned: /任務|工作项/u, use: "任务" },
@@ -281,7 +281,7 @@ const GLOSSARY = {
     // Obsidian's own tab menu says 锁定; 固定 stays legal elsewhere, where it means fixed.
     { term: "pin", banned: /固定/, use: "锁定", only: /(^|_)pin(ned)?(_|$)/ },
     // 例程 is a programming routine; 例行公事 and 例行事项 read as perfunctory chores.
-    { term: "routine", banned: /例程|例行/, use: "习惯" },
+    { term: "routine", banned: /例程|例行/, use: "追踪项" },
   ],
 };
 

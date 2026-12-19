@@ -2655,9 +2655,9 @@
   "bulk_add_date_format_required": "Формат даты обязателен.",
   "journal_rename_modal_same_as_current_error": "Введите другое название.",
   "journal_rename_modal_title": "Переименовать {name}",
-  "journal_routine_add": "Добавить привычку",
-  "journal_routine_delete": "Удалить привычку",
-  "journal_routine_edit": "Изменить привычку",
+  "journal_routine_add": "Добавить трекер",
+  "journal_routine_delete": "Удалить трекер",
+  "journal_routine_edit": "Изменить трекер",
   "journal_routine_kind": "Тип",
   "journal_routine_kind_option": [
     {
@@ -2671,19 +2671,19 @@
     {
       "declarations": ["input mode"],
       "selectors": ["mode"],
-      "match": { "mode=add": "Добавить привычку", "mode=edit": "Изменить привычку" }
+      "match": { "mode=add": "Добавить трекер", "mode=edit": "Изменить трекер" }
     }
   ],
   "journal_routine_name": "Название",
-  "journal_routine_name_required": "Введите название привычки.",
+  "journal_routine_name_required": "Введите название трекера.",
   "journal_routine_property": "Название свойства",
   "journal_routine_scale_end": "Шкала заканчивается на",
   "journal_routine_scale_invalid": "Шкала должна состоять из целых чисел, заканчиваться выше начала и содержать не больше {max} баллов.",
   "journal_routine_scale_start": "Шкала начинается с",
-  "journal_routine_section_description": "Привычки — это значения, которые вы записываете о периоде после того, как его заметка уже создана, например оценка настроения или отметка о выполнении. Диалог создания заметки их никогда не запрашивает.",
-  "journal_routine_section_empty": "Привычек пока нет.",
-  "journal_routine_section_title": "Привычки",
-  "journal_routine_type_conflict": "Obsidian уже считает «{property}» типом {type}, а эта привычка записывает другие значения.",
+  "journal_routine_section_description": "Трекеры — это значения, которые вы записываете о периоде после того, как его заметка уже создана, например оценка настроения или отметка о выполнении. Диалог создания заметки их никогда не запрашивает.",
+  "journal_routine_section_empty": "Трекеров пока нет.",
+  "journal_routine_section_title": "Трекеры",
+  "journal_routine_type_conflict": "Obsidian уже считает «{property}» типом {type}, а этот трекер записывает другие значения.",
   "journal_routine_unit": "Единица",
   "journal_sequence_count_min": "Введите 2 или больше.",
   "journal_sequence_digit_add": "Добавить разряд",

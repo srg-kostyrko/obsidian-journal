@@ -2500,9 +2500,9 @@
   "bulk_add_date_format_required": "Формат дати обов’язковий.",
   "journal_rename_modal_same_as_current_error": "Введіть іншу назву.",
   "journal_rename_modal_title": "Перейменувати {name}",
-  "journal_routine_add": "Додати звичку",
-  "journal_routine_delete": "Видалити звичку",
-  "journal_routine_edit": "Змінити звичку",
+  "journal_routine_add": "Додати трекер",
+  "journal_routine_delete": "Видалити трекер",
+  "journal_routine_edit": "Змінити трекер",
   "journal_routine_kind": "Тип",
   "journal_routine_kind_option": [
     {
@@ -2516,19 +2516,19 @@
     {
       "declarations": ["input mode"],
       "selectors": ["mode"],
-      "match": { "mode=add": "Додати звичку", "mode=edit": "Змінити звичку" }
+      "match": { "mode=add": "Додати трекер", "mode=edit": "Змінити трекер" }
     }
   ],
   "journal_routine_name": "Назва",
-  "journal_routine_name_required": "Введіть назву звички.",
+  "journal_routine_name_required": "Введіть назву трекера.",
   "journal_routine_property": "Назва властивості",
   "journal_routine_scale_end": "Шкала закінчується на",
   "journal_routine_scale_invalid": "Шкала має складатися з цілих чисел, закінчуватися вище за початок і містити не більше {max} балів.",
   "journal_routine_scale_start": "Шкала починається з",
-  "journal_routine_section_description": "Звички — це значення, які ви записуєте про період після того, як його нотатку вже створено, наприклад оцінка настрою або позначка про виконання. Діалог створення нотатки їх ніколи не запитує.",
-  "journal_routine_section_empty": "Звичок поки немає.",
-  "journal_routine_section_title": "Звички",
-  "journal_routine_type_conflict": "Obsidian уже вважає «{property}» типом {type}, а ця звичка записує інші значення.",
+  "journal_routine_section_description": "Трекери — це значення, які ви записуєте про період після того, як його нотатку вже створено, наприклад оцінка настрою або позначка про виконання. Діалог створення нотатки їх ніколи не запитує.",
+  "journal_routine_section_empty": "Трекерів поки немає.",
+  "journal_routine_section_title": "Трекери",
+  "journal_routine_type_conflict": "Obsidian уже вважає «{property}» типом {type}, а цей трекер записує інші значення.",
   "journal_routine_unit": "Одиниця",
   "journal_sequence_count_min": "Введіть 2 або більше.",
   "journal_sequence_digit_add": "Додати розряд",
