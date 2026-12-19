@@ -65,6 +65,8 @@ import type { TFile } from "obsidian";
 
 const API_VERSION = 1;
 
+const KEY_SEPARATOR = "\u{0}";
+
 function describeDateInput(input: DateInput): string {
   if (typeof input === "string") return `"${input}"`;
   if (input instanceof Date) return "an invalid Date";
@@ -423,7 +425,7 @@ export class JournalsApiService implements JournalsApi {
     request: string,
     run: () => Promise<EnsureResult>,
   ): Promise<EnsureResult> {
-    const key = `${name}\u{0}${anchor}`;
+    const key = `${name}${KEY_SEPARATOR}${anchor}`;
     const queue = this.#inFlight.get(key) ?? [];
     const same = queue.find((entry) => entry.request === request);
     if (same) return same.promise;
@@ -453,7 +455,7 @@ export class JournalsApiService implements JournalsApi {
       // decision, by which point NoteCreationService has already registered the first's note in
       // the index, so a repeat for the same period reuses it instead of naming a second one.
       answers === undefined ? "" : JSON.stringify(Object.entries(answers).toSorted(([a], [b]) => a.localeCompare(b))),
-    ].join("\u{0}");
+    ].join(KEY_SEPARATOR);
   }
 
   #skipConfirmation(options: { readonly confirm?: boolean } | undefined): boolean | undefined {
@@ -677,7 +679,8 @@ export class JournalsApiService implements JournalsApi {
     for (const byDate of [false, true]) {
       for (const { asked, rows } of listings) {
         for (const row of rows) {
-          if (row.context || seen.has(row.key) || (row.source.kind === "task-note") !== byDate) continue;
+          const isTaskNote = row.source.kind === "task-note";
+          if (row.context || seen.has(row.key) || isTaskNote !== byDate) continue;
           seen.add(row.key);
           const task = this.#taskItemFrom(row, taskLines, asked);
           if (task !== null) found.push(task);

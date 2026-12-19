@@ -22,12 +22,14 @@ const notices = useService(NoticeService);
 const workspace = useService(WorkspaceService);
 const notes = useService(NotesService);
 
+const ZERO_WIDTH_SPACE = "\u{200B}";
+
 // An internal link ends at its first `]]` and is no link at all once it holds `[[`, and its alias is
 // plain text with no escape syntax (app.js 1.8.7). A zero-width space after every bracket keeps
 // both sequences out of the title without changing how it reads. A line break would end the
 // link too.
 function linkAlias(title: string): string {
-  return title.replaceAll(/[[\]]/gu, "$&\u{200B}").replaceAll(/\s*[\r\n]+\s*/gu, " ");
+  return title.replaceAll(/[[\]]/gu, (bracket) => `${bracket}${ZERO_WIDTH_SPACE}`).replaceAll(/\s*[\r\n]+\s*/gu, " ");
 }
 
 // A task note renders as the same checkbox line a line row does, so Obsidian draws both controls
