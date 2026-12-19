@@ -12,6 +12,7 @@ import EditNumberingDigitModal from "./EditNumberingDigitModal.vue";
 import { editNumberingDigitModal } from "./modals";
 
 import type { NumberingSource } from "../../config";
+import type { RoutineId } from "../../routines/config";
 
 describe("editNumberingDigitModal definition", () => {
   it("titles the modal for adding a digit when no source index is given", () => {
@@ -269,6 +270,35 @@ describe("EditNumberingDigitModal", () => {
 
     await waitFor(() => {
       expect(screen.getByText(m.journal_prompt_property_duplicate({ name: "journal-mood" }))).toBeTruthy();
+    });
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it("rejects a numbering digit's property key when a routine already uses it", async () => {
+    const harness = await testContainer({
+      modules: [journalsCoreModule],
+      data: {
+        journals: {
+          daily: fixedJournal(
+            "daily",
+            { type: "day" },
+            {
+              numbering: { enabled: true, anchorDate: anchor("2024-01-01"), allowBefore: false, sources: [] },
+              routines: [{ id: "r_mood" as RoutineId, name: "Mood", frontmatterKey: "mood", kind: "check" }],
+            },
+          ),
+        },
+      },
+    });
+    const { submit } = harness.renderModal(EditNumberingDigitModal, { props: { journalName: "daily" } });
+    const [variableInput, keyInput] = screen.getAllByRole<HTMLInputElement>("textbox");
+    await userEvent.type(variableInput, "index");
+    await userEvent.clear(keyInput);
+    await userEvent.type(keyInput, "mood");
+    await userEvent.click(screen.getByText(m.common_action_submit()));
+
+    await waitFor(() => {
+      expect(screen.getByText(m.journal_prompt_property_duplicate({ name: "mood" }))).toBeTruthy();
     });
     expect(submit).not.toHaveBeenCalled();
   });

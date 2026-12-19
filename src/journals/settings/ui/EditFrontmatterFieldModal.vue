@@ -13,6 +13,7 @@ import UiSettingRow from "@/ui/UiSettingRow.vue";
 import UiTextInput from "@/ui/UiTextInput.vue";
 
 import { reservedFrontmatterKeys } from "../../config";
+import { routineKeys } from "../../routines/keys";
 
 import type { FrontmatterFieldName } from "./modals";
 
@@ -34,6 +35,7 @@ const takenKeys = computed(() => {
     ...reservedFrontmatterKeys(journal).filter((key) => key !== currentValue.value),
     ...journal.numbering.sources.map((source) => source.frontmatterKey),
     ...journal.prompts.map((prompt) => prompt.frontmatterKey),
+    ...routineKeys(journal),
     ...Object.values(journal.notelets).flatMap((type) => [
       type.counter.frontmatterKey,
       ...type.prompts.map((prompt) => prompt.frontmatterKey),

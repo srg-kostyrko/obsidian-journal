@@ -23,6 +23,7 @@ import UiTextInput from "@/ui/UiTextInput.vue";
 import UiToggle from "@/ui/UiToggle.vue";
 
 import { reservedFrontmatterKeys } from "../../config";
+import { routineKeys } from "../../routines/keys";
 
 import DateFormatPreview from "./DateFormatPreview.vue";
 import EraYearRecommendation from "./EraYearRecommendation.vue";
@@ -59,6 +60,8 @@ const takenKeys = computed(() =>
       ? (config.value?.numbering.sources.map((source) => source.frontmatterKey) ?? [])
       : [noteletType.value.counter.frontmatterKey]),
     ...(config.value ? reservedFrontmatterKeys(config.value) : []),
+    // Routine values sit on the period note beside journal answers; a notelet's answers do not.
+    ...(config.value && props.typeId === undefined ? routineKeys(config.value) : []),
   ].filter((key) => key !== ""),
 );
 
