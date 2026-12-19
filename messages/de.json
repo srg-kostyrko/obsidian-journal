@@ -2577,6 +2577,9 @@
   "bulk_add_date_format_required": "Datumsformat ist erforderlich.",
   "journal_rename_modal_same_as_current_error": "Gib einen anderen Namen ein.",
   "journal_rename_modal_title": "{name} umbenennen",
+  "journal_routine_add": "Routine hinzufügen",
+  "journal_routine_delete": "Routine löschen",
+  "journal_routine_edit": "Routine bearbeiten",
   "journal_routine_kind": "Art",
   "journal_routine_kind_option": [
     {
@@ -2599,6 +2602,9 @@
   "journal_routine_scale_end": "Skala endet bei",
   "journal_routine_scale_invalid": "Die Skala muss höher enden, als sie beginnt, und darf höchstens {max} Punkte haben.",
   "journal_routine_scale_start": "Skala beginnt bei",
+  "journal_routine_section_description": "Routinen sind Werte, die du zu einem Zeitraum festhältst, sobald seine Notiz existiert, etwa eine Stimmungsbewertung oder ein Erledigt-Häkchen. Der Dialog zum Erstellen einer Notiz fragt sie nie ab.",
+  "journal_routine_section_empty": "Noch keine Routinen.",
+  "journal_routine_section_title": "Routinen",
   "journal_routine_type_conflict": "Obsidian behandelt „{property}“ bereits als {type}, was nicht zu den Werten dieser Routine passt.",
   "journal_routine_unit": "Einheit",
   "journal_sequence_count_min": "Gib 2 oder mehr ein.",

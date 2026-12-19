@@ -26,6 +26,9 @@ export const manual = {
   questions: {
     page: "/questions",
   },
+  routines: {
+    page: "/routines",
+  },
   commands: {
     yourOwn: "/commands#commands-you-create",
   },

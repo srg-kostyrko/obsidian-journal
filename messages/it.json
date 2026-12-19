@@ -2581,6 +2581,9 @@
   "bulk_add_date_format_required": "Il formato data è obbligatorio.",
   "journal_rename_modal_same_as_current_error": "Inserisci un nome diverso.",
   "journal_rename_modal_title": "Rinomina {name}",
+  "journal_routine_add": "Aggiungi routine",
+  "journal_routine_delete": "Elimina routine",
+  "journal_routine_edit": "Modifica routine",
   "journal_routine_kind": "Tipo",
   "journal_routine_kind_option": [
     {
@@ -2603,6 +2606,9 @@
   "journal_routine_scale_end": "La scala finisce a",
   "journal_routine_scale_invalid": "La scala deve finire più in alto di dove inizia e avere al massimo {max} punti.",
   "journal_routine_scale_start": "La scala inizia da",
+  "journal_routine_section_description": "Le routine sono valori che registri su un periodo una volta che la sua nota esiste, come una valutazione dell'umore o un segno di completato. La finestra di creazione della nota non le chiede mai.",
+  "journal_routine_section_empty": "Ancora nessuna routine.",
+  "journal_routine_section_title": "Routine",
   "journal_routine_type_conflict": "Obsidian tratta già \"{property}\" come {type}, che non corrisponde a ciò che registra questa routine.",
   "journal_routine_unit": "Unità",
   "journal_sequence_count_min": "Inserisci 2 o più.",

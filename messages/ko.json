@@ -2561,6 +2561,9 @@
   "bulk_add_date_format_required": "날짜 형식을 입력하세요.",
   "journal_rename_modal_same_as_current_error": "다른 이름을 입력하세요.",
   "journal_rename_modal_title": "{name} 이름 변경",
+  "journal_routine_add": "루틴 추가",
+  "journal_routine_delete": "루틴 삭제",
+  "journal_routine_edit": "루틴 편집",
   "journal_routine_kind": "종류",
   "journal_routine_kind_option": [
     {
@@ -2583,6 +2586,9 @@
   "journal_routine_scale_end": "척도 끝 값",
   "journal_routine_scale_invalid": "척도는 시작 값보다 큰 값에서 끝나야 하며 최대 {max}개 점수까지 가능합니다.",
   "journal_routine_scale_start": "척도 시작 값",
+  "journal_routine_section_description": "루틴은 기간의 노트가 만들어진 뒤에 그 기간에 대해 기록하는 값입니다. 기분 평가나 완료 체크 같은 것이 있습니다. 노트 생성 대화상자에서는 묻지 않습니다.",
+  "journal_routine_section_empty": "아직 루틴이 없습니다.",
+  "journal_routine_section_title": "루틴",
   "journal_routine_type_conflict": "Obsidian은 이미 \"{property}\"을(를) {type}(으)로 처리하므로 이 루틴이 기록하는 값과 맞지 않습니다.",
   "journal_routine_unit": "단위",
   "journal_sequence_count_min": "2 이상을 입력하세요.",

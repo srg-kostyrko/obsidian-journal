@@ -83,6 +83,7 @@ export const icons = {
     timeline: "calendar-range",
     maintenance: "wrench",
     prompts: "lucide-circle-help",
+    routines: "lucide-activity",
     notelets: "sticky-note",
     tasks: "list-checks",
     taskDates: "calendar-days",
