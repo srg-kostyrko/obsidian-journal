@@ -2607,7 +2607,7 @@
   "journal_routine_name_required": "Informe um nome para esta rotina.",
   "journal_routine_property": "Nome da propriedade",
   "journal_routine_scale_end": "A escala termina em",
-  "journal_routine_scale_invalid": "A escala deve terminar acima de onde começa e ter no máximo {max} pontos.",
+  "journal_routine_scale_invalid": "A escala deve usar números inteiros, terminar acima de onde começa e ter no máximo {max} pontos.",
   "journal_routine_scale_start": "A escala começa em",
   "journal_routine_section_description": "As rotinas são valores que você registra sobre um período depois que a nota dele existe, como uma avaliação de humor ou uma marca de concluído. A caixa de criação de nota nunca pergunta por elas.",
   "journal_routine_section_empty": "Ainda não há rotinas.",

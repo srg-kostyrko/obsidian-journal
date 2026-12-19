@@ -2600,7 +2600,7 @@
   "journal_routine_name_required": "Gib einen Namen für diese Routine ein.",
   "journal_routine_property": "Eigenschaftsname",
   "journal_routine_scale_end": "Skala endet bei",
-  "journal_routine_scale_invalid": "Die Skala muss höher enden, als sie beginnt, und darf höchstens {max} Punkte haben.",
+  "journal_routine_scale_invalid": "Die Skala muss aus ganzen Zahlen bestehen, höher enden, als sie beginnt, und darf höchstens {max} Punkte haben.",
   "journal_routine_scale_start": "Skala beginnt bei",
   "journal_routine_section_description": "Routinen sind Werte, die du zu einem Zeitraum festhältst, sobald seine Notiz existiert, etwa eine Stimmungsbewertung oder ein Erledigt-Häkchen. Der Dialog zum Erstellen einer Notiz fragt sie nie ab.",
   "journal_routine_section_empty": "Noch keine Routinen.",

@@ -2584,7 +2584,7 @@
   "journal_routine_name_required": "이 루틴의 이름을 입력하세요.",
   "journal_routine_property": "속성 이름",
   "journal_routine_scale_end": "척도 끝 값",
-  "journal_routine_scale_invalid": "척도는 시작 값보다 큰 값에서 끝나야 하며 최대 {max}개 점수까지 가능합니다.",
+  "journal_routine_scale_invalid": "척도는 정수여야 하며, 시작 값보다 큰 값에서 끝나야 하고 최대 {max}개 점수까지 가능합니다.",
   "journal_routine_scale_start": "척도 시작 값",
   "journal_routine_section_description": "루틴은 기간의 노트가 만들어진 뒤에 그 기간에 대해 기록하는 값입니다. 기분 평가나 완료 체크 같은 것이 있습니다. 노트 생성 대화상자에서는 묻지 않습니다.",
   "journal_routine_section_empty": "아직 루틴이 없습니다.",

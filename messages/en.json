@@ -2602,7 +2602,7 @@
   "journal_routine_name_required": "Enter a name for this routine.",
   "journal_routine_property": "Property name",
   "journal_routine_scale_end": "Scale ends at",
-  "journal_routine_scale_invalid": "The scale must end higher than it starts and have at most {max} points.",
+  "journal_routine_scale_invalid": "The scale must be whole numbers, end higher than it starts and have at most {max} points.",
   "journal_routine_scale_start": "Scale starts at",
   "journal_routine_section_description": "Routines are values you record about a period once its note exists, such as a mood rating or a done check. The note creation dialog never asks for them.",
   "journal_routine_section_empty": "No routines yet.",

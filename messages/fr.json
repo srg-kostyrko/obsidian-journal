@@ -2598,7 +2598,7 @@
   "journal_routine_name_required": "Saisissez un nom pour cette routine.",
   "journal_routine_property": "Nom de la propriété",
   "journal_routine_scale_end": "L’échelle se termine à",
-  "journal_routine_scale_invalid": "L’échelle doit se terminer au-dessus de son début et compter au plus {max} points.",
+  "journal_routine_scale_invalid": "L’échelle doit utiliser des nombres entiers, se terminer au-dessus de son début et compter au plus {max} points.",
   "journal_routine_scale_start": "L’échelle commence à",
   "journal_routine_section_description": "Les routines sont des valeurs que vous enregistrez sur une période une fois sa note créée, comme une évaluation de l'humeur ou une case cochée. La boîte de dialogue de création de note ne les demande jamais.",
   "journal_routine_section_empty": "Aucune routine pour l'instant.",

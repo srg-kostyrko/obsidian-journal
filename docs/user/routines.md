@@ -35,6 +35,12 @@ A property name can't be one that another routine of the journal, one of its que
 other way round: a question, digit, notelet type's question or number property, or date property
 can't take a routine's property name.
 
+::: warning Update every device first
+An earlier Journals cannot read the settings this version saves: it shows a notice that your
+settings were saved by a newer version, and does not start until it is updated. Update Journals on
+each device that syncs this vault before adding a routine.
+:::
+
 ### When Obsidian already types the property
 
 Obsidian gives each property one type across the whole vault. A **Rating** or **Number** routine
@@ -70,12 +76,6 @@ Routine values also stay when a journal lets go of a note:
 
 A [cloned journal](/journals#renaming-cloning-and-deleting) gets the same routines as the journal it
 was copied from. Editing or deleting a routine in one afterwards leaves the other's alone.
-
-::: warning Update every device first
-An earlier Journals cannot read the settings this version saves: it shows a notice that your
-settings were saved by a newer version, and does not start until it is updated. Update Journals on
-each device that syncs this vault before adding a routine.
-:::
 
 ## Examples
 

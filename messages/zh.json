@@ -2436,7 +2436,7 @@
   "journal_routine_name_required": "请输入此习惯的名称。",
   "journal_routine_property": "属性名称",
   "journal_routine_scale_end": "量表终点",
-  "journal_routine_scale_invalid": "量表的终点必须高于起点，且最多 {max} 个分值。",
+  "journal_routine_scale_invalid": "量表必须使用整数，终点必须高于起点，且最多 {max} 个分值。",
   "journal_routine_scale_start": "量表起点",
   "journal_routine_section_description": "习惯是在某个时段的笔记创建之后，针对该时段记录的值，例如心情评分或完成打勾。创建笔记的对话框从不询问这些内容。",
   "journal_routine_section_empty": "还没有习惯。",

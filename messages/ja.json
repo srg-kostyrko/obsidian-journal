@@ -2442,7 +2442,7 @@
   "journal_routine_name_required": "このルーティンの名前を入力してください。",
   "journal_routine_property": "プロパティ名",
   "journal_routine_scale_end": "スケールの終了値",
-  "journal_routine_scale_invalid": "スケールは開始値より大きい値で終わり、最大{max}段階にする必要があります。",
+  "journal_routine_scale_invalid": "スケールは整数で、開始値より大きい値で終わり、最大{max}段階にする必要があります。",
   "journal_routine_scale_start": "スケールの開始値",
   "journal_routine_section_description": "ルーティンは、期間のノートができた後に、その期間について記録する値です。気分の評価や完了チェックなどがあります。ノート作成ダイアログでは尋ねられません。",
   "journal_routine_section_empty": "ルーティンはまだありません。",

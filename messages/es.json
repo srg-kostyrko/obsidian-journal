@@ -2587,7 +2587,7 @@
   "journal_routine_name_required": "Introduce un nombre para esta rutina.",
   "journal_routine_property": "Nombre de la propiedad",
   "journal_routine_scale_end": "La escala termina en",
-  "journal_routine_scale_invalid": "La escala debe terminar por encima de donde empieza y tener como máximo {max} puntos.",
+  "journal_routine_scale_invalid": "La escala debe usar números enteros, terminar por encima de donde empieza y tener como máximo {max} puntos.",
   "journal_routine_scale_start": "La escala empieza en",
   "journal_routine_section_description": "Las rutinas son valores que registras sobre un periodo una vez que existe su nota, como una valoración del ánimo o una marca de hecho. El diálogo de creación de notas nunca las pregunta.",
   "journal_routine_section_empty": "Aún no hay rutinas.",
