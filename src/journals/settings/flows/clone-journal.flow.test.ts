@@ -69,9 +69,10 @@ describe("CloneJournalFlow", () => {
     expect(repository.get("daily copy").getOrUndefined()?.routines).toEqual(routines);
 
     const cloned = repository.get("daily copy").getOrUndefined()?.routines ?? [];
-    repository.update("daily copy", {
-      routines: cloned.map((routine) => ({ ...routine, name: "Renamed" })),
-    });
+    const first = cloned[0];
+    if (first !== undefined) first.name = "Renamed";
+    cloned.splice(1, 1);
+    expect(repository.get("daily copy").getOrUndefined()?.routines).toHaveLength(1);
     expect(repository.get("daily").getOrUndefined()?.routines).toEqual(routines);
   });
 
