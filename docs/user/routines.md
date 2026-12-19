@@ -29,10 +29,11 @@ A **Number** routine also has a **Unit**, such as `h` or `km`. Leave it empty fo
 A **Check** routine has no settings of its own.
 
 A property name can't be one that another routine of the journal, one of its questions, one of its
-[numbering digits](/journals#sequential-numbers), or one of the journal's own
-[properties](/journals#frontmatter) — `journal`, its date properties and its notelet type
-property — already uses. The same
-holds the other way round: a question, digit or date property can't take a routine's property name.
+[numbering digits](/journals#sequential-numbers), a question or the number property of one of its
+[notelet types](/notelets), or one of the journal's own [properties](/journals#frontmatter) —
+`journal`, its date properties and its notelet type property — already uses. The same holds the
+other way round: a question, digit, notelet type's question or number property, or date property
+can't take a routine's property name.
 
 ### When Obsidian already types the property
 
