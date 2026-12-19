@@ -313,6 +313,32 @@ describe("RoutineRows", () => {
       expect(input.getAttribute("aria-invalid")).toBe("true");
     });
 
+    it.each([
+      ["null", null],
+      ["empty string", ""],
+    ])("keeps a stored %s when Enter lands on the untouched field", async (_label, stored) => {
+      const { notes } = await mount({ sleep: stored });
+      await fireEvent.click(toggle("Sleep"));
+      const input = numberInput("Sleep");
+      expect(input.value).toBe("");
+      await fireEvent.keyDown(input, { key: "Enter" });
+      await settle();
+      expect(Object.hasOwn(notes.frontmatterOf(PATH) ?? {}, "sleep")).toBe(true);
+      expect(notes.frontmatterOf(PATH)?.sleep).toBe(stored);
+      expect(input.getAttribute("aria-invalid")).toBe("true");
+    });
+
+    it("clears a stored empty value once the user edits the field and commits it empty", async () => {
+      const { notes } = await mount({ sleep: null });
+      await fireEvent.click(toggle("Sleep"));
+      const input = numberInput("Sleep");
+      await typeInto(input, "5");
+      await typeInto(input, "");
+      await fireEvent.keyDown(input, { key: "Enter" });
+      await settle();
+      expect(Object.hasOwn(notes.frontmatterOf(PATH) ?? {}, "sleep")).toBe(false);
+    });
+
     it("keeps focus in the field when Clear is pressed, so the blur never commits first", async () => {
       const { notes } = await mount({ sleep: 7 });
       await fireEvent.click(toggle("Sleep"));

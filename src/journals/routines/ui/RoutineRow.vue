@@ -110,6 +110,12 @@ function clear(): void {
 }
 
 function commitNumber(): void {
+  // A stored null or "" prefills as an empty field, which must not read as the empty commit
+  // that clears: only an edit by the user can turn an invalid value into a deletion.
+  if (!dirty && value.kind === "invalid") {
+    numberInvalid.value = true;
+    return;
+  }
   const text = normalizeDecimal(numberText.value.trim());
   if (text === "") {
     clear();
