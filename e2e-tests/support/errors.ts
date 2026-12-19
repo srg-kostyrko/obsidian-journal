@@ -118,3 +118,10 @@ export class TaskRowMissingError extends Error {
     this.name = "TaskRowMissingError";
   }
 }
+
+export class PointerBlockedError extends Error {
+  constructor(selector: string, intruders: string[], cause: unknown) {
+    super(`a pointer never reached ${selector}; it kept landing on ${intruders.join(", ")}`, { cause });
+    this.name = "PointerBlockedError";
+  }
+}

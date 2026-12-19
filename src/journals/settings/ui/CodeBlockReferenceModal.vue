@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from "vue";
+
 import type { HomeBlockConfig } from "@/code-blocks/home/home-config";
 import HomeCodeBlock from "@/code-blocks/home/ui/HomeCodeBlock.vue";
 import NavigationCodeBlock from "@/code-blocks/nav/ui/NavigationCodeBlock.vue";
@@ -7,6 +9,9 @@ import NoteletsCodeBlock from "@/code-blocks/notelets/ui/NoteletsCodeBlock.vue";
 import { timelineModes, type TimelineBlockConfig } from "@/code-blocks/timeline/timeline-config";
 import TimelineCodeBlock from "@/code-blocks/timeline/ui/TimelineCodeBlock.vue";
 import { m } from "@/i18n";
+import { useService } from "@/infrastructure/di";
+import { JournalsRepository } from "@/journals/repository";
+import RoutineRows from "@/journals/routines/ui/RoutineRows.vue";
 
 import CodeBlockSnippet from "./CodeBlockSnippet.vue";
 import { useCodeBlockPreviewPath } from "./use-code-block-preview-path";
@@ -24,6 +29,16 @@ const defaultHomeConfig: HomeBlockConfig = { show: ["day"], separator: " • ", 
 const customHomeConfig: HomeBlockConfig = { show: ["day", "month"], separator: " | ", scale: 2 };
 const customHomeBody = `show:\n  - day\n  - month\nscale: 2\nseparator: " | "`;
 const noteletsConfig: NoteletsFenceConfig = { types: [] };
+
+const journals = useService(JournalsRepository);
+// The preview path has no file, so the rows are read-only: they show the journal's real routines
+// and open nothing.
+const routineEntries = computed(() =>
+  (journals.get(props.journalName).getOrUndefined()?.routines ?? []).map((routine) => ({
+    kind: "routine" as const,
+    routine,
+  })),
+);
 </script>
 
 <template>
@@ -95,6 +110,22 @@ const noteletsConfig: NoteletsFenceConfig = { types: [] };
       <p>{{ m.journal_edit_code_block_notelets_description() }}</p>
       <p>{{ m.journal_edit_code_block_notelets_default() }}</p>
       <NoteletsCodeBlock :path="previewPath" :config="noteletsConfig" />
+    </section>
+
+    <section class="code-block-reference__section">
+      <CodeBlockSnippet name="journal-routines" />
+      <p>{{ m.journal_edit_code_block_routines_description() }}</p>
+      <ul>
+        <li><code>layout</code> — {{ m.journal_edit_code_block_routines_option_layout() }}</li>
+        <li><code>routines</code> — {{ m.journal_edit_code_block_routines_option_routines() }}</li>
+      </ul>
+      <RoutineRows
+        v-if="routineEntries.length > 0"
+        :path="previewPath"
+        :entries="routineEntries"
+        layout="rows"
+        readonly
+      />
     </section>
   </div>
 </template>

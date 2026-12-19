@@ -2,10 +2,65 @@
 
 A routine is a value a journal keeps about each period once its note exists: a mood rating, a "went
 to the gym" check, the hours you slept. Each routine is stored as a property in the period note's
-frontmatter. Unlike a [question](/questions), a routine is never asked when the note is created.
+frontmatter. Unlike a [question](/questions), a routine is never asked when the note is created: you
+record it afterwards, from the note itself, with the [`journal-routines` block](#recording-a-routine).
 
 Routines live in the **Routines** section of a journal's settings page, below **Questions**. Each
 row shows the routine's name, its kind and its property name.
+
+## Recording a routine
+
+Put a `journal-routines` block in a period note to list the journal's routines and record their
+values there:
+
+````markdown
+```journal-routines
+layout: rows
+routines:
+  - mood
+  - sleep-hours
+```
+````
+
+Each routine shows its name and its recorded value, or **Set** when the note has none. Select the row
+to open its control:
+
+- A **Rating** shows one button per point of the scale, labelled with the point's label if it has
+  one and with its number otherwise.
+- A **Check** shows **Done** and **Missed**.
+- A **Number** shows a field, followed by the unit if the routine has one. Press Enter to save
+  the number, or move focus away from the field after changing it. Where the keyboard offers only a
+  comma, `7,5` is read as 7.5; a comma next to a point (`1,000.5`) or two commas are not numbers.
+  Anything that is not a number keeps the field open and marks it as invalid.
+
+Choosing a button saves the value and closes the control. The current value's button is highlighted.
+Press Escape to close the control without saving. **Clear** appears once the note has a value for the
+routine, and removes the property from the note's frontmatter; emptying a **Number** field and
+saving does the same.
+
+The block has two options:
+
+- `layout` — `rows` lists one routine per line; `inline` flows them side by side and opens a
+  routine's control on a line of its own. `rows` is the default.
+- `routines` — the property names of the routines to show, in the order given. Leave it out to show
+  every routine of the journal, in the order of the journal's settings. A property name listed twice
+  is shown once.
+
+`routines` is matched by property name, not by routine name. A name that matches no routine of the
+journal appears as "Unknown routine: " followed by that name, so a block that still names a property
+you renamed shows it instead of silently dropping it. A journal with no routines shows a note saying
+so, unless the block names properties, which are then listed as unknown.
+
+The block needs a note that a journal manages. In any other note, in a [notelet](/notelets) and in a
+template file, it reads "Note is not connected to a journal" and records nothing.
+
+A value that is not what the routine records is shown as it is, in red, rather than hidden: a
+number outside a rating's scale, a text under a **Number**, or anything other than `done` or
+`missed` under a **Check**. Nothing is converted, so a stored `"4"` under a rating stays text. The
+control still opens, and choosing a value or **Clear** replaces it.
+
+The note's properties are the only place a value lives, so several blocks, in one note or in
+different ones, always agree, and a value you edit in the properties panel appears in the block.
 
 ## Adding a routine
 
@@ -94,3 +149,19 @@ On a daily journal, **Add routine** with:
 
 The editor warns under **Property name** that Obsidian already treats "mood" as text. Saving still
 adds the routine; the Routines section lists Mood, Rating and `mood`.
+
+### Recording today's mood and sleep
+
+With a **Rating** routine named Mood on property `mood`, and a **Number** routine named Sleep on
+property `sleep-hours` with unit `h`, put this in the daily note template:
+
+````markdown
+```journal-routines
+routines:
+  - mood
+  - sleep-hours
+```
+````
+
+In a new note both rows read **Set**. Selecting Mood and choosing `4` saves `mood: 4` in the note's
+frontmatter. Typing `7.5` into Sleep and pressing Enter saves `sleep-hours: 7.5`, shown as `7.5 h`.

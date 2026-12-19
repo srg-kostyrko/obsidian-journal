@@ -1,6 +1,6 @@
 # Code blocks
 
-Journals draws five kinds of code block. Type one into any note — or into a journal's template, so every
+Journals draws six kinds of code block. Type one into any note — or into a journal's template, so every
 note gets it — and it renders in reading view and live preview.
 
 ::: v-pre
@@ -23,7 +23,7 @@ list different tasks without saying so.
 
 Every block's container carries a class themes and CSS snippets can target: `journal-nav-code-block`,
 `journal-timeline-code-block`, `journal-home-code-block`, `journal-notelets-code-block`,
-`journal-tasks-code-block`.
+`journal-tasks-code-block`, `journal-routines-code-block`.
 
 ## Navigation block — `journal-nav`
 
@@ -243,6 +243,36 @@ Everything still open under one heading, earliest due first, and tasks with no d
 ```journal-tasks
 heading: Tasks
 sort: due
+```
+````
+
+## Routines — `journal-routines`
+
+````markdown
+```journal-routines
+
+```
+````
+
+Lists the [routines](/routines#recording-a-routine) of the journal the note belongs to, each with its
+recorded value, and records a value into the note's frontmatter when you select a row. It needs a note
+connected to a journal; in a note connected to none, and in a [notelet](/notelets), it says "Note is not
+connected to a journal". A journal with no routines says so.
+
+| Option     | Values                                | Default                      |
+| ---------- | ------------------------------------- | ---------------------------- |
+| `layout`   | `rows`, `inline`                      | `rows`                       |
+| `routines` | a list of property names, or one name | every routine of the journal |
+
+A property name that matches no routine is listed as unknown rather than dropped, and one listed twice is
+shown once.
+
+````markdown
+```journal-routines
+layout: inline
+routines:
+  - mood
+  - sleep-hours
 ```
 ````
 
