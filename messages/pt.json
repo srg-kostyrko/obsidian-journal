@@ -2614,6 +2614,22 @@
   "journal_routine_section_title": "Rotinas",
   "journal_routine_type_conflict": "O Obsidian já trata \"{property}\" como {type}, o que não corresponde ao que esta rotina registra.",
   "journal_routine_unit": "Unidade",
+  "routine_row_check_done": "Feito",
+  "routine_row_check_missed": "Perdido",
+  "routine_row_check_value": [
+    {
+      "declarations": ["input value"],
+      "selectors": ["value"],
+      "match": { "value=done": "Feito", "value=missed": "Perdido" }
+    }
+  ],
+  "routine_row_clear": "Limpar",
+  "routine_row_empty": "(vazio)",
+  "routine_row_invalid": "Este valor está fora do que a rotina registra.",
+  "routine_row_number_label": "Valor de {name}",
+  "routine_row_set": "Definir",
+  "routine_row_unknown": "Rotina desconhecida: {key}",
+  "routine_row_write_failed": "Não foi possível salvar {name}.",
   "journal_sequence_count_min": "Informe 2 ou mais.",
   "journal_sequence_digit_add": "Adicionar dígito",
   "journal_sequence_digit_delete": "Excluir dígito",

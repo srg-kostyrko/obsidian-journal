@@ -1,0 +1,338 @@
+import { fireEvent, screen } from "@testing-library/vue";
+import { beforeAll, describe, expect, it } from "vitest";
+import { nextTick } from "vue";
+
+import { initLocale, m } from "@/i18n";
+import { NoteMetadataService, NotesService, type VaultPath } from "@/infrastructure/host";
+import { FakeNoteMetadataService, FakeNotesService } from "@/infrastructure/host/testing";
+import { journalsCoreModule } from "@/journals/module";
+import { overrideWith, testContainer, type TestHarness } from "@/testing";
+
+import RoutineRows from "./RoutineRows.vue";
+
+import type { Routine, RoutineId } from "../config";
+import type { RoutineRowEntry } from "./RoutineRows.vue";
+
+const PATH = "Daily/2026-08-01.md" as VaultPath;
+
+const mood: Routine = {
+  id: "r_mood" as RoutineId,
+  name: "Mood",
+  frontmatterKey: "mood",
+  kind: "rating",
+  start: 1,
+  end: 5,
+  labels: { "4": "Good" },
+};
+const slept: Routine = { id: "r_slept" as RoutineId, name: "Slept", frontmatterKey: "slept", kind: "check" };
+const sleep: Routine = {
+  id: "r_sleep" as RoutineId,
+  name: "Sleep",
+  frontmatterKey: "sleep",
+  kind: "number",
+  unit: "h",
+};
+const weight: Routine = {
+  id: "r_weight" as RoutineId,
+  name: "Weight",
+  frontmatterKey: "weight",
+  kind: "number",
+  unit: "",
+};
+
+interface Setup {
+  harness: TestHarness;
+  notes: FakeNotesService;
+  metadata: FakeNoteMetadataService;
+}
+
+async function mount(
+  properties: Record<string, unknown>,
+  options: {
+    entries?: RoutineRowEntry[];
+    layout?: "rows" | "inline";
+    readonly?: boolean;
+    missingFile?: boolean;
+  } = {},
+): Promise<Setup> {
+  const notes = new FakeNotesService();
+  const metadata = new FakeNoteMetadataService();
+  const harness = await testContainer({
+    modules: [journalsCoreModule],
+    overrides: [
+      overrideWith(NotesService, notes as unknown as NotesService),
+      overrideWith(NoteMetadataService, metadata as unknown as NoteMetadataService),
+    ],
+  });
+  if (options.missingFile !== true) notes.seed(PATH, "", properties);
+  metadata.setMetadata(PATH, { title: "2026-08-01", tags: [], properties });
+  harness.render(RoutineRows, {
+    props: {
+      path: PATH,
+      entries: options.entries ?? [
+        { kind: "routine", routine: mood },
+        { kind: "routine", routine: slept },
+        { kind: "routine", routine: sleep },
+      ],
+      layout: options.layout ?? "rows",
+      readonly: options.readonly,
+    },
+  });
+  return { harness, notes, metadata };
+}
+
+const toggle = (name: string): HTMLElement => screen.getByRole("button", { name: new RegExp(`^${name}`) });
+const numberInput = (name: string): HTMLInputElement =>
+  screen.getByLabelText<HTMLInputElement>(m.routine_row_number_label({ name }));
+
+async function typeInto(input: HTMLInputElement, text: string): Promise<void> {
+  await fireEvent.update(input, text);
+}
+
+describe("RoutineRows", () => {
+  beforeAll(() => initLocale("en"));
+
+  describe("reading", () => {
+    it("shows the placeholder for an absent value", async () => {
+      await mount({});
+      expect(toggle("Mood").textContent).toContain(m.routine_row_set());
+    });
+
+    it("shows a rating's label when it has one, the number otherwise", async () => {
+      await mount({ mood: 4 });
+      expect(toggle("Mood").textContent).toContain("Good");
+      expect(toggle("Mood").textContent).not.toContain("4");
+    });
+
+    it("shows the number for an unlabelled rating point", async () => {
+      await mount({ mood: 2 });
+      expect(toggle("Mood").textContent).toContain("2");
+    });
+
+    it("shows a check as localized copy", async () => {
+      await mount({ slept: "done" });
+      expect(toggle("Slept").textContent).toContain(m.routine_row_check_value({ value: "done" }));
+    });
+
+    it("shows a number with its unit", async () => {
+      await mount({ sleep: 7.5 });
+      expect(toggle("Sleep").textContent).toContain("7.5");
+      expect(toggle("Sleep").textContent).toContain("h");
+    });
+
+    it("shows an invalid stored value raw, marked", async () => {
+      await mount({ mood: "4" });
+      const row = toggle("Mood");
+      expect(row.textContent).toContain("4");
+      const marked = row.querySelector(".is-invalid");
+      expect(marked).not.toBeNull();
+      expect(marked?.getAttribute("aria-label")).toBe(m.routine_row_invalid());
+    });
+
+    it("shows an empty stored value as empty", async () => {
+      await mount({ mood: "" });
+      expect(toggle("Mood").textContent).toContain(m.routine_row_empty());
+    });
+
+    it("renders an unknown entry without a way to open it", async () => {
+      await mount({}, { entries: [{ kind: "unknown", key: "gone" }] });
+      expect(screen.getByText(m.routine_row_unknown({ key: "gone" }))).toBeTruthy();
+      expect(screen.queryAllByRole("button")).toHaveLength(0);
+    });
+
+    it("follows the note when its metadata changes", async () => {
+      const { notes, metadata } = await mount({});
+      metadata.setMetadata(PATH, { title: "2026-08-01", tags: [], properties: { mood: 2 } });
+      notes.emitMetadataChanged(PATH);
+      await nextTick();
+      expect(toggle("Mood").textContent).toContain("2");
+    });
+  });
+
+  describe("rating", () => {
+    it("writes the pressed point and closes", async () => {
+      const { notes } = await mount({});
+      await fireEvent.click(toggle("Mood"));
+      await fireEvent.click(screen.getByRole("button", { name: "Good" }));
+      await settle();
+      expect(notes.frontmatterOf(PATH)?.mood).toBe(4);
+      expect(screen.queryByRole("button", { name: m.routine_row_clear() })).toBeNull();
+    });
+
+    it("marks the current point pressed", async () => {
+      await mount({ mood: 2 });
+      await fireEvent.click(toggle("Mood"));
+      expect(screen.getByRole("button", { name: "2" }).getAttribute("aria-pressed")).toBe("true");
+      expect(screen.getByRole("button", { name: "Good" }).getAttribute("aria-pressed")).toBe("false");
+    });
+
+    it("overwrites an invalid stored value", async () => {
+      const { notes } = await mount({ mood: "4" });
+      await fireEvent.click(toggle("Mood"));
+      await fireEvent.click(screen.getByRole("button", { name: "3" }));
+      await settle();
+      expect(notes.frontmatterOf(PATH)?.mood).toBe(3);
+    });
+
+    it("clears an invalid stored value", async () => {
+      const { notes } = await mount({ mood: "4" });
+      await fireEvent.click(toggle("Mood"));
+      await fireEvent.click(screen.getByRole("button", { name: m.routine_row_clear() }));
+      await settle();
+      expect(Object.hasOwn(notes.frontmatterOf(PATH) ?? {}, "mood")).toBe(false);
+    });
+
+    it("offers no Clear when nothing is stored", async () => {
+      await mount({});
+      await fireEvent.click(toggle("Mood"));
+      expect(screen.queryByRole("button", { name: m.routine_row_clear() })).toBeNull();
+    });
+  });
+
+  describe("check", () => {
+    it("writes missed", async () => {
+      const { notes } = await mount({});
+      await fireEvent.click(toggle("Slept"));
+      await fireEvent.click(screen.getByRole("button", { name: m.routine_row_check_missed() }));
+      await settle();
+      expect(notes.frontmatterOf(PATH)?.slept).toBe("missed");
+    });
+  });
+
+  describe("number", () => {
+    it("commits a typed value on Enter", async () => {
+      const { notes } = await mount({});
+      await fireEvent.click(toggle("Sleep"));
+      const input = numberInput("Sleep");
+      await typeInto(input, "7.5");
+      await fireEvent.keyDown(input, { key: "Enter" });
+      await settle();
+      expect(notes.frontmatterOf(PATH)?.sleep).toBe(7.5);
+    });
+
+    it("prefills the stored value", async () => {
+      await mount({ sleep: 6 });
+      await fireEvent.click(toggle("Sleep"));
+      expect(numberInput("Sleep").value).toBe("6");
+    });
+
+    it("clears on an empty commit", async () => {
+      const { notes } = await mount({ sleep: 6 });
+      await fireEvent.click(toggle("Sleep"));
+      const input = numberInput("Sleep");
+      await typeInto(input, "");
+      await fireEvent.keyDown(input, { key: "Enter" });
+      await settle();
+      expect(Object.hasOwn(notes.frontmatterOf(PATH) ?? {}, "sleep")).toBe(false);
+    });
+
+    it("refuses a non-number, marks the input and stays open", async () => {
+      const { notes } = await mount({ sleep: 6 });
+      await fireEvent.click(toggle("Sleep"));
+      const input = numberInput("Sleep");
+      await typeInto(input, "abc");
+      await fireEvent.keyDown(input, { key: "Enter" });
+      await settle();
+      expect(notes.frontmatterOf(PATH)?.sleep).toBe(6);
+      expect(input.getAttribute("aria-invalid")).toBe("true");
+      expect(numberInput("Sleep")).toBe(input);
+    });
+
+    it("ignores a blur caused by the window losing focus", async () => {
+      const { notes } = await mount({});
+      await fireEvent.click(toggle("Sleep"));
+      const input = numberInput("Sleep");
+      input.focus();
+      await typeInto(input, "8");
+      expect(document.activeElement).toBe(input);
+      await fireEvent.blur(input);
+      await settle();
+      expect(notes.frontmatterOf(PATH)).toEqual({});
+    });
+
+    it("lets Clear win over the blur that precedes its click", async () => {
+      const { notes } = await mount({ sleep: 7 });
+      await fireEvent.click(toggle("Sleep"));
+      const input = numberInput("Sleep");
+      input.focus();
+      await typeInto(input, "8");
+      const clear = screen.getByRole("button", { name: m.routine_row_clear() });
+      clear.focus();
+      await settle();
+      expect(notes.frontmatterOf(PATH)?.sleep).toBe(7);
+      await fireEvent.click(clear);
+      await settle();
+      expect(Object.hasOwn(notes.frontmatterOf(PATH) ?? {}, "sleep")).toBe(false);
+    });
+
+    it("commits a valid typed value when focus moves to another row", async () => {
+      const { notes } = await mount({});
+      await fireEvent.click(toggle("Sleep"));
+      const input = numberInput("Sleep");
+      input.focus();
+      await typeInto(input, "9");
+      toggle("Mood").focus();
+      await settle();
+      expect(notes.frontmatterOf(PATH)?.sleep).toBe(9);
+    });
+
+    it("shows a bare number when the routine has no unit", async () => {
+      await mount({ weight: 70 }, { entries: [{ kind: "routine", routine: weight }] });
+      expect(toggle("Weight").textContent?.trim().endsWith("70")).toBe(true);
+    });
+  });
+
+  describe("one open row", () => {
+    it("closes the open row when another opens", async () => {
+      await mount({});
+      await fireEvent.click(toggle("Slept"));
+      expect(screen.getByRole("button", { name: m.routine_row_check_done() })).toBeTruthy();
+      await fireEvent.click(toggle("Mood"));
+      expect(screen.queryByRole("button", { name: m.routine_row_check_done() })).toBeNull();
+      expect(screen.getByRole("button", { name: "Good" })).toBeTruthy();
+    });
+
+    it("closes on Escape without writing", async () => {
+      const { notes } = await mount({ sleep: 6 });
+      await fireEvent.click(toggle("Sleep"));
+      const input = numberInput("Sleep");
+      await typeInto(input, "9");
+      await fireEvent.keyDown(input, { key: "Escape" });
+      await settle();
+      expect(screen.queryByLabelText(m.routine_row_number_label({ name: "Sleep" }))).toBeNull();
+      expect(notes.frontmatterOf(PATH)?.sleep).toBe(6);
+    });
+  });
+
+  describe("readonly", () => {
+    it("opens nothing", async () => {
+      await mount({}, { readonly: true });
+      await fireEvent.click(screen.getByText("Mood"));
+      expect(screen.queryByRole("button")).toBeNull();
+      expect(screen.getByText("Mood")).toBeTruthy();
+    });
+  });
+
+  describe("layout", () => {
+    it("marks the layout on the container", async () => {
+      await mount({}, { layout: "inline" });
+      expect(document.querySelector(".journal-routine-rows--inline")).not.toBeNull();
+    });
+  });
+
+  describe("write failure", () => {
+    it("shows a notice and keeps the stored value", async () => {
+      const { harness } = await mount({ mood: 2 }, { missingFile: true });
+      await fireEvent.click(toggle("Mood"));
+      await fireEvent.click(screen.getByRole("button", { name: "Good" }));
+      await settle();
+      expect(harness.notices.messages).toEqual([m.routine_row_write_failed({ name: "Mood" })]);
+      expect(toggle("Mood").textContent).toContain("2");
+    });
+  });
+});
+
+async function settle(): Promise<void> {
+  for (let i = 0; i < 5; i++) await nextTick();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+}

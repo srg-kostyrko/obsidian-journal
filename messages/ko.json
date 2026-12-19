@@ -2591,6 +2591,22 @@
   "journal_routine_section_title": "루틴",
   "journal_routine_type_conflict": "Obsidian은 이미 \"{property}\"을(를) {type}(으)로 처리하므로 이 루틴이 기록하는 값과 맞지 않습니다.",
   "journal_routine_unit": "단위",
+  "routine_row_check_done": "완료",
+  "routine_row_check_missed": "놓침",
+  "routine_row_check_value": [
+    {
+      "declarations": ["input value"],
+      "selectors": ["value"],
+      "match": { "value=done": "완료", "value=missed": "놓침" }
+    }
+  ],
+  "routine_row_clear": "지우기",
+  "routine_row_empty": "(비어 있음)",
+  "routine_row_invalid": "이 값은 루틴이 기록하는 범위를 벗어났습니다.",
+  "routine_row_number_label": "{name} 값",
+  "routine_row_set": "설정",
+  "routine_row_unknown": "알 수 없는 루틴: {key}",
+  "routine_row_write_failed": "{name}을(를) 저장하지 못했습니다.",
   "journal_sequence_count_min": "2 이상을 입력하세요.",
   "journal_sequence_digit_add": "자리 추가",
   "journal_sequence_digit_delete": "자리 삭제",

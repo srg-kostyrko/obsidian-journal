@@ -2530,6 +2530,22 @@
   "journal_routine_section_title": "Трекери",
   "journal_routine_type_conflict": "Obsidian уже вважає «{property}» типом {type}, а цей трекер записує інші значення.",
   "journal_routine_unit": "Одиниця",
+  "routine_row_check_done": "Зроблено",
+  "routine_row_check_missed": "Пропущено",
+  "routine_row_check_value": [
+    {
+      "declarations": ["input value"],
+      "selectors": ["value"],
+      "match": { "value=done": "Зроблено", "value=missed": "Пропущено" }
+    }
+  ],
+  "routine_row_clear": "Очистити",
+  "routine_row_empty": "(порожньо)",
+  "routine_row_invalid": "Це значення виходить за межі того, що записує трекер.",
+  "routine_row_number_label": "Значення трекера {name}",
+  "routine_row_set": "Задати",
+  "routine_row_unknown": "Невідомий трекер: {key}",
+  "routine_row_write_failed": "Не вдалося зберегти {name}.",
   "journal_sequence_count_min": "Введіть 2 або більше.",
   "journal_sequence_digit_add": "Додати розряд",
   "journal_sequence_digit_delete": "Видалити розряд",

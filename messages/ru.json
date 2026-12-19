@@ -2685,6 +2685,22 @@
   "journal_routine_section_title": "Трекеры",
   "journal_routine_type_conflict": "Obsidian уже считает «{property}» типом {type}, а этот трекер записывает другие значения.",
   "journal_routine_unit": "Единица",
+  "routine_row_check_done": "Сделано",
+  "routine_row_check_missed": "Пропущено",
+  "routine_row_check_value": [
+    {
+      "declarations": ["input value"],
+      "selectors": ["value"],
+      "match": { "value=done": "Сделано", "value=missed": "Пропущено" }
+    }
+  ],
+  "routine_row_clear": "Очистить",
+  "routine_row_empty": "(пусто)",
+  "routine_row_invalid": "Это значение выходит за пределы того, что записывает трекер.",
+  "routine_row_number_label": "Значение трекера {name}",
+  "routine_row_set": "Задать",
+  "routine_row_unknown": "Неизвестный трекер: {key}",
+  "routine_row_write_failed": "Не удалось сохранить {name}.",
   "journal_sequence_count_min": "Введите 2 или больше.",
   "journal_sequence_digit_add": "Добавить разряд",
   "journal_sequence_digit_delete": "Удалить разряд",

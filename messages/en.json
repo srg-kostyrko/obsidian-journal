@@ -2609,6 +2609,22 @@
   "journal_routine_section_title": "Routines",
   "journal_routine_type_conflict": "Obsidian already treats \"{property}\" as {type}, which doesn't match what this routine records.",
   "journal_routine_unit": "Unit",
+  "routine_row_check_done": "Done",
+  "routine_row_check_missed": "Missed",
+  "routine_row_check_value": [
+    {
+      "declarations": ["input value"],
+      "selectors": ["value"],
+      "match": { "value=done": "Done", "value=missed": "Missed" }
+    }
+  ],
+  "routine_row_clear": "Clear",
+  "routine_row_empty": "(empty)",
+  "routine_row_invalid": "This value is outside what the routine records.",
+  "routine_row_number_label": "Value of {name}",
+  "routine_row_set": "Set",
+  "routine_row_unknown": "Unknown routine: {key}",
+  "routine_row_write_failed": "Could not save {name}.",
   "journal_sequence_count_min": "Enter 2 or more.",
   "journal_sequence_digit_add": "Add digit",
   "journal_sequence_digit_delete": "Delete digit",

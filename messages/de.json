@@ -2607,6 +2607,22 @@
   "journal_routine_section_title": "Routinen",
   "journal_routine_type_conflict": "Obsidian behandelt „{property}“ bereits als {type}, was nicht zu den Werten dieser Routine passt.",
   "journal_routine_unit": "Einheit",
+  "routine_row_check_done": "Erledigt",
+  "routine_row_check_missed": "Verpasst",
+  "routine_row_check_value": [
+    {
+      "declarations": ["input value"],
+      "selectors": ["value"],
+      "match": { "value=done": "Erledigt", "value=missed": "Verpasst" }
+    }
+  ],
+  "routine_row_clear": "Löschen",
+  "routine_row_empty": "(leer)",
+  "routine_row_invalid": "Dieser Wert liegt außerhalb dessen, was die Routine erfasst.",
+  "routine_row_number_label": "Wert von {name}",
+  "routine_row_set": "Festlegen",
+  "routine_row_unknown": "Unbekannte Routine: {key}",
+  "routine_row_write_failed": "{name} konnte nicht gespeichert werden.",
   "journal_sequence_count_min": "Gib 2 oder mehr ein.",
   "journal_sequence_digit_add": "Stelle hinzufügen",
   "journal_sequence_digit_delete": "Stelle löschen",
