@@ -109,7 +109,15 @@ jobs:
 
       - name: Run e2e (Linux)
         if: runner.os == 'Linux'
-        run: xvfb-run -a npx wdio run ./wdio.conf.mts ${{ env.WDIO_SUITES }} --shard ${{ matrix.shard }}
+        # Xvfb's own output, which xvfb-run sends to /dev/null, with every client connect and
+        # disconnect audited: a relaunch refused the display while it stayed up for later specs,
+        # and only the server can say whether it was resetting (no -noreset: it resets each time
+        # its last client leaves) or full. -s replaces xvfb-run's default server args, so the
+        # Debian default screen is restated. xvfb-run opens the file before wdio's onPrepare runs.
+        run: |
+          mkdir -p e2e-tests/.reports
+          xvfb-run -a -e e2e-tests/.reports/xvfb.log -s "-screen 0 1280x1024x24 -audit 4" \
+            npx wdio run ./wdio.conf.mts ${{ env.WDIO_SUITES }} --shard ${{ matrix.shard }}
 
       - name: Run e2e (Windows/macOS)
         if: runner.os != 'Linux'
