@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from "vue";
 
 import { m } from "@/i18n";
 
@@ -26,6 +26,7 @@ const control = useTemplateRef<HTMLElement>("control");
 const input = useTemplateRef<HTMLInputElement>("input");
 const clearButton = useTemplateRef<HTMLButtonElement>("clearButton");
 
+const invalidId = useId();
 const numberText = ref("");
 const numberInvalid = ref(false);
 // Blur commits only what the user changed: tabbing past an untouched field must not turn an
@@ -33,6 +34,13 @@ const numberInvalid = ref(false);
 let dirty = false;
 // Closing unmounts the field, and some engines still blur it on the way out.
 let settled = false;
+
+// iOS offers only a comma on its decimal pad in several locales, so one comma stands for the
+// point when the text has no point of its own.
+function normalizeDecimal(text: string): string {
+  if (text.includes(".") || text.indexOf(",") !== text.lastIndexOf(",")) return text;
+  return text.replace(",", ".");
+}
 
 const NUMBER_PATTERN = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;
 
@@ -58,11 +66,14 @@ const display = computed<string | null>(() => {
   return routine.kind === "number" && routine.unit !== "" ? `${String(stored)} ${routine.unit}` : String(stored);
 });
 
-const valueAttributes = computed(() =>
-  value.kind === "invalid"
-    ? { class: "journal-routine-row__value is-invalid", "aria-label": m.routine_row_invalid() }
-    : { class: "journal-routine-row__value" },
-);
+// Described rather than labelled: an aria-label on the value would replace the raw text in the
+// button's accessible name, and the raw text is the only thing that says what is stored.
+const invalid = computed(() => value.kind === "invalid");
+
+function rawText(raw: unknown): string {
+  if (raw === null || raw === undefined || raw === "") return "";
+  return typeof raw === "string" ? raw : describeRaw(raw);
+}
 
 const points = computed(() => (routine.kind === "rating" ? ratingPoints(routine) : []));
 
@@ -77,7 +88,10 @@ watch(
     settled = false;
     dirty = false;
     numberInvalid.value = false;
-    numberText.value = value.kind === "recorded" ? String(value.value) : "";
+    // An invalid stored value is prefilled raw: Enter on an untouched field must read as invalid,
+    // not as the empty commit that deletes it.
+    if (value.kind === "recorded") numberText.value = String(value.value);
+    else numberText.value = value.kind === "invalid" ? rawText(value.raw) : "";
     await nextTick();
     const target = input.value ?? control.value?.querySelector<HTMLElement>("[aria-pressed='true'], button");
     target?.focus();
@@ -96,7 +110,7 @@ function clear(): void {
 }
 
 function commitNumber(): void {
-  const text = numberText.value.trim();
+  const text = normalizeDecimal(numberText.value.trim());
   if (text === "") {
     clear();
     return;
@@ -137,11 +151,17 @@ function onEscape(): void {
         :type="readonly ? undefined : 'button'"
         class="journal-routine-row__summary"
         :class="{ 'is-interactive': !readonly }"
+        :aria-describedby="invalid ? invalidId : undefined"
         @click="readonly || emit('open')"
       >
         <span class="journal-routine-row__label">{{ routine.name }}</span>
-        <span v-if="display !== null" v-bind="valueAttributes">{{ display }}</span>
+        <span v-if="display !== null" class="journal-routine-row__value" :class="{ 'is-invalid': invalid }">{{
+          display
+        }}</span>
         <span v-else class="journal-routine-row__placeholder">{{ m.routine_row_set() }}</span>
+        <span v-if="invalid" :id="invalidId" class="journal-routine-row__hint" aria-hidden="true">
+          {{ m.routine_row_invalid() }}
+        </span>
       </component>
     </template>
     <template v-else>
@@ -180,7 +200,15 @@ function onEscape(): void {
           />
           <span v-if="routine.unit !== ''" class="journal-routine-row__unit">{{ routine.unit }}</span>
         </template>
-        <button v-if="value.kind !== 'absent'" ref="clearButton" type="button" @click="clear">
+        <!-- WebKit gives a tapped button no focus, so the field's blur would commit and close the row before the click lands. -->
+        <button
+          v-if="value.kind !== 'absent'"
+          ref="clearButton"
+          type="button"
+          @pointerdown.prevent
+          @mousedown.prevent
+          @click="clear"
+        >
           {{ m.routine_row_clear() }}
         </button>
       </div>
@@ -190,6 +218,7 @@ function onEscape(): void {
 
 <style scoped>
 .journal-routine-row {
+  min-width: 0;
   display: flex;
   align-items: baseline;
   gap: var(--size-4-2);
@@ -206,6 +235,10 @@ function onEscape(): void {
   font: inherit;
   text-align: start;
   height: auto;
+  /* Obsidian's button style does not wrap; a long label would run past the block's reserved corner. */
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
 }
 .journal-routine-row__summary.is-interactive {
   cursor: pointer;
@@ -227,12 +260,25 @@ function onEscape(): void {
   align-items: center;
   gap: var(--size-4-1);
 }
+.journal-routine-row__control button {
+  max-width: 100%;
+  white-space: normal;
+}
 .journal-routine-row__control button[aria-pressed="true"] {
   background-color: var(--interactive-accent);
   color: var(--text-on-accent);
 }
 .journal-routine-row__control input[aria-invalid="true"] {
   border-color: var(--text-error);
+}
+.journal-routine-row__hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .journal-routine-row__unit {
   color: var(--text-muted);

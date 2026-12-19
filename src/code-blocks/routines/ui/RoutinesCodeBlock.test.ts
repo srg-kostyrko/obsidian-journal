@@ -104,6 +104,23 @@ describe("RoutinesCodeBlock", () => {
     expect(screen.getByText(m.code_blocks_routines_none())).toBeTruthy();
   });
 
+  it("lists unknown lines for the keys a fence names in a journal with no routines", async () => {
+    const { harness } = await mount({ journal: noRoutines, config: { routines: ["mood", "slept"] } });
+    seedHost(harness);
+    await nextTick();
+    expect(screen.getByText(m.routine_row_unknown({ key: "mood" }))).toBeTruthy();
+    expect(screen.getByText(m.routine_row_unknown({ key: "slept" }))).toBeTruthy();
+    expect(screen.queryByText(m.code_blocks_routines_none())).toBeNull();
+  });
+
+  it("passes the inline layout through to the rows", async () => {
+    const { harness } = await mount({ config: { layout: "inline" } });
+    seedHost(harness);
+    await nextTick();
+    expect(document.querySelector(".journal-routine-rows--inline")).not.toBeNull();
+    expect(document.querySelector(".journal-routine-rows--rows")).toBeNull();
+  });
+
   it("renders a row per routine on a period note", async () => {
     const { harness } = await mount();
     seedHost(harness);

@@ -1,7 +1,3 @@
-<script lang="ts">
-export type { RoutineRowEntry } from "./row-entry";
-</script>
-
 <script setup lang="ts">
 import { computed, ref } from "vue";
 

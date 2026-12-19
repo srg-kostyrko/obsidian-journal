@@ -1,3 +1,4 @@
+// cspell: ignore describedby
 import { fireEvent, screen } from "@testing-library/vue";
 import { beforeAll, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
@@ -11,7 +12,7 @@ import { overrideWith, testContainer, type TestHarness } from "@/testing";
 import RoutineRows from "./RoutineRows.vue";
 
 import type { Routine, RoutineId } from "../config";
-import type { RoutineRowEntry } from "./RoutineRows.vue";
+import type { RoutineRowEntry } from "./row-entry";
 
 const PATH = "Daily/2026-08-01.md" as VaultPath;
 
@@ -124,9 +125,19 @@ describe("RoutineRows", () => {
       await mount({ mood: "4" });
       const row = toggle("Mood");
       expect(row.textContent).toContain("4");
-      const marked = row.querySelector(".is-invalid");
-      expect(marked).not.toBeNull();
-      expect(marked?.getAttribute("aria-label")).toBe(m.routine_row_invalid());
+      expect(row.querySelector(".is-invalid")).not.toBeNull();
+    });
+
+    it("keeps the raw value in the invalid row's accessible name and describes why", async () => {
+      await mount({ mood: "4" });
+      expect(screen.getByRole("button", { name: /^Mood.*4/ })).toBeTruthy();
+      const row = toggle("Mood");
+      const descriptionId = row.getAttribute("aria-describedby");
+      expect(descriptionId).not.toBeNull();
+      expect(document.querySelector(`#${CSS.escape(descriptionId ?? "")}`)?.textContent?.trim()).toBe(
+        m.routine_row_invalid(),
+      );
+      expect(row.querySelector("[aria-label]")).toBeNull();
     });
 
     it("shows an empty stored value as empty", async () => {
@@ -248,6 +259,78 @@ describe("RoutineRows", () => {
       await fireEvent.blur(input);
       await settle();
       expect(notes.frontmatterOf(PATH)).toEqual({});
+    });
+
+    it("accepts a single comma as the decimal separator", async () => {
+      const { notes } = await mount({});
+      await fireEvent.click(toggle("Sleep"));
+      const input = numberInput("Sleep");
+      await typeInto(input, "7,5");
+      await fireEvent.keyDown(input, { key: "Enter" });
+      await settle();
+      expect(notes.frontmatterOf(PATH)?.sleep).toBe(7.5);
+    });
+
+    it.each(["1,000.5", "7,5,1"])("refuses %s as a number", async (text) => {
+      const { notes } = await mount({ sleep: 6 });
+      await fireEvent.click(toggle("Sleep"));
+      const input = numberInput("Sleep");
+      await typeInto(input, text);
+      await fireEvent.keyDown(input, { key: "Enter" });
+      await settle();
+      expect(notes.frontmatterOf(PATH)?.sleep).toBe(6);
+      expect(input.getAttribute("aria-invalid")).toBe("true");
+    });
+
+    it("does not write a recorded number when focus leaves an untouched field", async () => {
+      const { notes } = await mount({ sleep: 6 });
+      await fireEvent.click(toggle("Sleep"));
+      const input = numberInput("Sleep");
+      input.focus();
+      toggle("Mood").focus();
+      await settle();
+      expect(notes.frontmatterOf(PATH)?.sleep).toBe(6);
+    });
+
+    it("does not write an invalid stored value when focus leaves an untouched field", async () => {
+      const { notes } = await mount({ sleep: "abc" });
+      await fireEvent.click(toggle("Sleep"));
+      const input = numberInput("Sleep");
+      input.focus();
+      toggle("Mood").focus();
+      await settle();
+      expect(notes.frontmatterOf(PATH)?.sleep).toBe("abc");
+    });
+
+    it("prefills an invalid stored value raw, so Enter on the untouched field is refused", async () => {
+      const { notes } = await mount({ sleep: "abc" });
+      await fireEvent.click(toggle("Sleep"));
+      const input = numberInput("Sleep");
+      expect(input.value).toBe("abc");
+      await fireEvent.keyDown(input, { key: "Enter" });
+      await settle();
+      expect(notes.frontmatterOf(PATH)?.sleep).toBe("abc");
+      expect(input.getAttribute("aria-invalid")).toBe("true");
+    });
+
+    it("keeps focus in the field when Clear is pressed, so the blur never commits first", async () => {
+      const { notes } = await mount({ sleep: 7 });
+      await fireEvent.click(toggle("Sleep"));
+      const input = numberInput("Sleep");
+      input.focus();
+      await typeInto(input, "8");
+      const clear = screen.getByRole("button", { name: m.routine_row_clear() });
+      for (const type of ["pointerdown", "mousedown"]) {
+        const press = new Event(type, { bubbles: true, cancelable: true });
+        clear.dispatchEvent(press);
+        expect(press.defaultPrevented).toBe(true);
+      }
+      expect(document.activeElement).toBe(input);
+      await settle();
+      expect(notes.frontmatterOf(PATH)?.sleep).toBe(7);
+      await fireEvent.click(clear);
+      await settle();
+      expect(Object.hasOwn(notes.frontmatterOf(PATH) ?? {}, "sleep")).toBe(false);
     });
 
     it("lets Clear win over the blur that precedes its click", async () => {

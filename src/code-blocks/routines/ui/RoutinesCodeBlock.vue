@@ -32,7 +32,7 @@ const entries = computed(() => resolveRoutineEntries(journal.value?.routines ?? 
     <div v-if="journal === null" class="journal-routines-not-connected">
       {{ m.code_blocks_routines_not_connected() }}
     </div>
-    <div v-else-if="journal.routines.length === 0" class="journal-routines-none">
+    <div v-else-if="journal.routines.length === 0 && config.routines.length === 0" class="journal-routines-none">
       {{ m.code_blocks_routines_none() }}
     </div>
     <RoutineRows v-else :path="path" :entries="entries" :layout="config.layout" />
@@ -40,6 +40,11 @@ const entries = computed(() => resolveRoutineEntries(journal.value?.routines ?? 
 </template>
 
 <style scoped>
+/* Obsidian overlays its edit-block button on the fence's top-right corner and gives it the hover
+   but not the click, so nothing the block draws may reach under it. */
+.journal-routines {
+  padding-inline-end: var(--size-4-12);
+}
 .journal-routines-not-connected,
 .journal-routines-none {
   color: var(--text-muted);
