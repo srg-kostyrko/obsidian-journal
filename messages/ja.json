@@ -2419,6 +2419,30 @@
   "bulk_add_date_format_required": "日付形式は必須です。",
   "journal_rename_modal_same_as_current_error": "別の名前を入力してください。",
   "journal_rename_modal_title": "{name}の名前を変更",
+  "journal_routine_kind": "種類",
+  "journal_routine_kind_option": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": { "kind=rating": "評価", "kind=check": "チェック", "kind=number": "数値" }
+    }
+  ],
+  "journal_routine_label": "{point}のラベル",
+  "journal_routine_modal_title": [
+    {
+      "declarations": ["input mode"],
+      "selectors": ["mode"],
+      "match": { "mode=add": "ルーティンを追加", "mode=edit": "ルーティンを編集" }
+    }
+  ],
+  "journal_routine_name": "名前",
+  "journal_routine_name_required": "このルーティンの名前を入力してください。",
+  "journal_routine_property": "プロパティ名",
+  "journal_routine_scale_end": "スケールの終了値",
+  "journal_routine_scale_invalid": "スケールは開始値より大きい値で終わり、最大{max}段階にする必要があります。",
+  "journal_routine_scale_start": "スケールの開始値",
+  "journal_routine_type_conflict": "Obsidianはすでに「{property}」を{type}として扱っているため、このルーティンが記録する値と一致しません。",
+  "journal_routine_unit": "単位",
   "journal_sequence_count_min": "2 以上を入力してください。",
   "journal_sequence_digit_add": "桁を追加",
   "journal_sequence_digit_delete": "桁を削除",

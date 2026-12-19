@@ -2561,6 +2561,30 @@
   "bulk_add_date_format_required": "날짜 형식을 입력하세요.",
   "journal_rename_modal_same_as_current_error": "다른 이름을 입력하세요.",
   "journal_rename_modal_title": "{name} 이름 변경",
+  "journal_routine_kind": "종류",
+  "journal_routine_kind_option": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": { "kind=rating": "평가", "kind=check": "체크", "kind=number": "숫자" }
+    }
+  ],
+  "journal_routine_label": "{point} 라벨",
+  "journal_routine_modal_title": [
+    {
+      "declarations": ["input mode"],
+      "selectors": ["mode"],
+      "match": { "mode=add": "루틴 추가", "mode=edit": "루틴 편집" }
+    }
+  ],
+  "journal_routine_name": "이름",
+  "journal_routine_name_required": "이 루틴의 이름을 입력하세요.",
+  "journal_routine_property": "속성 이름",
+  "journal_routine_scale_end": "척도 끝 값",
+  "journal_routine_scale_invalid": "척도는 시작 값보다 큰 값에서 끝나야 하며 최대 {max}개 점수까지 가능합니다.",
+  "journal_routine_scale_start": "척도 시작 값",
+  "journal_routine_type_conflict": "Obsidian은 이미 \"{property}\"을(를) {type}(으)로 처리하므로 이 루틴이 기록하는 값과 맞지 않습니다.",
+  "journal_routine_unit": "단위",
   "journal_sequence_count_min": "2 이상을 입력하세요.",
   "journal_sequence_digit_add": "자리 추가",
   "journal_sequence_digit_delete": "자리 삭제",

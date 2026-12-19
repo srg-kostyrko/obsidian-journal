@@ -2577,6 +2577,30 @@
   "bulk_add_date_format_required": "Datumsformat ist erforderlich.",
   "journal_rename_modal_same_as_current_error": "Gib einen anderen Namen ein.",
   "journal_rename_modal_title": "{name} umbenennen",
+  "journal_routine_kind": "Art",
+  "journal_routine_kind_option": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": { "kind=rating": "Bewertung", "kind=check": "Abhaken", "kind=number": "Zahl" }
+    }
+  ],
+  "journal_routine_label": "Beschriftung für {point}",
+  "journal_routine_modal_title": [
+    {
+      "declarations": ["input mode"],
+      "selectors": ["mode"],
+      "match": { "mode=add": "Routine hinzufügen", "mode=edit": "Routine bearbeiten" }
+    }
+  ],
+  "journal_routine_name": "Name",
+  "journal_routine_name_required": "Gib einen Namen für diese Routine ein.",
+  "journal_routine_property": "Eigenschaftsname",
+  "journal_routine_scale_end": "Skala endet bei",
+  "journal_routine_scale_invalid": "Die Skala muss höher enden, als sie beginnt, und darf höchstens {max} Punkte haben.",
+  "journal_routine_scale_start": "Skala beginnt bei",
+  "journal_routine_type_conflict": "Obsidian behandelt „{property}“ bereits als {type}, was nicht zu den Werten dieser Routine passt.",
+  "journal_routine_unit": "Einheit",
   "journal_sequence_count_min": "Gib 2 oder mehr ein.",
   "journal_sequence_digit_add": "Stelle hinzufügen",
   "journal_sequence_digit_delete": "Stelle löschen",

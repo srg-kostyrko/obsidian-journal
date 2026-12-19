@@ -2500,6 +2500,30 @@
   "bulk_add_date_format_required": "Формат дати обов’язковий.",
   "journal_rename_modal_same_as_current_error": "Введіть іншу назву.",
   "journal_rename_modal_title": "Перейменувати {name}",
+  "journal_routine_kind": "Тип",
+  "journal_routine_kind_option": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": { "kind=rating": "Оцінка", "kind=check": "Позначка", "kind=number": "Число" }
+    }
+  ],
+  "journal_routine_label": "Підпис для {point}",
+  "journal_routine_modal_title": [
+    {
+      "declarations": ["input mode"],
+      "selectors": ["mode"],
+      "match": { "mode=add": "Додати рутину", "mode=edit": "Змінити рутину" }
+    }
+  ],
+  "journal_routine_name": "Назва",
+  "journal_routine_name_required": "Введіть назву рутини.",
+  "journal_routine_property": "Назва властивості",
+  "journal_routine_scale_end": "Шкала закінчується на",
+  "journal_routine_scale_invalid": "Шкала має закінчуватися вище за початок і містити не більше {max} балів.",
+  "journal_routine_scale_start": "Шкала починається з",
+  "journal_routine_type_conflict": "Obsidian уже вважає «{property}» типом {type}, а ця рутина записує інші значення.",
+  "journal_routine_unit": "Одиниця",
   "journal_sequence_count_min": "Введіть 2 або більше.",
   "journal_sequence_digit_add": "Додати розряд",
   "journal_sequence_digit_delete": "Видалити розряд",

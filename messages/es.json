@@ -2564,6 +2564,30 @@
   "bulk_add_date_format_required": "El formato de fecha es obligatorio.",
   "journal_rename_modal_same_as_current_error": "Introduce un nombre diferente.",
   "journal_rename_modal_title": "Cambiar el nombre de {name}",
+  "journal_routine_kind": "Tipo",
+  "journal_routine_kind_option": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": { "kind=rating": "Valoración", "kind=check": "Casilla", "kind=number": "Número" }
+    }
+  ],
+  "journal_routine_label": "Etiqueta para {point}",
+  "journal_routine_modal_title": [
+    {
+      "declarations": ["input mode"],
+      "selectors": ["mode"],
+      "match": { "mode=add": "Añadir rutina", "mode=edit": "Editar rutina" }
+    }
+  ],
+  "journal_routine_name": "Nombre",
+  "journal_routine_name_required": "Introduce un nombre para esta rutina.",
+  "journal_routine_property": "Nombre de la propiedad",
+  "journal_routine_scale_end": "La escala termina en",
+  "journal_routine_scale_invalid": "La escala debe terminar por encima de donde empieza y tener como máximo {max} puntos.",
+  "journal_routine_scale_start": "La escala empieza en",
+  "journal_routine_type_conflict": "Obsidian ya trata «{property}» como {type}, lo que no coincide con lo que registra esta rutina.",
+  "journal_routine_unit": "Unidad",
   "journal_sequence_count_min": "Introduce 2 o más.",
   "journal_sequence_digit_add": "Agregar dígito",
   "journal_sequence_digit_delete": "Eliminar dígito",

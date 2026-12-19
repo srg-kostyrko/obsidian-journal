@@ -62,7 +62,7 @@ export type Routine = v.InferOutput<typeof routineSchema>;
 export type RoutineKind = Routine["kind"];
 export type RatingRoutine = Extract<Routine, { kind: "rating" }>;
 
-export function ratingPoints(routine: RatingRoutine): number[] {
+export function ratingPoints(routine: Pick<RatingRoutine, "start" | "end">): number[] {
   return Array.from({ length: routine.end - routine.start + 1 }, (_, index) => routine.start + index);
 }
 

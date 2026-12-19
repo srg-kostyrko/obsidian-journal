@@ -2581,6 +2581,30 @@
   "bulk_add_date_format_required": "Il formato data è obbligatorio.",
   "journal_rename_modal_same_as_current_error": "Inserisci un nome diverso.",
   "journal_rename_modal_title": "Rinomina {name}",
+  "journal_routine_kind": "Tipo",
+  "journal_routine_kind_option": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": { "kind=rating": "Valutazione", "kind=check": "Spunta", "kind=number": "Numero" }
+    }
+  ],
+  "journal_routine_label": "Etichetta per {point}",
+  "journal_routine_modal_title": [
+    {
+      "declarations": ["input mode"],
+      "selectors": ["mode"],
+      "match": { "mode=add": "Aggiungi routine", "mode=edit": "Modifica routine" }
+    }
+  ],
+  "journal_routine_name": "Nome",
+  "journal_routine_name_required": "Inserisci un nome per questa routine.",
+  "journal_routine_property": "Nome della proprietà",
+  "journal_routine_scale_end": "La scala finisce a",
+  "journal_routine_scale_invalid": "La scala deve finire più in alto di dove inizia e avere al massimo {max} punti.",
+  "journal_routine_scale_start": "La scala inizia da",
+  "journal_routine_type_conflict": "Obsidian tratta già \"{property}\" come {type}, che non corrisponde a ciò che registra questa routine.",
+  "journal_routine_unit": "Unità",
   "journal_sequence_count_min": "Inserisci 2 o più.",
   "journal_sequence_digit_add": "Aggiungi cifra",
   "journal_sequence_digit_delete": "Elimina cifra",

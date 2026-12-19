@@ -2655,6 +2655,30 @@
   "bulk_add_date_format_required": "Формат даты обязателен.",
   "journal_rename_modal_same_as_current_error": "Введите другое название.",
   "journal_rename_modal_title": "Переименовать {name}",
+  "journal_routine_kind": "Тип",
+  "journal_routine_kind_option": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": { "kind=rating": "Оценка", "kind=check": "Отметка", "kind=number": "Число" }
+    }
+  ],
+  "journal_routine_label": "Подпись для {point}",
+  "journal_routine_modal_title": [
+    {
+      "declarations": ["input mode"],
+      "selectors": ["mode"],
+      "match": { "mode=add": "Добавить рутину", "mode=edit": "Изменить рутину" }
+    }
+  ],
+  "journal_routine_name": "Название",
+  "journal_routine_name_required": "Введите название рутины.",
+  "journal_routine_property": "Название свойства",
+  "journal_routine_scale_end": "Шкала заканчивается на",
+  "journal_routine_scale_invalid": "Шкала должна заканчиваться выше начала и содержать не больше {max} баллов.",
+  "journal_routine_scale_start": "Шкала начинается с",
+  "journal_routine_type_conflict": "Obsidian уже считает «{property}» типом {type}, а эта рутина записывает другие значения.",
+  "journal_routine_unit": "Единица",
   "journal_sequence_count_min": "Введите 2 или больше.",
   "journal_sequence_digit_add": "Добавить разряд",
   "journal_sequence_digit_delete": "Удалить разряд",
