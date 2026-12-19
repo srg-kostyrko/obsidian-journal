@@ -75,6 +75,7 @@ describe("manual links in settings", () => {
         manual.shelf.placing,
         manual.journal.noteCreation,
         manual.questions.page,
+        manual.routines.page,
         manual.journal.templates,
         manual.notelet.addingType,
         manual.journal.timeline,
