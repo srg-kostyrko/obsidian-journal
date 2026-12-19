@@ -7,7 +7,8 @@ template content and its name: record a mood, a sprint goal or a due date as a p
 answer into the note, or name the note after it.
 
 Questions live in the **Questions** section of a journal's settings page. A [notelet type](/notelets)
-has its own questions, separate from its journal's.
+has its own questions, separate from its journal's. For a value you record after the note exists,
+such as a daily mood rating, use a [routine](/routines) instead.
 
 ## Adding a question
 

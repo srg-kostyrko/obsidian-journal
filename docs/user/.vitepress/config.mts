@@ -31,6 +31,7 @@ export default defineConfig({
         items: [
           { text: "Shelves", link: "/shelves" },
           { text: "Questions", link: "/questions" },
+          { text: "Routines", link: "/routines" },
           { text: "Notelets", link: "/notelets" },
           { text: "Tasks", link: "/tasks" },
           { text: "Decorations", link: "/decorations" },

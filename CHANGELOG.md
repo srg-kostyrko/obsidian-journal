@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Features
+
+- A journal can now hold **Routines**: values you keep about each period once its note exists, such as a mood rating, a gym check or the hours you slept, each stored under its own property. A new **Routines** section on a journal's settings page, below **Questions**, lists them, and **Add routine** sets a routine's **Name**, **Property name** and **Kind**. A **Rating** runs over a scale of whole numbers with at most 10 points, negative starts allowed, and each point can carry a label; a **Number** can carry a **Unit**; a **Check** needs nothing more. The editor warns when Obsidian already treats the property as a different type than the routine records, and refuses a property name the journal's questions, numbering digits or own properties already use. Routines are never asked for when a note is created. Editing a routine, its property name included, never rewrites a note, and deleting one leaves its values in your notes — as do **Disconnect** and deleting a journal with **Clear journal data**. A cloned journal gets the same routines. If your plugin settings sync between devices, update Journals on each of them: once this version saves your settings, a device still on an earlier version does not start Journals until it is updated, so it can never save the settings back without the routines it cannot read.
+
 ### Bug Fixes
 
 - Bulk add with **Merge** now tells you when Obsidian could not delete the source note. If moving it to the system trash fails, Obsidian 1.15 and later shows its own notice and leaves the note where it is; the bulk add log used to report the merge alone, and now follows it with a failure naming the note it could not delete, so you know a copy of the content is still in the source folder. The content has already been appended to the connected note by then, so delete the source note yourself rather than running the merge again.
