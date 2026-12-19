@@ -6,7 +6,7 @@ import {
   NotesService,
   type VaultPath,
 } from "@/infrastructure/host";
-import { AsyncResult } from "@/infrastructure/result";
+import type { AsyncResult } from "@/infrastructure/result";
 
 import type { Routine } from "./config";
 
@@ -53,17 +53,16 @@ export class RoutineValueService {
     routine: Routine,
     value: RecordableValue,
   ): AsyncResult<void, NoteNotFoundError | FrontmatterError> {
-    const current = this.read(path, routine);
-    if (current.kind === "recorded" && current.value === value) return AsyncResult.ok(undefined);
+    // Decided against the note's own frontmatter: the metadata cache lags the file, so a read
+    // of it can call a just-written value stale and skip a real write.
     return this.#notes.updateFrontmatter(path, (fm) => {
-      fm[routine.frontmatterKey] = value;
+      if (fm[routine.frontmatterKey] !== value) fm[routine.frontmatterKey] = value;
     });
   }
 
   clear(path: VaultPath, routine: Routine): AsyncResult<void, NoteNotFoundError | FrontmatterError> {
-    if (this.read(path, routine).kind === "absent") return AsyncResult.ok(undefined);
     return this.#notes.updateFrontmatter(path, (fm) => {
-      delete fm[routine.frontmatterKey];
+      if (Object.hasOwn(fm, routine.frontmatterKey)) delete fm[routine.frontmatterKey];
     });
   }
 }

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { NoteMetadataService, NoteNotFoundError, NotesService, type VaultPath } from "@/infrastructure/host";
 import { FakeNoteMetadataService, FakeNotesService } from "@/infrastructure/host/testing";
@@ -114,10 +114,9 @@ describe("RoutineValueService", () => {
 
   it("set of the value already recorded writes nothing", async () => {
     const { service, notes } = await setup({ mood: 4 });
-    const spy = vi.spyOn(notes, "updateFrontmatter");
     const result = await service.set(PATH, mood, 4);
     expect(result.isOk()).toBe(true);
-    expect(spy).not.toHaveBeenCalled();
+    expect(notes.frontmatterOf(PATH)).toEqual({ mood: 4 });
   });
 
   it("set writes when the stored value differs", async () => {
@@ -142,16 +141,30 @@ describe("RoutineValueService", () => {
 
   it("clear of an absent key writes nothing", async () => {
     const { service, notes } = await setup({ other: 1 });
-    const spy = vi.spyOn(notes, "updateFrontmatter");
     const result = await service.clear(PATH, mood);
     expect(result.isOk()).toBe(true);
-    expect(spy).not.toHaveBeenCalled();
+    expect(notes.frontmatterOf(PATH)).toEqual({ other: 1 });
   });
 
   it("set on a missing file fails with NoteNotFoundError", async () => {
     const { service } = await setup();
     const result = await service.set(PATH, mood, 4);
     expect(result.isErr() && result.error).toBeInstanceOf(NoteNotFoundError);
+  });
+
+  it("clear right after set removes the key while the metadata cache is stale", async () => {
+    const { service, notes } = await setup({});
+    await service.set(PATH, mood, 4);
+    await service.clear(PATH, mood);
+    expect(notes.frontmatterOf(PATH)).toEqual({});
+  });
+
+  it("set back to an earlier value is written while the metadata cache is stale", async () => {
+    const { service, notes } = await setup({});
+    await service.set(PATH, mood, 4);
+    await service.set(PATH, mood, 5);
+    await service.set(PATH, mood, 4);
+    expect(notes.frontmatterOf(PATH)?.mood).toBe(4);
   });
 
   it("reads the new value once the metadata cache catches up", async () => {
