@@ -11,6 +11,7 @@ import { JournalLifecycleFlowError, JournalNameTakenError, UnknownJournalError }
 import { journalsCoreModule } from "@/journals/module";
 import type { TypeId } from "@/journals/notelets/config";
 import { JournalsRepository } from "@/journals/repository";
+import type { Routine, RoutineId } from "@/journals/routines/config";
 import { buildNoteletType, fixedJournal } from "@/journals/testing";
 import { SettingsUiService } from "@/settings";
 import { shelvesCoreModule } from "@/shelves/module";
@@ -41,6 +42,37 @@ describe("CloneJournalFlow", () => {
       ...daily(),
       name: "daily copy",
     });
+  });
+
+  it("copies routines with their ids and shares no reference with the source", async () => {
+    const routines: Routine[] = [
+      {
+        id: "r-mood" as RoutineId,
+        name: "Mood",
+        frontmatterKey: "mood",
+        kind: "rating",
+        start: 1,
+        end: 5,
+        labels: { "1": "Low" },
+      },
+      { id: "r-gym" as RoutineId, name: "Gym", frontmatterKey: "gym", kind: "check" },
+    ];
+    const withRoutines = { ...daily(), routines };
+    const local = await testContainer({
+      modules: [journalsCoreModule, journalsSettingsCoreModule, journalsSettingsUiModule, commandsCoreModule],
+      data: { journals: { daily: structuredClone(withRoutines) } },
+    });
+    const promise = local.resolve(Flows).invoke(CloneJournalFlow, { journalName: "daily" });
+    local.modals.lastOpen<unknown, { newName: string }>().submit({ newName: "daily copy" });
+    await promise;
+    const repository = local.resolve(JournalsRepository);
+    expect(repository.get("daily copy").getOrUndefined()?.routines).toEqual(routines);
+
+    const cloned = repository.get("daily copy").getOrUndefined()?.routines ?? [];
+    repository.update("daily copy", {
+      routines: cloned.map((routine) => ({ ...routine, name: "Renamed" })),
+    });
+    expect(repository.get("daily").getOrUndefined()?.routines).toEqual(routines);
   });
 
   it("pushes the journal-edit subpage for the copy", async () => {
