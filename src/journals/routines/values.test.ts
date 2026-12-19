@@ -112,7 +112,7 @@ describe("RoutineValueService", () => {
     expect(notes.frontmatterOf(PATH)?.mood).toBe(4);
   });
 
-  it("set of the value already recorded writes nothing", async () => {
+  it("set of the value already stored leaves the frontmatter unchanged", async () => {
     const { service, notes } = await setup({ mood: 4 });
     const result = await service.set(PATH, mood, 4);
     expect(result.isOk()).toBe(true);
@@ -139,7 +139,7 @@ describe("RoutineValueService", () => {
     expect(notes.frontmatterOf(PATH)).toEqual({});
   });
 
-  it("clear of an absent key writes nothing", async () => {
+  it("clear of an absent key leaves the frontmatter unchanged", async () => {
     const { service, notes } = await setup({ other: 1 });
     const result = await service.clear(PATH, mood);
     expect(result.isOk()).toBe(true);
@@ -159,10 +159,9 @@ describe("RoutineValueService", () => {
     expect(notes.frontmatterOf(PATH)).toEqual({});
   });
 
-  it("set back to an earlier value is written while the metadata cache is stale", async () => {
-    const { service, notes } = await setup({});
-    await service.set(PATH, mood, 4);
-    await service.set(PATH, mood, 5);
+  it("set writes the value even when the stale metadata cache already reports it", async () => {
+    const { service, notes, metadata } = await setup({ mood: 5 });
+    metadata.setMetadata(PATH, { title: "2026-08-01", tags: [], properties: { mood: 4 } });
     await service.set(PATH, mood, 4);
     expect(notes.frontmatterOf(PATH)?.mood).toBe(4);
   });
