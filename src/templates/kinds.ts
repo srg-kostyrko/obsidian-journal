@@ -31,7 +31,7 @@ export function renderDerived(
 }
 
 function formatNumber(value: number, format?: string): string {
-  return format === ORDINAL_FORMAT ? ordinalFor(value) : value.toString();
+  return format === ORDINAL_FORMAT ? ordinalFor(value) : String(value);
 }
 
 export function renderDate(

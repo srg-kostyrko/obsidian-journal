@@ -489,6 +489,9 @@ export default [
       "unicorn/no-unused-array-method-return": "off",
       // `splice(0)` deliberately drains-and-snapshots a listener array mid-iteration.
       "unicorn/no-unnecessary-splice": "off",
+      // A fixture's escape is how it spells the exact code point under test; a constant
+      // named for that code point says the same thing one hop further away.
+      "unicorn/no-magic-escape-sequences": "off",
       "no-restricted-syntax": "off",
       // Fixtures build dates directly, without the plugin's locale coupling.
       "no-restricted-imports": "off",
