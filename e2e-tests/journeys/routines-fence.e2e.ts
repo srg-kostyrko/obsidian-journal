@@ -1,7 +1,7 @@
 import { $, $$, browser, expect } from "@wdio/globals";
 
 import { m } from "../../src/i18n/paraglide/messages.js";
-import { FixtureFileMissingError } from "../support/errors.js";
+import { FixtureFileMissingError, PointerBlockedError } from "../support/errors.js";
 import { closeAllLeaves, seedNote, todayAnchor, waitForFrontmatter } from "../support/vault.js";
 import { waitForState } from "../support/wait.js";
 
@@ -33,13 +33,41 @@ async function moodSummaryTexts(): Promise<string[]> {
   return texts.filter((text) => text.startsWith("Mood"));
 }
 
-// A WebDriver pointer click on a control inside a live-preview widget can be intercepted by
-// the editor's scroller, so the handler is driven by a DOM click; the overlap tests below are
-// what prove the pointer could reach it.
-const clickInPage = (selector: string): Promise<void> =>
-  browser.execute((sel: string) => {
-    document.querySelector<HTMLElement>(sel)?.click();
+// Whether a real pointer at the centre of the first match lands on it (or a descendant), after
+// scrolling it into view: elementFromPoint is what a physical click resolves against.
+function pointerReaches(selector: string): Promise<{ found: boolean; reached: boolean; hit: string }> {
+  return browser.execute((sel: string) => {
+    const target = document.querySelector<HTMLElement>(sel);
+    if (!target) return { found: false, reached: false, hit: "" };
+    target.scrollIntoView({ block: "center" });
+    const box = target.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    return {
+      found: true,
+      reached: hit !== null && target.contains(hit),
+      hit: hit === null ? "null" : `${hit.tagName}.${hit.className}`,
+    };
   }, selector);
+}
+
+// A live-preview widget settles after it mounts (CodeMirror re-measures it), so a pointer is only
+// worth sending once the control is the thing under its own centre.
+async function waitForPointer(selector: string): Promise<void> {
+  const intruders: string[] = [];
+  try {
+    await waitForState(
+      async () => {
+        const read = await pointerReaches(selector);
+        if (!read.reached) intruders.push(read.hit);
+        return read;
+      },
+      (read) => read.reached,
+      `a pointer never reached ${selector}`,
+    );
+  } catch (error) {
+    throw new PointerBlockedError(selector, [...new Set(intruders)], error);
+  }
+}
 
 const noteAt = (anchor: string, properties: string, fence: string): string =>
   `---\njournal: daily\njournal-date: ${anchor}\n${properties}---\n${fence}\n\n${LIVE_PREVIEW_TAIL}\n`;
@@ -117,17 +145,21 @@ describe("journal-routines fence", () => {
     const PREVIEW_BLOCK = ".markdown-source-view .block-language-journal-routines";
     const PREVIEW_CONTROL = `${PREVIEW_BLOCK} .journal-routine-row__control`;
     const HOST = ".block-language-journal-routines";
+    const PREVIEW_PLACEHOLDER = `${PREVIEW_BLOCK} .journal-routine-row__placeholder`;
 
     it("records a value from a live-preview fence", async () => {
       await closeAllLeaves();
       const path = "day/2030-07-02.md";
       await seedNote(path, noteAt("2030-07-02", "", "```journal-routines\nroutines: [mood]\n```"));
       await openInLivePreview(path);
-      const placeholder = $(`${PREVIEW_BLOCK} .journal-routine-row__placeholder`);
+      const placeholder = $(PREVIEW_PLACEHOLDER);
       await placeholder.waitForExist({ timeoutMsg: "the fence did not render in live preview" });
-      await clickInPage(`${PREVIEW_BLOCK} .journal-routine-row__placeholder`);
+      await waitForPointer(PREVIEW_PLACEHOLDER);
+      await placeholder.click();
       await $(PREVIEW_CONTROL).waitForExist({ timeoutMsg: "the rating did not open" });
-      await clickInPage(`${PREVIEW_CONTROL} button:nth-child(4)`);
+      await waitForPointer(`${PREVIEW_CONTROL} button:nth-child(4)`);
+      const four = $(PREVIEW_CONTROL).$("button=4");
+      await four.click();
 
       await waitForFrontmatter(path, (fm) => fm.mood === 4, "mood never reached the note from live preview");
     });
@@ -144,6 +176,7 @@ describe("journal-routines fence", () => {
       const summary = `${PREVIEW_BLOCK} .journal-routine-row__summary`;
       await $(summary).waitForExist({ timeoutMsg: "the inline fence did not render in live preview" });
 
+      await waitForPointer(summary);
       const overlap = await editBlockButtonOverlap(summary, HOST);
 
       expect(overlap.measured).toBe(true);
@@ -155,9 +188,10 @@ describe("journal-routines fence", () => {
       const path = "day/2030-07-04.md";
       await seedNote(path, noteAt("2030-07-04", "", "```journal-routines\nroutines: [energy]\n```"));
       await openInLivePreview(path);
-      const placeholder = $(`${PREVIEW_BLOCK} .journal-routine-row__placeholder`);
+      const placeholder = $(PREVIEW_PLACEHOLDER);
       await placeholder.waitForExist({ timeoutMsg: "the fence did not render in live preview" });
-      await clickInPage(`${PREVIEW_BLOCK} .journal-routine-row__placeholder`);
+      await waitForPointer(PREVIEW_PLACEHOLDER);
+      await placeholder.click();
       await $(PREVIEW_CONTROL).$("button=Running on fumes").waitForExist({ timeoutMsg: "the rating did not open" });
 
       for (let point = 1; point <= 10; point++) {
