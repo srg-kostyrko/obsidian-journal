@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { fixedJournal } from "../testing";
+import { buildNoteletType, fixedJournal } from "../testing";
 
 import { routineKeys, takenRoutineKeys } from "./keys";
 
+import type { TypeId } from "../notelets/config";
 import type { Routine, RoutineId } from "./config";
 
 const mood: Routine = {
@@ -40,6 +41,23 @@ describe("takenRoutineKeys", () => {
     const taken = takenRoutineKeys(config);
     expect(taken).toEqual(expect.arrayContaining(["answer", "journal", "mood", "slept"]));
     expect(taken).not.toContain("");
+  });
+
+  it("holds every notelet type's question keys and counter key, which clearing a period note deletes", () => {
+    const withType = fixedJournal(
+      "daily",
+      { type: "day" },
+      {
+        notelets: {
+          nt_1: buildNoteletType({
+            id: "nt_1" as TypeId,
+            counter: { enabled: true, frontmatterKey: "meeting-index" },
+            prompts: [{ variable: "feel", frontmatterKey: "feeling", type: "text" } as never],
+          }),
+        },
+      },
+    );
+    expect(takenRoutineKeys(withType)).toEqual(expect.arrayContaining(["feeling", "meeting-index"]));
   });
 
   it("leaves out the routine being edited", () => {

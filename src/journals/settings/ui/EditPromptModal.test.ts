@@ -845,7 +845,7 @@ describe("EditPromptModal", () => {
       expect(submit).not.toHaveBeenCalled();
     });
 
-    it("allows a property a journal routine uses, since notelet answers live on notelet notes", async () => {
+    it("refuses a property a journal routine uses, since clearing a period note deletes notelet keys", async () => {
       const harness = await testContainer({
         modules: [journalsCoreModule],
         data: {
@@ -861,8 +861,9 @@ describe("EditPromptModal", () => {
       await submitForm();
 
       await waitFor(() => {
-        expect(submit).toHaveBeenCalledWith(expect.objectContaining({ frontmatterKey: "mood" }));
+        expect(screen.getByText(m.journal_prompt_property_duplicate({ name: "mood" }))).toBeTruthy();
       });
+      expect(submit).not.toHaveBeenCalled();
     });
 
     it("allows a property the journal's own question uses", async () => {

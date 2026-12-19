@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import { m } from "@/i18n";
 import { journalsCoreModule } from "@/journals/module";
-import { fixedJournal } from "@/journals/testing";
+import type { TypeId } from "@/journals/notelets/config";
+import { buildNoteletType, fixedJournal } from "@/journals/testing";
 import { testContainer, type TestHarness } from "@/testing";
 
 import { MAX_RATING_POINTS, type Routine, type RoutineId } from "../../routines/config";
@@ -201,6 +202,36 @@ describe("EditRoutineModal", () => {
 
       await waitFor(() => {
         expect(screen.getByText(m.journal_property_key_taken({ name: "energy" }))).toBeTruthy();
+      });
+      expect(submit).not.toHaveBeenCalled();
+    });
+
+    it("refuses a property name a notelet type's question writes to, which clearing a period note deletes", async () => {
+      const harness = await testContainer({
+        modules: [journalsCoreModule],
+        data: {
+          journals: {
+            daily: fixedJournal(
+              "daily",
+              { type: "day" },
+              {
+                notelets: {
+                  nt_1: buildNoteletType({
+                    id: "nt_1" as TypeId,
+                    prompts: [{ ...energyPrompt, frontmatterKey: "feeling" }],
+                  }),
+                },
+              },
+            ),
+          },
+        },
+      });
+      const { submit } = harness.renderModal(EditRoutineModal, { props: { journalName: "daily" } });
+      await fillNew("Feeling", "feeling");
+      await submitForm();
+
+      await waitFor(() => {
+        expect(screen.getByText(m.journal_property_key_taken({ name: "feeling" }))).toBeTruthy();
       });
       expect(submit).not.toHaveBeenCalled();
     });

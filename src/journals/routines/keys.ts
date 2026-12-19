@@ -11,6 +11,11 @@ export function routineKeys(config: Pick<JournalConfig, "routines">): string[] {
 export function takenRoutineKeys(config: JournalConfig, exceptId?: RoutineId): string[] {
   return [
     ...config.prompts.map((prompt) => prompt.frontmatterKey),
+    // Clearing a period note deletes every notelet type's keys, so a shared one would erase routine values.
+    ...Object.values(config.notelets).flatMap((type) => [
+      type.counter.frontmatterKey,
+      ...type.prompts.map((prompt) => prompt.frontmatterKey),
+    ]),
     ...config.numbering.sources.map((source) => source.frontmatterKey),
     ...reservedFrontmatterKeys(config),
     ...routineKeys({ routines: config.routines.filter((routine) => routine.id !== exceptId) }),

@@ -60,8 +60,8 @@ const takenKeys = computed(() =>
       ? (config.value?.numbering.sources.map((source) => source.frontmatterKey) ?? [])
       : [noteletType.value.counter.frontmatterKey]),
     ...(config.value ? reservedFrontmatterKeys(config.value) : []),
-    // Routine values sit on the period note beside journal answers; a notelet's answers do not.
-    ...(config.value && props.typeId === undefined ? routineKeys(config.value) : []),
+    // Journal answers sit beside routine values; a type's keys are deleted whenever a period note is cleared.
+    ...(config.value ? routineKeys(config.value) : []),
   ].filter((key) => key !== ""),
 );
 

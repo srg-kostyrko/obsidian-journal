@@ -13,6 +13,7 @@ import { editNoteletCounterKeyModal } from "./modals";
 
 import type { JournalConfig } from "../../config";
 import type { Prompt } from "../../prompts/config";
+import type { RoutineId } from "../../routines/config";
 
 const TYPE = "nt_7f3a" as TypeId;
 
@@ -146,6 +147,22 @@ describe("EditNoteletCounterKeyModal", () => {
 
     await waitFor(() => {
       expect(screen.getByText(m.journal_property_key_taken({ name: "standup-mood" }))).toBeTruthy();
+    });
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it("refuses a key a routine writes, since clearing a period note deletes notelet keys", async () => {
+    const harness = await boot(
+      workWith({ routines: [{ id: "r_mood" as RoutineId, name: "Mood", frontmatterKey: "mood", kind: "check" }] }),
+    );
+    const { submit } = harness.renderModal(EditNoteletCounterKeyModal, {
+      props: { journalName: "Work", typeId: TYPE },
+    });
+
+    await submitValue("mood");
+
+    await waitFor(() => {
+      expect(screen.getByText(m.journal_property_key_taken({ name: "mood" }))).toBeTruthy();
     });
     expect(submit).not.toHaveBeenCalled();
   });
