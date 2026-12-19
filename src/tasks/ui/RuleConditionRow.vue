@@ -77,7 +77,7 @@ function commit(): void {
 // mark the row touched and surface its "enter a value" error over text still being typed.
 function onBlur(event: FocusEvent): void {
   const field = event.target as Element | null;
-  if (field !== null && field.ownerDocument.activeElement === field) return;
+  if (field?.ownerDocument.activeElement === field) return;
   commit();
   emit("blur");
 }

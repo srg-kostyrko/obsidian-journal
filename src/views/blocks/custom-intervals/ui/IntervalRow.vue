@@ -28,7 +28,7 @@ const indexVersion = useIndexVersion();
 
 const isActive = computed(() => {
   const current = activeEntry.active.value;
-  return current !== null && current.journalName === props.journal.name && current.anchor === props.anchor;
+  return current?.journalName === props.journal.name && current.anchor === props.anchor;
 });
 
 // A stored extended end date lives in the index, which is not Vue-reactive.
