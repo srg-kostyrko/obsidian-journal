@@ -1,5 +1,5 @@
 <script lang="ts">
-export type RoutineRowEntry = { kind: "routine"; routine: Routine } | { kind: "unknown"; key: string };
+export type { RoutineRowEntry } from "./row-entry";
 </script>
 
 <script setup lang="ts">
@@ -15,6 +15,7 @@ import RoutineRow from "./RoutineRow.vue";
 
 import type { Routine } from "../config";
 import type { RecordableValue } from "../values";
+import type { RoutineRowEntry } from "./row-entry";
 
 const { path, entries, layout, readonly } = defineProps<{
   path: VaultPath;
