@@ -236,6 +236,7 @@ export class FrontmatterService {
         delete fm[fields.endDateField];
         delete fm[fields.noteletField];
         for (const source of config.numbering.sources) delete fm[source.frontmatterKey];
+        // Routine keys are deliberately not cleared: routine values are the user's data, as when a routine is deleted.
         for (const prompt of config.prompts) {
           if (prompt.frontmatterKey !== "") delete fm[prompt.frontmatterKey];
         }

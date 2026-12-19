@@ -173,6 +173,7 @@ included, so no note loses its connection.
 ## The rest of a journal's settings
 
 - **Questions** — asked when a note is created. See [Questions](/questions).
+- **Routines** — values kept about each period once its note exists. See [Routines](/routines).
 - **Notelet types** — extra notes a period can hold. See [Notelets](/notelets).
 - **Commands** — commands targeting this journal. See [Commands](/commands).
 - **Navigation block** and, for custom intervals, **Calendar interval lines** — see
@@ -197,7 +198,7 @@ two write their own notes from the start. A custom interval journal's default na
 - **Keep notes** — notes stay in your vault, unchanged. They keep their `journal` property, so no
   other journal adopts them, and a journal you create later with the same name picks them up again.
 - **Clear journal data** — notes stay in your vault, but the journal properties are removed from
-  their frontmatter.
+  their frontmatter. [Routine](/routines) values stay.
 - **Delete notes** — every note connected to this journal is deleted from your vault.
 
 Commands that target the journal are deleted with it, and it is taken off its shelf.

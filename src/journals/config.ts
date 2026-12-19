@@ -11,6 +11,7 @@ import { visibilityRuleSchema } from "@/tasks/visibility-rule/rule";
 
 import { DEFAULT_NOTELET_FIELD, noteletTypeCollection, noteletTypeSchema } from "./notelets/config";
 import { promptsSchema } from "./prompts/config";
+import { routinesSchema } from "./routines/config";
 
 export const FRONTMATTER_NAME_KEY = "journal";
 
@@ -170,6 +171,7 @@ export const journalConfigSchema = v.object({
   autoCreate: v.optional(v.boolean(), false),
   decorations: v.optional(v.array(decorationSchema), []),
   prompts: v.optional(promptsSchema, () => []),
+  routines: v.optional(routinesSchema, () => []),
   notelets: v.optional(v.record(v.string(), noteletTypeSchema), () => ({})),
   tasks: v.optional(
     v.object({
@@ -435,6 +437,7 @@ export function journalDefaultsFor(write: JournalWrite, name = ""): JournalConfi
     folder: "",
     templates: [],
     prompts: [],
+    routines: [],
     notelets: {},
     tasks: { providers: {}, filter: v.parse(taskRuleSchema, {}), move: v.parse(journalMoveSchema, {}) },
     confirmCreation: false,

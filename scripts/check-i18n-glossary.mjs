@@ -41,6 +41,8 @@ const GLOSSARY = {
     { term: "cancel", banned: /Stornier/i, use: "Abbrechen" },
     { term: "custom", banned: /\bBrauch\b/i, use: "Benutzerdefiniert" },
     { term: "button", banned: /\bTaste[n]?\b/i, use: "Schaltfläche" },
+    // A routine is a practice the user keeps, never a rut or a program's subroutine.
+    { term: "routine", banned: /Unterprogramm|(?<!\p{L})Trott/iu, use: "Routine" },
   ],
   es: [
     { term: "task", banned: /(?<!\p{L})(labores?|quehacer(es)?)(?!\p{L})/iu, use: "tarea" },
@@ -71,6 +73,7 @@ const GLOSSARY = {
     { term: "Templater", banned: /creador de plantillas/i, use: "Templater" },
     { term: "italic", banned: /\bit(á|a)lico\b/i, use: "cursiva" },
     { term: "log", banned: /\bdiarios?\b/i, use: "registro", only: /^logging_/ },
+    { term: "routine", banned: /subrutina/i, use: "rutina" },
   ],
   fr: [
     { term: "task", banned: /(?<!\p{L})devoirs?(?!\p{L})/iu, use: "tâche" },
@@ -92,6 +95,7 @@ const GLOSSARY = {
     // Same collision ru/uk have: "journal" is the plugin's core noun, so the log
     // feature must not borrow it.
     { term: "log", banned: /journalis/i, use: "log", only: /^logging_/ },
+    { term: "routine", banned: /sous-programme/i, use: "routine" },
   ],
   it: [
     { term: "task", banned: /(?<!\p{L})compit[oi](?!\p{L})/iu, use: "attività" },
@@ -114,6 +118,7 @@ const GLOSSARY = {
     { term: "log", banned: /registr(o|i|azione)/i, use: "log", only: /^logging_/ },
     // Obsidian's own tab menu says "Appunta"; "fisso" stays legal elsewhere, where it means fixed.
     { term: "pin", banned: /fiss/i, use: "appunta", only: /(^|_)pin(ned)?(_|$)/ },
+    { term: "routine", banned: /subroutine|sottoprogramm/i, use: "routine" },
   ],
   ja: [
     { term: "task", banned: /課題/u, use: "タスク" },
@@ -131,6 +136,8 @@ const GLOSSARY = {
     { term: "value", banned: /価値/, use: "値" },
     { term: "frontmatter", banned: /前書き/, use: "フロントマター" },
     { term: "shelf", banned: /シェルフ/, use: "棚" },
+    // ルーチン is the programming subroutine; ルーティン is the habit sense.
+    { term: "routine", banned: /ルーチン/, use: "ルーティン" },
   ],
   // Hangul has no ASCII word edges, so plain substrings are correct here: the
   // nominal suffixes leave the stem intact (저널을 / 저널이 both contain 저널).
@@ -154,6 +161,7 @@ const GLOSSARY = {
     { term: "button", banned: /단추/, use: "버튼" },
     { term: "shelf", banned: /서가|책장/, use: "선반" },
     { term: "frontmatter", banned: /머리말|프론트매터/, use: "프런트매터" },
+    { term: "routine", banned: /서브루틴/, use: "루틴" },
   ],
   pt: [
     { term: "task", banned: /(?<!\p{L})afazer(es)?(?!\p{L})/iu, use: "tarefa" },
@@ -182,6 +190,7 @@ const GLOSSARY = {
     { term: "block", banned: /quarteir(ão|ões)/i, use: "bloco" },
     { term: "Templater", banned: /gerador de modelos|modelador/i, use: "Templater" },
     { term: "log", banned: /registros?(?!\p{L})/iu, use: "log", only: /^logging_/ },
+    { term: "routine", banned: /sub-?rotina/i, use: "rotina" },
   ],
   // JS `\b` is defined over ASCII word characters, so it never matches at a Cyrillic
   // word edge — `/\bнота\b/` tests nothing and reports every text as clean. The entries
@@ -218,6 +227,8 @@ const GLOSSARY = {
     { term: "value", banned: /(?<!\p{L})ценить(?!\p{L})|стоимость титула/iu, use: "значение" },
     { term: "move", banned: /(?<!\p{L})двигаться(?!\p{L})/iu, use: "переместить" },
     { term: "item", banned: /(?<!\p{L})предмет\p{L}*/iu, use: "элемент" },
+    // "рутина" is drudgery in Russian, not a practice anyone keeps on purpose.
+    { term: "routine", banned: /рутин/i, use: "трекер" },
   ],
   uk: [
     { term: "task", banned: /(?<!\p{L})(задач\p{L}*|таск\p{L}*)(?!\p{L})/iu, use: "завдання" },
@@ -242,6 +253,8 @@ const GLOSSARY = {
     { term: "log", banned: /журнал/i, use: "лог", only: /^logging_/ },
     { term: "condition", banned: /хвороб/i, use: "умова" },
     { term: "startup", banned: /стартап/i, use: "запуск" },
+    // "рутина" is drudgery in Ukrainian, not a practice anyone keeps on purpose.
+    { term: "routine", banned: /рутин/i, use: "трекер" },
   ],
   zh: [
     { term: "task", banned: /任務|工作项/u, use: "任务" },
@@ -267,6 +280,8 @@ const GLOSSARY = {
     { term: "context", banned: /语境/, use: "上下文" },
     // Obsidian's own tab menu says 锁定; 固定 stays legal elsewhere, where it means fixed.
     { term: "pin", banned: /固定/, use: "锁定", only: /(^|_)pin(ned)?(_|$)/ },
+    // 例程 is a programming routine; 例行公事 and 例行事项 read as perfunctory chores.
+    { term: "routine", banned: /例程|例行/, use: "追踪项" },
   ],
 };
 

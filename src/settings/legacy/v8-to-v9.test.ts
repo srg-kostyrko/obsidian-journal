@@ -29,8 +29,7 @@ describe("v8ToV9Migration", () => {
   it("runs in the chain to the current version", () => {
     const result = runMigrations({ version: 8 }, legacyMigrations, CURRENT_VERSION);
 
-    expect(CURRENT_VERSION).toBe(9);
-    expect(result.isOk() ? (result.value as { version: number }).version : undefined).toBe(9);
+    expect(result.isOk() ? (result.value as { version: number }).version : undefined).toBe(CURRENT_VERSION);
   });
 
   it("makes a version-8 reader refuse a version-9 file instead of loading and saving over it", () => {

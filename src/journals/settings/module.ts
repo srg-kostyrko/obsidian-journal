@@ -10,6 +10,7 @@ import { EditFrontmatterFieldFlow } from "./flows/edit-frontmatter-field.flow";
 import { EditNoteletCounterKeyFlow } from "./flows/edit-notelet-counter-key.flow";
 import { EditNumberingDigitFlow } from "./flows/edit-numbering-digit.flow";
 import { EditPromptFlow } from "./flows/edit-prompt.flow";
+import { EditRoutineFlow } from "./flows/edit-routine.flow";
 import { RenameJournalFlow } from "./flows/rename-journal.flow";
 import { RenameNoteletTypeFlow } from "./flows/rename-notelet-type.flow";
 import { journalsSettingsUiModule } from "./ui-module";
@@ -24,6 +25,7 @@ export const journalsSettingsCoreModule: Module = {
     c.register(EditFrontmatterFieldFlow).useClass(EditFrontmatterFieldFlow);
     c.register(EditNumberingDigitFlow).useClass(EditNumberingDigitFlow);
     c.register(EditPromptFlow).useClass(EditPromptFlow);
+    c.register(EditRoutineFlow).useClass(EditRoutineFlow);
     c.register(AddNoteletTypeFlow).useClass(AddNoteletTypeFlow);
     c.register(RenameNoteletTypeFlow).useClass(RenameNoteletTypeFlow);
     c.register(DeleteNoteletTypeFlow).useClass(DeleteNoteletTypeFlow);

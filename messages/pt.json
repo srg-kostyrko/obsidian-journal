@@ -2584,6 +2584,36 @@
   "bulk_add_date_format_required": "O formato de data é obrigatório.",
   "journal_rename_modal_same_as_current_error": "Digite um nome diferente.",
   "journal_rename_modal_title": "Renomear {name}",
+  "journal_routine_add": "Adicionar rotina",
+  "journal_routine_delete": "Excluir rotina",
+  "journal_routine_edit": "Editar rotina",
+  "journal_routine_kind": "Tipo",
+  "journal_routine_kind_option": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": { "kind=rating": "Avaliação", "kind=check": "Marcação", "kind=number": "Número" }
+    }
+  ],
+  "journal_routine_label": "Rótulo para {point}",
+  "journal_routine_modal_title": [
+    {
+      "declarations": ["input mode"],
+      "selectors": ["mode"],
+      "match": { "mode=add": "Adicionar rotina", "mode=edit": "Editar rotina" }
+    }
+  ],
+  "journal_routine_name": "Nome",
+  "journal_routine_name_required": "Informe um nome para esta rotina.",
+  "journal_routine_property": "Nome da propriedade",
+  "journal_routine_scale_end": "A escala termina em",
+  "journal_routine_scale_invalid": "A escala deve usar números inteiros, terminar acima de onde começa e ter no máximo {max} pontos.",
+  "journal_routine_scale_start": "A escala começa em",
+  "journal_routine_section_description": "As rotinas são valores que você registra sobre um período depois que a nota dele existe, como uma avaliação de humor ou uma marca de concluído. A caixa de criação de nota nunca pergunta por elas.",
+  "journal_routine_section_empty": "Ainda não há rotinas.",
+  "journal_routine_section_title": "Rotinas",
+  "journal_routine_type_conflict": "O Obsidian já trata \"{property}\" como {type}, o que não corresponde ao que esta rotina registra.",
+  "journal_routine_unit": "Unidade",
   "journal_sequence_count_min": "Informe 2 ou mais.",
   "journal_sequence_digit_add": "Adicionar dígito",
   "journal_sequence_digit_delete": "Excluir dígito",

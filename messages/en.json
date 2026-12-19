@@ -2579,6 +2579,36 @@
   "bulk_add_date_format_required": "Date format is required.",
   "journal_rename_modal_same_as_current_error": "Enter a different name.",
   "journal_rename_modal_title": "Rename {name}",
+  "journal_routine_add": "Add routine",
+  "journal_routine_delete": "Delete routine",
+  "journal_routine_edit": "Edit routine",
+  "journal_routine_kind": "Kind",
+  "journal_routine_kind_option": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": { "kind=rating": "Rating", "kind=check": "Check", "kind=number": "Number" }
+    }
+  ],
+  "journal_routine_label": "Label for {point}",
+  "journal_routine_modal_title": [
+    {
+      "declarations": ["input mode"],
+      "selectors": ["mode"],
+      "match": { "mode=add": "Add routine", "mode=edit": "Edit routine" }
+    }
+  ],
+  "journal_routine_name": "Name",
+  "journal_routine_name_required": "Enter a name for this routine.",
+  "journal_routine_property": "Property name",
+  "journal_routine_scale_end": "Scale ends at",
+  "journal_routine_scale_invalid": "The scale must be whole numbers, end higher than it starts and have at most {max} points.",
+  "journal_routine_scale_start": "Scale starts at",
+  "journal_routine_section_description": "Routines are values you record about a period once its note exists, such as a mood rating or a done check. The note creation dialog never asks for them.",
+  "journal_routine_section_empty": "No routines yet.",
+  "journal_routine_section_title": "Routines",
+  "journal_routine_type_conflict": "Obsidian already treats \"{property}\" as {type}, which doesn't match what this routine records.",
+  "journal_routine_unit": "Unit",
   "journal_sequence_count_min": "Enter 2 or more.",
   "journal_sequence_digit_add": "Add digit",
   "journal_sequence_digit_delete": "Delete digit",

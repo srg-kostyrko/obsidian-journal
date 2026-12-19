@@ -173,6 +173,16 @@ generated id: the `v3-to-v4` migration once keyed them by `nanoid()` instead,
 making every migrated entity unreachable by name and silently breaking
 auto-attach, the calendar, commands, and the legacy-note frontmatter rewrite.
 
+**routine** — a value recorded _about_ a period (a rating, a check, a number),
+stored under its own property name (`frontmatterKey`) on the period note. Distinct
+from a **question** (`prompts`), which is asked once when the note is created. A
+routine's id is journal-scoped — a clone copies it — so a reference from outside
+the journal config carries `(journalName, routineId)`. The settings editors refuse a
+routine property name that matches any other key the journal writes (questions,
+numbering, the journal's own fields, notelet types' questions and counters, and the
+default counter key a new notelet type takes), because clearing a note deletes notelet
+keys and routine values are the user's to keep.
+
 **notelet / notelet type** — a **notelet** is an additional note a journal keeps
 for one of its periods, _alongside_ that period's own note: a meeting note on a
 day, a retro on a sprint. Every notelet belongs to a **notelet type**, and a

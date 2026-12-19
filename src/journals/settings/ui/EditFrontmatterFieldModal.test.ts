@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { m } from "@/i18n";
 import { journalsCoreModule } from "@/journals/module";
 import type { TypeId } from "@/journals/notelets/config";
+import type { RoutineId } from "@/journals/routines/config";
 import { buildNoteletType, fixedJournal } from "@/journals/testing";
 import { testContainer, type TestHarness } from "@/testing";
 
@@ -56,6 +57,33 @@ describe("EditFrontmatterFieldModal", () => {
 
     await waitFor(() => {
       expect(screen.getByText(m.journal_property_key_taken({ name: "standup-number" }))).toBeTruthy();
+    });
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it("refuses a key one of the journal's routines already uses", async () => {
+    const harness = await testContainer({
+      modules: [journalsCoreModule],
+      data: {
+        journals: {
+          daily: fixedJournal(
+            "daily",
+            { type: "day" },
+            { routines: [{ id: "r_mood" as RoutineId, name: "Mood", frontmatterKey: "mood", kind: "check" }] },
+          ),
+        },
+      },
+    });
+    const { submit } = harness.renderModal(EditFrontmatterFieldModal, {
+      props: { journalName: "daily", fieldName: "dateField" },
+    });
+    const input = screen.getByRole("textbox");
+    await userEvent.clear(input);
+    await userEvent.type(input, "mood");
+    await userEvent.click(screen.getByText(m.common_action_submit()));
+
+    await waitFor(() => {
+      expect(screen.getByText(m.journal_property_key_taken({ name: "mood" }))).toBeTruthy();
     });
     expect(submit).not.toHaveBeenCalled();
   });

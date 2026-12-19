@@ -13,6 +13,7 @@ import EditPromptModal from "./EditPromptModal.vue";
 import { editPromptModal } from "./modals";
 
 import type { Prompt } from "../../prompts/config";
+import type { Routine, RoutineId } from "../../routines/config";
 
 describe("editPromptModal definition", () => {
   it("titles the modal for adding a question when no prompt index is given", () => {
@@ -34,6 +35,13 @@ const moodPrompt: Prompt = {
   type: "text",
   frontmatterKey: "journal-mood",
   required: false,
+};
+
+const moodRoutine: Routine = {
+  id: "r_mood" as RoutineId,
+  name: "Mood",
+  frontmatterKey: "mood",
+  kind: "check",
 };
 
 // question is always textbox[0], variable is always textbox[1]; frontmatterKey is always
@@ -210,6 +218,23 @@ describe("EditPromptModal", () => {
 
     await waitFor(() => {
       expect(screen.getByText(m.journal_prompt_property_duplicate({ name: "journal-index" }))).toBeTruthy();
+    });
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it("rejects a frontmatter key already used by a routine", async () => {
+    const harness = await testContainer({
+      modules: [journalsCoreModule],
+      data: { journals: { daily: fixedJournal("daily", { type: "day" }, { routines: [moodRoutine] }) } },
+    });
+    const { submit } = harness.renderModal(EditPromptModal, { props: { journalName: "daily" } });
+    await fillRequiredFields("feeling");
+    await userEvent.clear(textInputs().at(-1)!);
+    await userEvent.type(textInputs().at(-1)!, "mood");
+    await submitForm();
+
+    await waitFor(() => {
+      expect(screen.getByText(m.journal_prompt_property_duplicate({ name: "mood" }))).toBeTruthy();
     });
     expect(submit).not.toHaveBeenCalled();
   });
@@ -816,6 +841,27 @@ describe("EditPromptModal", () => {
 
       await waitFor(() => {
         expect(screen.getByText(m.journal_prompt_property_duplicate({ name: "standup-index" }))).toBeTruthy();
+      });
+      expect(submit).not.toHaveBeenCalled();
+    });
+
+    it("refuses a property a journal routine uses, since clearing a period note deletes notelet keys", async () => {
+      const harness = await testContainer({
+        modules: [journalsCoreModule],
+        data: {
+          journals: {
+            Work: { ...seed.journals.Work, routines: [moodRoutine] },
+          },
+        },
+      });
+      const { submit } = harness.renderModal(EditPromptModal, { props: { journalName: "Work", typeId: "nt_7f3a" } });
+      await fillRequiredFields("feeling");
+      await userEvent.clear(textInputs().at(-1)!);
+      await userEvent.type(textInputs().at(-1)!, "mood");
+      await submitForm();
+
+      await waitFor(() => {
+        expect(screen.getByText(m.journal_prompt_property_duplicate({ name: "mood" }))).toBeTruthy();
       });
       expect(submit).not.toHaveBeenCalled();
     });

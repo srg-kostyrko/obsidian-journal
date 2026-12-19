@@ -1,6 +1,8 @@
 import type { AnchorString } from "@/calendar";
 import { FlowError, type BenignFlowError } from "@/infrastructure/flows";
 
+import type { RoutineId } from "./routines/config";
+
 export class JournalsError extends Error {
   override name = "JournalsError";
 }
@@ -89,6 +91,17 @@ export class UnknownPromptError extends Error {
   }
 }
 
+export class UnknownRoutineError extends Error {
+  readonly kind = "unknown-routine" as const;
+  constructor(
+    public readonly journalName: string,
+    public readonly routineId: RoutineId,
+  ) {
+    super(`Unknown routine ${routineId} on journal ${journalName}`);
+    this.name = "UnknownRoutineError";
+  }
+}
+
 export class InvalidJournalUpdateError extends Error {
   readonly kind = "invalid-update" as const;
   constructor(public readonly journalName: string) {
@@ -103,6 +116,7 @@ export type JournalLifecycleError =
   | UnknownJournalError
   | UnknownSequenceSourceError
   | UnknownPromptError
+  | UnknownRoutineError
   | InvalidJournalUpdateError;
 
 export class JournalLifecycleFlowError extends FlowError {

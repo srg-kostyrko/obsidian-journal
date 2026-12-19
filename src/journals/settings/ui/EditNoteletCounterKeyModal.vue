@@ -13,6 +13,7 @@ import UiSettingRow from "@/ui/UiSettingRow.vue";
 import UiTextInput from "@/ui/UiTextInput.vue";
 
 import { reservedFrontmatterKeys } from "../../config";
+import { routineKeys } from "../../routines/keys";
 
 const { journalName, typeId } = defineProps<{ journalName: string; typeId: string }>();
 const api = useModal<{ newValue: string }>();
@@ -23,11 +24,13 @@ const type = computed(() => config.value?.notelets[typeId]);
 const currentValue = computed(() => type.value?.counter.frontmatterKey ?? "");
 
 // The counter is written after the claim, the date and the type key, so a collision destroys
-// one of them silently. The set is the notelet's own: a notelet never carries the journal's
-// numbering or question keys, and never another type's, so those stay free to reuse.
+// one of them silently. A notelet never carries the journal's numbering or question keys, nor
+// another type's, so those stay free to reuse. Routine keys do not: clearing a period note
+// deletes every notelet key, so a counter sharing one would erase the routine's values.
 const takenKeys = computed(() =>
   [
     ...(config.value ? reservedFrontmatterKeys(config.value) : []),
+    ...(config.value ? routineKeys(config.value) : []),
     ...(type.value?.prompts.map((prompt) => prompt.frontmatterKey) ?? []),
   ].filter((key) => key !== ""),
 );

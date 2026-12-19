@@ -11,6 +11,7 @@ import EditFrontmatterFieldModal from "./EditFrontmatterFieldModal.vue";
 import EditNoteletCounterKeyModal from "./EditNoteletCounterKeyModal.vue";
 import EditNumberingDigitModal from "./EditNumberingDigitModal.vue";
 import EditPromptModal from "./EditPromptModal.vue";
+import EditRoutineModal from "./EditRoutineModal.vue";
 import RenameJournalModal from "./RenameJournalModal.vue";
 import RenameNoteletTypeModal from "./RenameNoteletTypeModal.vue";
 import TemplaterSupportModal from "./TemplaterSupportModal.vue";
@@ -18,6 +19,7 @@ import VariableReferenceModal from "./VariableReferenceModal.vue";
 
 import type { JournalWrite, NumberingReset } from "../../config";
 import type { Prompt, PromptKind } from "../../prompts/config";
+import type { Routine, RoutineId } from "../../routines/config";
 import type { VariableModalContext } from "./variable-context";
 
 export const addJournalModal = defineModal<{ name: string; write: JournalWrite }>()({
@@ -77,6 +79,12 @@ export const editPromptModal = defineModal<Prompt>()({
   component: EditPromptModal,
   title: ({ promptIndex }: { journalName: string; typeId?: string; promptIndex?: number }) =>
     m.journal_prompt_modal_title({ mode: promptIndex === undefined ? "add" : "edit" }),
+});
+
+export const editRoutineModal = defineModal<Routine>()({
+  component: EditRoutineModal,
+  title: ({ routineId }: { journalName: string; routineId?: RoutineId }) =>
+    m.journal_routine_modal_title({ mode: routineId === undefined ? "add" : "edit" }),
 });
 
 export const renameJournalModal = defineModal<{ newName: string }>()({

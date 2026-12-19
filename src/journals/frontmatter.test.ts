@@ -14,6 +14,7 @@ import { isNotelet } from "./types";
 
 import type { JournalConfig } from "./config";
 import type { Prompt } from "./prompts/config";
+import type { RoutineId } from "./routines/config";
 
 const dailyWithStandupNotelet = () =>
   fixedJournal(
@@ -495,6 +496,28 @@ describe("FrontmatterService", () => {
       if (!mutator.isOk()) return;
       mutator.value(frontmatter);
       expect(frontmatter).toEqual({ title: "keep me" });
+    });
+
+    it("leaves a routine's value in place, since routine values are the user's data", async () => {
+      const { resolve } = await testContainer({
+        modules: [journalsCoreModule],
+        data: {
+          journals: {
+            daily: fixedJournal(
+              "daily",
+              { type: "day" },
+              {
+                prompts: [{ variable: "q", question: "Q?", type: "text", frontmatterKey: "answer", required: false }],
+                routines: [{ id: "r_mood" as RoutineId, name: "Mood", frontmatterKey: "mood", kind: "check" }],
+              },
+            ),
+          },
+        },
+      });
+      const mutator = resolve(FrontmatterService).clearMutator("daily");
+      const frontmatter: Record<string, unknown> = { journal: "daily", answer: "yes", mood: 3 };
+      if (mutator.isOk()) mutator.value(frontmatter);
+      expect(frontmatter).toEqual({ mood: 3 });
     });
 
     it("returns an error for an unknown journal", async () => {

@@ -13,6 +13,7 @@ import { CURRENT_VERSION } from "../version";
 import { legacyMigrations } from "./module";
 import { v7ToV8Migration } from "./v7-to-v8";
 import { v8ToV9Migration } from "./v8-to-v9";
+import { v9ToV10Migration } from "./v9-to-v10";
 
 const custom = (color: string) => ({ type: "custom", color });
 const transparent = { type: "transparent" };
@@ -124,6 +125,7 @@ const migratingModule: Module = {
     c.register(SliceDefinitionToken).useValue(appearanceSlice);
     c.register(MigrationToken).useValue(v7ToV8Migration);
     c.register(MigrationToken).useValue(v8ToV9Migration);
+    c.register(MigrationToken).useValue(v9ToV10Migration);
   },
 };
 

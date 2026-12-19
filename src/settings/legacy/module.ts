@@ -12,6 +12,7 @@ import { v5ToV6Migration } from "./v5-to-v6";
 import { v6ToV7Migration } from "./v6-to-v7";
 import { v7ToV8Migration } from "./v7-to-v8";
 import { v8ToV9Migration } from "./v8-to-v9";
+import { v9ToV10Migration } from "./v9-to-v10";
 
 export const legacyMigrations: readonly Migration[] = [
   v1ToV2Migration,
@@ -22,6 +23,7 @@ export const legacyMigrations: readonly Migration[] = [
   v6ToV7Migration,
   v7ToV8Migration,
   v8ToV9Migration,
+  v9ToV10Migration,
 ];
 
 export const legacyMigrationsModule: Module = {

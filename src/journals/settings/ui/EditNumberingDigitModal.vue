@@ -16,6 +16,7 @@ import UiSettingRow from "@/ui/UiSettingRow.vue";
 import UiTextInput from "@/ui/UiTextInput.vue";
 
 import { reservedFrontmatterKeys } from "../../config";
+import { routineKeys } from "../../routines/keys";
 
 import type { NumberingDigitDraft } from "./modals";
 
@@ -46,6 +47,7 @@ const takenKeys = computed(() =>
     ...sources.value.filter((_, i) => i !== props.sourceIndex).map((source) => source.frontmatterKey),
     ...prompts.value.map((prompt) => prompt.frontmatterKey),
     ...(config.value ? reservedFrontmatterKeys(config.value) : []),
+    ...(config.value ? routineKeys(config.value) : []),
   ].filter((key) => key !== ""),
 );
 

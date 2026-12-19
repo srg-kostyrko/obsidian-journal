@@ -172,7 +172,7 @@ For a note that is already connected, the dialog names the journal it is connect
 **Update** and **Disconnect**. **Disconnect** removes the journal's
 properties — its date, start and end dates, sequence numbers, question answers and notelet
 properties — and leaves the note where it is. Connecting a note to a different journal removes the
-old journal's properties in the same step.
+old journal's properties in the same step. [Routine](/routines) values stay in both cases.
 
 Example: [Connect a stray note and file it](#connect-a-stray-note-and-file-it).
 
