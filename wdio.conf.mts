@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { mkdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { cwd, env, platform } from "node:process";
@@ -215,8 +216,65 @@ function printCommandTrail(title: string): void {
   console.log([`--- commands: ${title} ---`, ...(lines.length === 0 ? ["(none)"] : lines)].join("\n"));
 }
 
+// A relaunch under Xvfb has died with "Missing X server or $DISPLAY" while the display stayed up for
+// the leg's later specs, so the connect itself was refused. Who held the display at failure time —
+// and which Obsidian processes outlived their session — is host state no browser call can reach.
+// Synchronous, so it prints before the first await, as the command trail does.
+const HOST_PROBE_MS = 2000;
+
+function run(command: string, args: string[]): string {
+  return execFileSync(command, args, { encoding: "utf8", timeout: HOST_PROBE_MS, stdio: ["ignore", "pipe", "ignore"] });
+}
+
+const BROWSER_PROCESS = /obsidian|chrom|electron/i;
+
+// `ss -xp` lists both ends of every unix socket: the server end sits on the display's socket path
+// and names its peer's inode, and the client end is the row whose own inode that is.
+function readDisplayClients(display: string): string {
+  const socket = `/tmp/.X11-unix/X${display.replace(/^:/, "").replace(/\..*$/, "")}`;
+  const rows = run("ss", ["-xpn"])
+    .split("\n")
+    .map((line) => line.trim().split(/\s+/))
+    // cspell:disable-next-line
+    .filter((cols) => cols[0] === "u_str" && cols[1] === "ESTAB");
+  const peers = new Set(rows.filter((cols) => cols[4]?.replace(/^@/, "") === socket).map((cols) => cols[7]));
+  const owners = rows
+    .filter((cols) => peers.has(cols[5]))
+    .map((cols) => /\("([^"]+)",pid=(\d+)/.exec(cols.slice(8).join(" ")))
+    .map((match) => (match === null ? "?" : `${match[1]}:${match[2]}`));
+  const counts = new Map<string, number>();
+  for (const owner of owners) counts.set(owner, (counts.get(owner) ?? 0) + 1);
+  const listed = [...counts].map(([owner, count]) => `${owner}×${count}`).join(" ");
+  return `${peers.size} connections on ${socket}: ${listed}`;
+}
+
+function readHostState(): string[] {
+  const display = env.DISPLAY;
+  if (platform !== "linux" || display === undefined || display === "") return [];
+  const lines: string[] = [];
+  try {
+    lines.push(`x display at failure: ${readDisplayClients(display)}`);
+  } catch (error) {
+    lines.push(`x display at failure: probe failed (${String(error)})`);
+  }
+  try {
+    // cspell:disable-next-line
+    const processes = run("ps", ["-eo", "pid,ppid,stat,etimes,comm"])
+      .split("\n")
+      .slice(1)
+      .filter((line) => BROWSER_PROCESS.test(line))
+      .map((line) => line.trim().replaceAll(/\s+/g, " "));
+    lines.push(`browser processes at failure (pid ppid stat age-s comm): ${processes.join(" | ")}`);
+  } catch (error) {
+    lines.push(`browser processes at failure: probe failed (${String(error)})`);
+  }
+  return lines;
+}
+
 async function captureFailure(fullTitle: string, title: string): Promise<void> {
   printCommandTrail(title);
+  const hostState = readHostState();
+  if (hostState.length > 0) console.log(hostState.join("\n"));
   // Before the screenshot, which forces the very frame this probe is looking for.
   let frameState: FrameState | null = null;
   try {
@@ -268,6 +326,7 @@ async function captureFailure(fullTitle: string, title: string): Promise<void> {
   const lines = [
     `frames at failure: ${frameState === null ? "renderer did not answer" : JSON.stringify(frameState)}`,
     `page at failure: ${pageState === null ? "renderer did not answer" : JSON.stringify(pageState)}`,
+    ...hostState,
     ...trail,
   ];
   await mkdir(LOG_DIR, { recursive: true });

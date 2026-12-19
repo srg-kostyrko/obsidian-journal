@@ -361,6 +361,17 @@ e2e job runs exactly this single command before installing the fixture.
    each launch, so it holds the last boot of that spec file — a spec's
    `reloadObsidian` replaces the file its first boot wrote.
 
+   On Linux the capture also prints two host lines after the command trail, read
+   with `ss` and `ps` before any browser call: `x display at failure:`, the
+   clients connected to the Xvfb socket by process and pid, and
+   `browser processes at failure:`, every Obsidian, Chromium and chromedriver
+   process alive with its parent and age. CI runs Xvfb with `-audit 4` and keeps
+   its log as `e2e-tests/.reports/xvfb.log`: each client connect and disconnect,
+   timestamped, with the client's pid. A relaunch that dies with
+   `Missing X server or $DISPLAY` in its Chromium log was refused by a display
+   that was still up; a server reset shows in that log as client ids starting
+   over at 1.
+
    Records come from the buffer rather than the console because the WebDriver log
    wire renders console _arguments_ instead of serializing them: a record's fields
    arrive as the bare word `Object`, losing exactly the path or id worth reading.
