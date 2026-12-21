@@ -1737,6 +1737,29 @@
   "view_block_notelets_types_label": "Kurznotiz-Typen",
   "view_block_notelets_types_description": "Lasse alle deaktiviert, um jeden Typ einzuschließen.",
   "view_block_notelets_types_empty": "Noch kein Journal definiert einen Kurznotiz-Typ.",
+  "view_block_routines_label": "Routinen",
+  "view_block_routines_description": "Erfasst die Routinen für das Datum der Ansicht, jeweils für den eigenen Zeitraum jedes Journals.",
+  "view_block_routines_none": "Kein Journal in dieser Ansicht hat bisher Routinen. Füge welche in den Einstellungen eines Journals hinzu.",
+  "view_block_routines_routine_count": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 Routine",
+        "count=*": "{count} Routinen"
+      }
+    }
+  ],
+  "view_block_routines_layout_selected": [
+    {
+      "declarations": ["input layout"],
+      "selectors": ["layout"],
+      "match": {
+        "layout=rows": "Zeilen",
+        "layout=inline": "Inline"
+      }
+    }
+  ],
   "view_block_summary_before": "{count} davor",
   "view_block_summary_after": "{count} danach",
   "view_block_summary_hidden_days": "Ausgeblendet: {days}",

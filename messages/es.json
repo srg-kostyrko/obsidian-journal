@@ -1737,6 +1737,29 @@
   "view_block_notelets_types_label": "Tipos de nota breve",
   "view_block_notelets_types_description": "Deja todos desactivados para incluir todos los tipos.",
   "view_block_notelets_types_empty": "Ningún diario define todavía un tipo de nota breve.",
+  "view_block_routines_label": "Rutinas",
+  "view_block_routines_description": "Registra las rutinas de la fecha de la vista, para el periodo propio de cada diario.",
+  "view_block_routines_none": "Ningún diario de esta vista tiene rutinas todavía. Añade algunas en los ajustes de un diario.",
+  "view_block_routines_routine_count": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 rutina",
+        "count=*": "{count} rutinas"
+      }
+    }
+  ],
+  "view_block_routines_layout_selected": [
+    {
+      "declarations": ["input layout"],
+      "selectors": ["layout"],
+      "match": {
+        "layout=rows": "Filas",
+        "layout=inline": "En línea"
+      }
+    }
+  ],
   "view_block_summary_before": "{count} antes",
   "view_block_summary_after": "{count} después",
   "view_block_summary_hidden_days": "Ocultos: {days}",

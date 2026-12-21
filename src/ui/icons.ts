@@ -36,6 +36,7 @@ export const icons = {
   entity: {
     journal: "book-open",
     shelf: "library",
+    routine: "lucide-activity",
     view: "layout-dashboard",
     command: "square-terminal",
     month: "calendar-days",

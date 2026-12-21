@@ -1592,6 +1592,29 @@
   "view_block_notelets_types_label": "子笔记类型",
   "view_block_notelets_types_description": "全部保持关闭即可包含所有类型。",
   "view_block_notelets_types_empty": "还没有日记定义子笔记类型。",
+  "view_block_routines_label": "追踪项",
+  "view_block_routines_description": "按视图日期记录追踪项，对应每个日记各自的周期。",
+  "view_block_routines_none": "此视图中的日记还没有追踪项。请在日记设置中添加。",
+  "view_block_routines_routine_count": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 个追踪项",
+        "count=*": "{count} 个追踪项"
+      }
+    }
+  ],
+  "view_block_routines_layout_selected": [
+    {
+      "declarations": ["input layout"],
+      "selectors": ["layout"],
+      "match": {
+        "layout=rows": "行",
+        "layout=inline": "行内"
+      }
+    }
+  ],
   "view_block_summary_before": "前 {count}",
   "view_block_summary_after": "后 {count}",
   "view_block_summary_hidden_days": "隐藏：{days}",
