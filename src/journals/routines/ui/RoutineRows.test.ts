@@ -1,6 +1,6 @@
 // cspell: ignore describedby
 import { fireEvent, screen } from "@testing-library/vue";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 
 import type { AnchorString } from "@/calendar";
@@ -530,14 +530,22 @@ describe("RoutineRows", () => {
     });
 
     it("closes on Escape without writing", async () => {
-      const { notes } = await mount({ sleep: 6 });
-      await fireEvent.click(toggle("Sleep"));
-      const input = numberInput("Sleep");
-      await typeInto(input, "9");
-      await fireEvent.keyDown(input, { key: "Escape" });
-      await settle();
-      expect(screen.queryByLabelText(m.routine_row_number_label({ name: "Sleep" }))).toBeNull();
-      expect(notes.frontmatterOf(PATH)?.sleep).toBe(6);
+      // Vue drops a bubbling event stamped in the same millisecond its listener was attached, so an
+      // Escape sent within a millisecond of opening the row never reaches the row's handler.
+      vi.useFakeTimers({ toFake: ["Date"] });
+      try {
+        const { notes } = await mount({ sleep: 6 });
+        await fireEvent.click(toggle("Sleep"));
+        const input = numberInput("Sleep");
+        await typeInto(input, "9");
+        vi.advanceTimersByTime(1);
+        await fireEvent.keyDown(input, { key: "Escape" });
+        await settle();
+        expect(screen.queryByLabelText(m.routine_row_number_label({ name: "Sleep" }))).toBeNull();
+        expect(notes.frontmatterOf(PATH)?.sleep).toBe(6);
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 
