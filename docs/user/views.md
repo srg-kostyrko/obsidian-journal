@@ -186,7 +186,8 @@ the block says "No routines match this block's settings."
 - **Journals** — only journals with routines are listed. Leave all off to include every journal in
   the view's shelf.
 - **Routines** — leave all off to include every routine of those journals. Each choice is named with
-  its journal.
+  its journal and applies to that journal's routine only, so a cloned journal's copy of a routine is
+  chosen separately from the original.
 
 ### Markdown template
 

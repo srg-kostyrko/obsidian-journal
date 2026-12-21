@@ -16,11 +16,17 @@ const schema = v.object({
     climb("an empty journal list means every journal"),
   ),
   routines: v.pipe(
-    v.optional(v.array(v.pipe(v.string(), v.minLength(1)))),
+    v.optional(
+      v.array(v.object({ journal: v.pipe(v.string(), v.minLength(1)), id: v.pipe(v.string(), v.minLength(1)) })),
+    ),
     climb("an empty routine list means every routine"),
   ),
 });
 
+export interface RoutineRef {
+  journal: string;
+  id: string;
+}
 export type RoutinesViewBlockConfig = v.InferOutput<typeof schema>;
 export type RoutinesViewBlockConfigChange = (config: RoutinesViewBlockConfig) => void;
 

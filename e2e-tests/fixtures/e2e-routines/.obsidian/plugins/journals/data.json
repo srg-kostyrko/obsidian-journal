@@ -81,7 +81,7 @@
         {
           "id": "8c3f5e74-9f60-4d4a-9037-5eac2f9d7b63",
           "key": "routines",
-          "config": { "layout": "rows", "routines": ["mood-id"] }
+          "config": { "layout": "rows", "routines": [{ "journal": "daily", "id": "mood-id" }] }
         }
       ]
     }

@@ -14,6 +14,10 @@ import type { RoutinesViewBlockConfig as Config } from "../routines-view-block";
 const mood: Routine = { id: "r_mood" as RoutineId, name: "Mood", frontmatterKey: "mood", kind: "check" };
 const review: Routine = { id: "r_review" as RoutineId, name: "Review", frontmatterKey: "review", kind: "check" };
 
+const MOOD = { journal: "Daily", id: "r_mood" };
+const REVIEW = { journal: "Weekly", id: "r_review" };
+const GONE = { journal: "Daily", id: "r_gone" };
+
 const daily = fixedJournal("Daily", { type: "day" }, { routines: [mood] });
 const weekly = fixedJournal("Weekly", { type: "week" }, { routines: [review] });
 
@@ -45,10 +49,29 @@ describe("RoutinesViewBlockConfig", () => {
     expect(screen.getByText("Review · Weekly")).toBeTruthy();
   });
 
-  it("stores the id of a picked routine", async () => {
+  it("stores the journal and id of a picked routine", async () => {
     const { onChange } = await mount({ layout: "rows" });
     await fireEvent.click(screen.getByText("Mood · Daily"));
-    expect(onChange).toHaveBeenCalledWith({ layout: "rows", routines: ["r_mood"] });
+    expect(onChange).toHaveBeenCalledWith({ layout: "rows", routines: [MOOD] });
+  });
+
+  it("tells a clone's routine apart from the original's, which share an id", async () => {
+    const copy = fixedJournal("Daily copy", { type: "day" }, { routines: [mood] });
+    const { onChange } = await mount({ layout: "rows", routines: [MOOD] }, { Daily: daily, "Daily copy": copy });
+    expect(screen.getByRole("button", { name: "Mood · Daily" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Mood · Daily copy" }).getAttribute("aria-pressed")).toBe("false");
+    await fireEvent.click(screen.getByText("Mood · Daily copy"));
+    expect(onChange).toHaveBeenCalledWith({
+      layout: "rows",
+      routines: [MOOD, { journal: "Daily copy", id: "r_mood" }],
+    });
+  });
+
+  it("stores exactly one pair when a shared id is picked in the clone", async () => {
+    const copy = fixedJournal("Daily copy", { type: "day" }, { routines: [mood] });
+    const { onChange } = await mount({ layout: "rows" }, { Daily: daily, "Daily copy": copy });
+    await fireEvent.click(screen.getByText("Mood · Daily copy"));
+    expect(onChange).toHaveBeenCalledWith({ layout: "rows", routines: [{ journal: "Daily copy", id: "r_mood" }] });
   });
 
   it("offers only the routines of the picked journals", async () => {
@@ -58,19 +81,19 @@ describe("RoutinesViewBlockConfig", () => {
   });
 
   it("drops the routine ids the narrowed journals no longer offer", async () => {
-    const { onChange } = await mount({ layout: "rows", routines: ["r_mood", "r_review"] });
+    const { onChange } = await mount({ layout: "rows", routines: [MOOD, REVIEW] });
     await fireEvent.click(screen.getByText("Weekly"));
-    expect(onChange).toHaveBeenCalledWith({ layout: "rows", journals: ["Weekly"], routines: ["r_review"] });
+    expect(onChange).toHaveBeenCalledWith({ layout: "rows", journals: ["Weekly"], routines: [REVIEW] });
   });
 
   it("stores an emptied routine list as undefined", async () => {
-    const { onChange } = await mount({ layout: "rows", routines: ["r_mood"] });
+    const { onChange } = await mount({ layout: "rows", routines: [MOOD] });
     await fireEvent.click(screen.getByText("Mood · Daily"));
     expect(onChange).toHaveBeenCalledWith({ layout: "rows", routines: undefined });
   });
 
   it("stores undefined when narrowing leaves no routine selected", async () => {
-    const { onChange } = await mount({ layout: "rows", routines: ["r_mood"] });
+    const { onChange } = await mount({ layout: "rows", routines: [MOOD] });
     await fireEvent.click(screen.getByText("Weekly"));
     expect(onChange).toHaveBeenCalledWith({ layout: "rows", journals: ["Weekly"], routines: undefined });
   });
@@ -88,15 +111,24 @@ describe("RoutinesViewBlockConfig", () => {
   });
 
   it("drops a dangling routine id after a layout change", async () => {
-    const { onChange } = await mount({ layout: "rows", routines: ["r_gone", "r_mood"] });
+    const { onChange } = await mount({ layout: "rows", routines: [GONE, MOOD] });
     await fireEvent.update(screen.getByRole("combobox"), "inline");
-    expect(onChange).toHaveBeenCalledWith({ layout: "inline", routines: ["r_mood"] });
+    expect(onChange).toHaveBeenCalledWith({ layout: "inline", routines: [MOOD] });
   });
 
   it("drops a dangling routine id after toggling a routine", async () => {
-    const { onChange } = await mount({ layout: "rows", routines: ["r_gone", "r_mood"] });
+    const { onChange } = await mount({ layout: "rows", routines: [GONE, MOOD] });
     await fireEvent.click(screen.getByText("Review · Weekly"));
-    expect(onChange).toHaveBeenCalledWith({ layout: "rows", routines: ["r_mood", "r_review"] });
+    expect(onChange).toHaveBeenCalledWith({ layout: "rows", routines: [MOOD, REVIEW] });
+  });
+
+  it("drops a pair whose journal no longer has the routine", async () => {
+    const { onChange } = await mount({
+      layout: "rows",
+      routines: [{ journal: "Weekly", id: "r_mood" }, MOOD],
+    });
+    await fireEvent.update(screen.getByRole("combobox"), "inline");
+    expect(onChange).toHaveBeenCalledWith({ layout: "inline", routines: [MOOD] });
   });
 
   it("says so when no journal has a routine", async () => {

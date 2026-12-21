@@ -38,18 +38,26 @@ describe("routinesViewBlock", () => {
     expect(readBlockConfig(routinesViewBlock, { layout: "grid" })?.value).toEqual({ layout: "rows" });
   });
 
-  it("keeps stored journals and routines", () => {
-    expect(v.parse(routinesViewBlock.schema, { layout: "inline", journals: ["Daily"], routines: ["r_a"] })).toEqual({
+  it("keeps stored journals and routine pairs", () => {
+    const routines = [{ journal: "Daily", id: "r_a" }];
+    expect(v.parse(routinesViewBlock.schema, { layout: "inline", journals: ["Daily"], routines })).toEqual({
       layout: "inline",
       journals: ["Daily"],
-      routines: ["r_a"],
+      routines,
     });
+  });
+
+  it("climbs past a malformed routine entry rather than widening it to every routine", () => {
+    expect(readBlockConfig(routinesViewBlock, { layout: "rows", routines: ["r_a"] })).toBeUndefined();
+    expect(
+      readBlockConfig(routinesViewBlock, { layout: "rows", routines: [{ journal: "", id: "r_a" }] }),
+    ).toBeUndefined();
   });
 
   it("summarizes the layout, then each filter's count", () => {
     expect(routinesViewBlock.summary?.({ layout: "rows" })).toBe("Rows");
-    expect(routinesViewBlock.summary?.({ layout: "inline", journals: ["a", "b"], routines: ["r"] })).toBe(
-      "Inline · 2 journals · 1 routine",
-    );
+    expect(
+      routinesViewBlock.summary?.({ layout: "inline", journals: ["a", "b"], routines: [{ journal: "a", id: "r" }] }),
+    ).toBe("Inline · 2 journals · 1 routine");
   });
 });

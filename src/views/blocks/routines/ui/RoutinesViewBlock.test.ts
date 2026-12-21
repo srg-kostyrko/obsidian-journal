@@ -137,9 +137,19 @@ describe("RoutinesViewBlock", () => {
   });
 
   it("shows only the routines the config names, by id", async () => {
-    await mountBlock({ config: { routines: ["r_review"] } });
+    await mountBlock({ config: { routines: [{ journal: "Weekly", id: "r_review" }] } });
     expect(screen.queryByText("Mood")).toBeNull();
     expect(screen.getByText("Review")).toBeTruthy();
+  });
+
+  it("shows only the listed journal's routine when a clone shares its id", async () => {
+    const copy = fixedJournal("Copy", { type: "day" }, { routines: [mood] });
+    await mountBlock({
+      journals: { Daily: daily, Copy: copy },
+      config: { routines: [{ journal: "Copy", id: "r_mood" }] },
+    });
+    expect(screen.getAllByText("Mood")).toHaveLength(1);
+    expect(screen.queryByText("Daily")).toBeNull();
   });
 
   it("says so when no journal in the view has routines", async () => {
@@ -149,7 +159,7 @@ describe("RoutinesViewBlock", () => {
   });
 
   it("says the settings match nothing when journals have routines but the filters exclude them all", async () => {
-    await mountBlock({ config: { routines: ["r_gone"] } });
+    await mountBlock({ config: { routines: [{ journal: "Daily", id: "r_gone" }] } });
     expect(screen.getByText(m.view_block_routines_none_matching())).toBeTruthy();
     expect(screen.queryByText(m.view_block_routines_none())).toBeNull();
   });
