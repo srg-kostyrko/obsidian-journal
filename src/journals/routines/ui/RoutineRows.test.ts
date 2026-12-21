@@ -174,6 +174,27 @@ describe("RoutineRows by period", () => {
     expect(screen.getByRole("button", { name: /^Sleep/ })).toBeTruthy();
     await settle();
   });
+
+  it("keeps a second instance for the same period inert while another instance's creation is pending", async () => {
+    const { harness } = await mountPeriod();
+    await fireEvent.click(toggle("Mood"));
+    await fireEvent.click(screen.getByRole("button", { name: "Good" }));
+    await settle();
+
+    harness.render(RoutineRows, {
+      props: {
+        target: { journalName: "Daily", anchor: ANCHOR },
+        entries: [{ kind: "routine", routine: weight }],
+        layout: "rows",
+      },
+    });
+    expect(screen.queryByRole("button", { name: /^Weight/ })).toBeNull();
+
+    release();
+    await settle();
+    expect(screen.getByRole("button", { name: /^Weight/ })).toBeTruthy();
+    await settle();
+  });
 });
 
 describe("RoutineRows", () => {
@@ -505,6 +526,26 @@ describe("RoutineRows", () => {
       await fireEvent.click(screen.getByText("Mood"));
       expect(screen.queryByRole("button")).toBeNull();
       expect(screen.getByText("Mood")).toBeTruthy();
+    });
+  });
+
+  describe("a write to an existing note", () => {
+    it("leaves the other rows interactive while it is in flight", async () => {
+      const { notes } = await mount({});
+      const real = notes.updateFrontmatter.bind(notes);
+      const gate: { finish: () => void } = { finish: () => undefined };
+      notes.updateFrontmatter = (path, mutate) =>
+        AsyncResult._fromPromiseOfResult(
+          new Promise((resolve) => {
+            gate.finish = () => resolve(real(path, mutate));
+          }),
+        );
+      await fireEvent.click(toggle("Mood"));
+      await fireEvent.click(screen.getByRole("button", { name: "Good" }));
+      await settle();
+      expect(screen.getByRole("button", { name: /^Slept/ })).toBeTruthy();
+      gate.finish();
+      await settle();
     });
   });
 

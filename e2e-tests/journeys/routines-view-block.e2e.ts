@@ -57,6 +57,9 @@ describe("routines view block", () => {
     const path = `day/${anchor}.md`;
     expect(await noteExists(path)).toBe(false);
 
+    await closeAllLeaves();
+    await openCalendarView();
+    await $(BLOCK).waitForExist({ timeoutMsg: "the routines view block did not render" });
     await browser.execute((selected) => {
       const cell = document.querySelector<HTMLElement>(`.notes-month-view__day[data-anchor="${CSS.escape(selected)}"]`);
       cell?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, shiftKey: true }));

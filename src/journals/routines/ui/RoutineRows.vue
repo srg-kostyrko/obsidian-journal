@@ -33,8 +33,9 @@ const path = computed(() => {
 const metadataVersion = useNoteMetadataVersion(() => path.value ?? ("" as VaultPath));
 
 const openKey = ref<string | null>(null);
-// Mirrors the service's pending set around this component's own record call, so the tap that
-// started a creation cannot be followed by one the service would silently drop.
+// Covers the gap before the service's pending set is populated, so the tap that started a
+// creation cannot be followed by one the service would silently drop. A write to an existing note
+// has no such window and leaves the other rows interactive.
 const recording = ref(false);
 const inert = computed(() => (readonly ?? false) || recording.value || values.isPending(target));
 
@@ -55,7 +56,7 @@ const rows = computed(() => {
 
 async function write(routine: Routine, change: RecordableValue | "clear"): Promise<void> {
   openKey.value = null;
-  recording.value = true;
+  recording.value = values.notePathFor(target).isNone();
   let result;
   try {
     result = await values.record(target, routine, change);

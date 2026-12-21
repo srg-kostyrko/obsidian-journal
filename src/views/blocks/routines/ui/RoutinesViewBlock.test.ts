@@ -145,6 +145,13 @@ describe("RoutinesViewBlock", () => {
   it("says so when no journal in the view has routines", async () => {
     await mountBlock({ journals: { Daily: fixedJournal("Daily", { type: "day" }) } });
     expect(screen.getByText(m.view_block_routines_none())).toBeTruthy();
+    expect(screen.queryByText(m.view_block_routines_none_matching())).toBeNull();
+  });
+
+  it("says the settings match nothing when journals have routines but the filters exclude them all", async () => {
+    await mountBlock({ config: { routines: ["r_gone"] } });
+    expect(screen.getByText(m.view_block_routines_none_matching())).toBeTruthy();
+    expect(screen.queryByText(m.view_block_routines_none())).toBeNull();
   });
 
   it("offers the placeholder when the period has no note yet", async () => {

@@ -61,8 +61,8 @@ function update(patch: Partial<RoutinesViewBlockConfig>): void {
       </option>
     </UiDropdown>
   </UiSettingRow>
-  <UiSettingRow v-if="journalOptions.length > 0" :name="m.view_block_notelets_journals_label()">
-    <template #description>{{ m.view_block_notelets_journals_description() }}</template>
+  <UiSettingRow v-if="journalOptions.length > 0" :name="m.view_block_routines_journals_label()">
+    <template #description>{{ m.view_block_routines_journals_description() }}</template>
     <UiToggleGroup
       :model-value="config.journals ?? []"
       :options="journalOptions"

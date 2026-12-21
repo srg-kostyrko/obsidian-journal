@@ -102,6 +102,6 @@ describe("RoutinesViewBlockConfig", () => {
   it("says so when no journal has a routine", async () => {
     await mount({ layout: "rows" }, { Daily: fixedJournal("Daily", { type: "day" }) });
     expect(screen.getByText(m.view_block_routines_config_empty())).toBeTruthy();
-    expect(screen.queryByText(m.view_block_notelets_journals_label())).toBeNull();
+    expect(screen.queryByText(m.view_block_routines_journals_label())).toBeNull();
   });
 });

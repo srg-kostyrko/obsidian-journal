@@ -279,11 +279,13 @@ describe("RoutineValueService recording by period", () => {
   });
 
   it("a creation failure is ok and writes nothing", async () => {
-    const { service, notes } = await periodSetup();
+    const { service, notes, harness } = await periodSetup();
     flow.outcome = async () => new Err(new NotePathClaimedError("Daily", "a.md", "Other"));
     const result = await service.record(TARGET, mood, 4);
     expect(result.isOk()).toBe(true);
     expect(notes.frontmatterOf(CREATED)).toBeUndefined();
+    // The real Flows shows one notice for this error; the service must add none of its own.
+    expect(harness.notices.messages).toHaveLength(1);
   });
 
   it("a second record while creation is in flight does not create again", async () => {

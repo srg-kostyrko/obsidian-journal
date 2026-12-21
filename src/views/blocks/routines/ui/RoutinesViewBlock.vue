@@ -30,6 +30,11 @@ const indexVersion = useIndexVersion();
 
 const dependencies = { journals, index, cycle };
 
+const hasRoutinesInScope = computed(() => {
+  void indexVersion.value;
+  return scope.all.value.some((name) => (journals.get(name).getOrUndefined()?.routines.length ?? 0) > 0);
+});
+
 const sections = computed(() => {
   void indexVersion.value;
   const filter = props.config.journals;
@@ -67,7 +72,9 @@ function headingOf(section: { journalName: string; periodLabel: string | null })
 
 <template>
   <div class="journal-view-routines">
-    <p v-if="sections.length === 0" class="journal-view-routines__none">{{ m.view_block_routines_none() }}</p>
+    <p v-if="sections.length === 0" class="journal-view-routines__none">
+      {{ hasRoutinesInScope ? m.view_block_routines_none_matching() : m.view_block_routines_none() }}
+    </p>
     <section
       v-for="section of sections"
       :key="section.journalName"
