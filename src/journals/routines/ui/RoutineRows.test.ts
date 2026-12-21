@@ -195,6 +195,27 @@ describe("RoutineRows by period", () => {
     expect(screen.getByRole("button", { name: /^Weight/ })).toBeTruthy();
     await settle();
   });
+
+  it("closes a row left open when another instance starts creating the same period's note", async () => {
+    const { harness } = await mountPeriod();
+    await fireEvent.click(toggle("Mood"));
+    expect(screen.getByRole("button", { name: "Good" })).toBeTruthy();
+
+    harness.render(RoutineRows, {
+      props: {
+        target: { journalName: "Daily", anchor: ANCHOR },
+        entries: [{ kind: "routine", routine: slept }],
+        layout: "rows",
+      },
+    });
+    await fireEvent.click(screen.getByRole("button", { name: /^Slept/ }));
+    await fireEvent.click(screen.getByRole("button", { name: m.routine_row_check_done() }));
+    await settle();
+
+    expect(screen.queryByRole("button", { name: "Good" })).toBeNull();
+    release();
+    await settle();
+  });
 });
 
 describe("RoutineRows", () => {

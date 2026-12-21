@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 
 import { m } from "@/i18n";
 import { useService } from "@/infrastructure/di";
@@ -39,6 +39,12 @@ const openKey = ref<string | null>(null);
 const recording = ref(false);
 const inert = computed(() => (readonly ?? false) || recording.value || values.isPending(target));
 
+// A row left open when another instance starts creating this period's note would keep offering
+// picks that the service drops while the creation is pending.
+watch(inert, (isInert) => {
+  if (isInert) openKey.value = null;
+});
+
 const ABSENT = { kind: "absent" } as const;
 
 const rows = computed(() => {
@@ -56,6 +62,7 @@ const rows = computed(() => {
 
 async function write(routine: Routine, change: RecordableValue | "clear"): Promise<void> {
   openKey.value = null;
+  if (values.isPending(target)) return;
   recording.value = values.notePathFor(target).isNone();
   let result;
   try {
