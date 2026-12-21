@@ -178,10 +178,13 @@ Lists tasks from a window around the view's date, across the journals in the vie
 Records the [routines](/routines) of the view's date, for each journal in the view's shelf that has
 any. A journal's routines are recorded against its own period containing the date, so a weekly
 journal shows its week and a custom journal the interval the date falls in, while a daily journal
-shows the day itself. See [Recording from a view](/routines#recording-from-a-view).
+shows the day itself. See [Recording from a view](/routines#recording-from-a-view). When journals in
+the shelf have routines but the block's **Journals** and **Routines** settings match none of them,
+the block says "No routines match this block's settings."
 
 - **Layout** — **Rows** or **Inline**, as the `layout` option of the `journal-routines` block.
-- **Journals** — leave all off to include every journal in the view's shelf that has routines.
+- **Journals** — only journals with routines are listed. Leave all off to include every journal in
+  the view's shelf.
 - **Routines** — leave all off to include every routine of those journals. Each choice is named with
   its journal.
 
