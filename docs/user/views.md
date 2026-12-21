@@ -173,6 +173,18 @@ Lists tasks from a window around the view's date, across the journals in the vie
   under **Match all conditions** or **Match any condition**. Empty on a new block, which shows what is
   still open unless a journal's own listing filter says otherwise.
 
+### Routines
+
+Records the [routines](/routines) of the view's date, for each journal in the view's shelf that has
+any. A journal's routines are recorded against its own period containing the date, so a weekly
+journal shows its week and a custom journal the interval the date falls in, while a daily journal
+shows the day itself. See [Recording from a view](/routines#recording-from-a-view).
+
+- **Layout** — **Rows** or **Inline**, as the `layout` option of the `journal-routines` block.
+- **Journals** — leave all off to include every journal in the view's shelf that has routines.
+- **Routines** — leave all off to include every routine of those journals. Each choice is named with
+  its journal.
+
 ### Markdown template
 
 Renders a template note as markdown, with journal variables processed. Pick a **Template file**. In it,

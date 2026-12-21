@@ -62,6 +62,21 @@ control still opens, and choosing a value or **Clear** replaces it.
 The note's properties are the only place a value lives, so several blocks, in one note or in
 different ones, always agree, and a value you edit in the properties panel appears in the block.
 
+### Recording from a view {#recording-from-a-view}
+
+A [view's](/views) **Routines** block records the same rows without a note open. It follows the
+view's selected date, and each journal in its scope shows its routines for its own period containing
+that date: the day, the week of a weekly journal, or the interval of a custom one. The routines of
+each journal sit in a group; the journal's name appears above a group only when more than one group
+shows, and a period label such as a week or an interval appears whenever the period is longer than
+the selected day. See [The Routines block](/views#routines) for its three options.
+
+Pressing a row on a period with no note creates the note first, the way opening it from a calendar
+does: the journal's creation confirmation if it is on, its questions and its templates all apply,
+and the value is saved once the note exists. Cancelling the creation saves nothing. While the note
+is being created the rows do not respond. Outside the journal's timeline a note cannot be created,
+so the rows are read-only there.
+
 ## Adding a routine
 
 **Add routine** opens:

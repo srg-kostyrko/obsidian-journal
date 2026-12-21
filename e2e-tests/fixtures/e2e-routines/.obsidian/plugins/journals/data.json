@@ -52,5 +52,38 @@
         }
       ]
     }
+  },
+  "views": {
+    "6a1f3c52-7d4e-4b28-9e15-3c8a0d7b5f41": {
+      "id": "6a1f3c52-7d4e-4b28-9e15-3c8a0d7b5f41",
+      "name": "Calendar",
+      "icon": "calendar",
+      "defaultShelf": null,
+      "showInRibbon": true,
+      "leaf": "right",
+      "openOnStartup": false,
+      "followActiveDate": false,
+      "blocks": [
+        {
+          "id": "7b2e4d63-8e5f-4c39-8f26-4d9b1e8c6a52",
+          "key": "month-calendar",
+          "config": {
+            "before": 0,
+            "after": 0,
+            "hiddenWeekdays": [],
+            "weeks": "left",
+            "showHeading": "default",
+            "showWeekdays": "default",
+            "outsideDays": "default",
+            "monthRows": "default"
+          }
+        },
+        {
+          "id": "8c3f5e74-9f60-4d4a-9037-5eac2f9d7b63",
+          "key": "routines",
+          "config": { "layout": "rows", "routines": ["mood-id"] }
+        }
+      ]
+    }
   }
 }
