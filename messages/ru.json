@@ -1800,6 +1800,9 @@
   "view_block_routines_label": "Трекеры",
   "view_block_routines_description": "Записывает значения трекеров на дату представления, для собственного периода каждого журнала.",
   "view_block_routines_none": "В журналах этого представления пока нет трекеров. Добавьте их в настройках журнала.",
+  "view_block_routines_layout_label": "Макет",
+  "view_block_routines_routines_label": "Трекеры",
+  "view_block_routines_routines_description": "Оставьте все выключенными, чтобы включить все трекеры.",
   "view_block_routines_routine_count": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

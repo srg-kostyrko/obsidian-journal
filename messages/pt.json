@@ -1752,6 +1752,9 @@
   "view_block_routines_label": "Rotinas",
   "view_block_routines_description": "Registra as rotinas da data da visualização, para o período próprio de cada diário.",
   "view_block_routines_none": "Nenhum diário desta visualização tem rotinas ainda. Adicione algumas nas configurações de um diário.",
+  "view_block_routines_layout_label": "Layout",
+  "view_block_routines_routines_label": "Rotinas",
+  "view_block_routines_routines_description": "Deixe tudo desativado para incluir todas as rotinas.",
   "view_block_routines_routine_count": [
     {
       "declarations": ["input count"],

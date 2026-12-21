@@ -1740,6 +1740,9 @@
   "view_block_routines_label": "루틴",
   "view_block_routines_description": "뷰의 날짜에 해당하는 루틴을 각 저널 자체의 기간별로 기록합니다.",
   "view_block_routines_none": "이 뷰의 저널에는 아직 루틴이 없습니다. 저널 설정에서 추가하세요.",
+  "view_block_routines_layout_label": "레이아웃",
+  "view_block_routines_routines_label": "루틴",
+  "view_block_routines_routines_description": "모두 끄면 모든 루틴을 포함합니다.",
   "view_block_routines_routine_count": [
     {
       "declarations": ["input count"],

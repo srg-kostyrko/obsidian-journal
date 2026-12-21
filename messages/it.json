@@ -1746,6 +1746,9 @@
   "view_block_routines_label": "Routine",
   "view_block_routines_description": "Registra le routine della data della vista, per il periodo proprio di ogni diario.",
   "view_block_routines_none": "Nessun diario in questa vista ha ancora routine. Aggiungile nelle impostazioni di un diario.",
+  "view_block_routines_layout_label": "Disposizione",
+  "view_block_routines_routines_label": "Routine",
+  "view_block_routines_routines_description": "Lascia tutto disattivato per includere ogni routine.",
   "view_block_routines_routine_count": [
     {
       "declarations": ["input count"],

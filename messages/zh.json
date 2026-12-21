@@ -1595,6 +1595,9 @@
   "view_block_routines_label": "追踪项",
   "view_block_routines_description": "按视图日期记录追踪项，对应每个日记各自的周期。",
   "view_block_routines_none": "此视图中的日记还没有追踪项。请在日记设置中添加。",
+  "view_block_routines_layout_label": "布局",
+  "view_block_routines_routines_label": "追踪项",
+  "view_block_routines_routines_description": "全部关闭则包含所有追踪项。",
   "view_block_routines_routine_count": [
     {
       "declarations": ["input count"],

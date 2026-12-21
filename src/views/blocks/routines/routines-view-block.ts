@@ -7,6 +7,7 @@ import { icons } from "@/ui/icons";
 import { defineViewBlock } from "../../define-view-block";
 
 import RoutinesViewBlock from "./ui/RoutinesViewBlock.vue";
+import RoutinesViewBlockConfig from "./ui/RoutinesViewBlockConfig.vue";
 
 const schema = v.object({
   layout: v.optional(v.picklist(["rows", "inline"]), "rows"),
@@ -21,6 +22,7 @@ const schema = v.object({
 });
 
 export type RoutinesViewBlockConfig = v.InferOutput<typeof schema>;
+export type RoutinesViewBlockConfigChange = (config: RoutinesViewBlockConfig) => void;
 
 export const routinesViewBlock = defineViewBlock<RoutinesViewBlockConfig>({
   key: "routines",
@@ -30,6 +32,7 @@ export const routinesViewBlock = defineViewBlock<RoutinesViewBlockConfig>({
   schema,
   defaultConfig: { layout: "rows" },
   component: RoutinesViewBlock,
+  configComponent: RoutinesViewBlockConfig,
   summary: (config) => {
     const parts: string[] = [m.view_block_routines_layout_selected({ layout: config.layout })];
     if (config.journals !== undefined)

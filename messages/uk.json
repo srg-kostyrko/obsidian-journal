@@ -1653,6 +1653,9 @@
   "view_block_routines_label": "Трекери",
   "view_block_routines_description": "Записує значення трекерів на дату представлення, для власного періоду кожного журналу.",
   "view_block_routines_none": "У журналах цього представлення ще немає трекерів. Додайте їх у налаштуваннях журналу.",
+  "view_block_routines_layout_label": "Макет",
+  "view_block_routines_routines_label": "Трекери",
+  "view_block_routines_routines_description": "Залиште все вимкненим, щоб увімкнути всі трекери.",
   "view_block_routines_routine_count": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

@@ -1740,6 +1740,9 @@
   "view_block_routines_label": "Routines",
   "view_block_routines_description": "Enregistre les routines de la date de la vue, pour la période propre à chaque journal.",
   "view_block_routines_none": "Aucun journal de cette vue n'a encore de routines. Ajoutez-en dans les paramètres d'un journal.",
+  "view_block_routines_layout_label": "Disposition",
+  "view_block_routines_routines_label": "Routines",
+  "view_block_routines_routines_description": "Laissez tout désactivé pour inclure toutes les routines.",
   "view_block_routines_routine_count": [
     {
       "declarations": ["input count"],

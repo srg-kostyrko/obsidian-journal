@@ -1749,6 +1749,9 @@
   "view_block_routines_label": "Routines",
   "view_block_routines_description": "Records the routines of the view's date, for each journal's own period.",
   "view_block_routines_none": "No journal in this view has routines yet. Add some in a journal's settings.",
+  "view_block_routines_layout_label": "Layout",
+  "view_block_routines_routines_label": "Routines",
+  "view_block_routines_routines_description": "Leave all off to include every routine.",
   "view_block_routines_routine_count": [
     {
       "declarations": ["input count"],

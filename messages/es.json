@@ -1740,6 +1740,9 @@
   "view_block_routines_label": "Rutinas",
   "view_block_routines_description": "Registra las rutinas de la fecha de la vista, para el periodo propio de cada diario.",
   "view_block_routines_none": "Ningún diario de esta vista tiene rutinas todavía. Añade algunas en los ajustes de un diario.",
+  "view_block_routines_layout_label": "Diseño",
+  "view_block_routines_routines_label": "Rutinas",
+  "view_block_routines_routines_description": "Déjalo todo desactivado para incluir todas las rutinas.",
   "view_block_routines_routine_count": [
     {
       "declarations": ["input count"],

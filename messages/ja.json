@@ -1595,6 +1595,9 @@
   "view_block_routines_label": "ルーティン",
   "view_block_routines_description": "ビューの日付のルーティンを、各ジャーナル自身の期間に対して記録します。",
   "view_block_routines_none": "このビューのジャーナルにはまだルーティンがありません。ジャーナルの設定で追加してください。",
+  "view_block_routines_layout_label": "レイアウト",
+  "view_block_routines_routines_label": "ルーティン",
+  "view_block_routines_routines_description": "すべてオフのままにすると、すべてのルーティンが対象になります。",
   "view_block_routines_routine_count": [
     {
       "declarations": ["input count"],
