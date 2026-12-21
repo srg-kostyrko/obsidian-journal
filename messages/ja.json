@@ -1592,6 +1592,36 @@
   "view_block_notelets_types_label": "サブノートの種類",
   "view_block_notelets_types_description": "すべてオフのままにすると、すべての種類が対象になります。",
   "view_block_notelets_types_empty": "サブノートの種類を定義しているジャーナルはまだありません。",
+  "view_block_routines_label": "ルーティン",
+  "view_block_routines_description": "ビューの日付のルーティンを、各ジャーナル自身の期間に対して記録します。",
+  "view_block_routines_none": "このビューのジャーナルにはまだルーティンがありません。ジャーナルの設定で追加してください。",
+  "view_block_routines_none_matching": "このブロックの設定に一致するルーティンはありません。",
+  "view_block_routines_layout_label": "レイアウト",
+  "view_block_routines_journals_label": "ジャーナル",
+  "view_block_routines_journals_description": "ルーティンのあるジャーナルのみ表示されます。すべてオフのままにすると、ビューの棚にあるすべてのジャーナルが対象になります。",
+  "view_block_routines_routines_label": "ルーティン",
+  "view_block_routines_routines_description": "すべてオフのままにすると、すべてのルーティンが対象になります。",
+  "view_block_routines_config_empty": "ルーティンを定義しているジャーナルはまだありません。",
+  "view_block_routines_routine_count": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "ルーティン1件",
+        "count=*": "ルーティン{count}件"
+      }
+    }
+  ],
+  "view_block_routines_layout_selected": [
+    {
+      "declarations": ["input layout"],
+      "selectors": ["layout"],
+      "match": {
+        "layout=rows": "行",
+        "layout=inline": "インライン"
+      }
+    }
+  ],
   "view_block_summary_before": "前{count}",
   "view_block_summary_after": "後{count}",
   "view_block_summary_hidden_days": "非表示: {days}",

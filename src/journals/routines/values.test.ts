@@ -1,12 +1,19 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import type { AnchorString } from "@/calendar";
+import { UserAborted } from "@/infrastructure/flows";
 import { NoteMetadataService, NoteNotFoundError, NotesService, type VaultPath } from "@/infrastructure/host";
 import { FakeNoteMetadataService, FakeNotesService } from "@/infrastructure/host/testing";
-import { overrideWith, testContainer } from "@/testing";
+import { AsyncResult, Err, Ok, type Result } from "@/infrastructure/result";
+import { overrideWith, overrideWithClass, testContainer } from "@/testing";
 
+import { EnsureJournalEntryFlow } from "../flows/ensure-journal-entry.flow";
+import { JournalsIndex } from "../journals-index";
 import { journalsCoreModule } from "../module";
+import { NotePathClaimedError } from "../notes/errors";
+import { fixedJournal } from "../testing";
 
-import { classifyRoutineValue, RoutineValueService, type RoutineValue } from "./values";
+import { classifyRoutineValue, RoutineValueService, type RoutineTarget, type RoutineValue } from "./values";
 
 import type { Routine, RoutineId } from "./config";
 
@@ -173,5 +180,136 @@ describe("RoutineValueService", () => {
     expect(service.read(PATH, mood)).toEqual(absent);
     metadata.setMetadata(PATH, { title: "2026-08-01", tags: [], properties: notes.frontmatterOf(PATH) ?? {} });
     expect(service.read(PATH, mood)).toEqual(recorded(2));
+  });
+});
+
+const ANCHOR = "2026-08-01" as AnchorString;
+const TARGET: RoutineTarget = { journalName: "Daily", anchor: ANCHOR };
+const CREATED = "daily/created.md" as VaultPath;
+const ok = async () => new Ok({ path: CREATED, created: true });
+
+describe("RoutineValueService recording by period", () => {
+  // The flow is replaced so a test controls when creation settles and what it yields.
+  const flow = {
+    calls: [] as unknown[],
+    outcome: undefined as unknown as () => Promise<Result<{ path: VaultPath; created: boolean }, unknown>>,
+  };
+  class FakeEnsureFlow {
+    execute(parameters: unknown) {
+      flow.calls.push(parameters);
+      return AsyncResult._fromPromiseOfResult(flow.outcome());
+    }
+  }
+
+  async function periodSetup(timelineStart?: AnchorString) {
+    flow.calls = [];
+    const notes = new FakeNotesService();
+    const harness = await testContainer({
+      modules: [journalsCoreModule],
+      data: {
+        journals: {
+          Daily: fixedJournal(
+            "Daily",
+            { type: "day" },
+            timelineStart ? { timeline: { start: timelineStart, end: { kind: "never" } } } : {},
+          ),
+        },
+      },
+      overrides: [
+        overrideWith(NotesService, notes as unknown as NotesService),
+        overrideWithClass(EnsureJournalEntryFlow, FakeEnsureFlow as never),
+      ],
+    });
+    return { notes, harness, service: harness.resolve(RoutineValueService), index: harness.resolve(JournalsIndex) };
+  }
+
+  it("writes to an explicit path without consulting the index", async () => {
+    const { service, notes, index } = await periodSetup();
+    notes.seed(PATH, "", {});
+    const spy = vi.spyOn(index, "entryByAnchor");
+    const result = await service.record({ ...TARGET, path: PATH }, mood, 4);
+    expect(result.isOk()).toBe(true);
+    expect(spy).not.toHaveBeenCalled();
+    expect(notes.frontmatterOf(PATH)?.mood).toBe(4);
+  });
+
+  it("writes to the indexed note of the period", async () => {
+    const { service, notes, index } = await periodSetup();
+    notes.seed(PATH, "", {});
+    index.register({ journalName: "Daily", anchor: ANCHOR, path: PATH });
+    await service.record(TARGET, mood, 4);
+    expect(notes.frontmatterOf(PATH)?.mood).toBe(4);
+    expect(flow.calls).toHaveLength(0);
+  });
+
+  it("creates the missing note, then writes to the returned path", async () => {
+    const { service, notes } = await periodSetup();
+    notes.seed(CREATED, "", {});
+    flow.outcome = ok;
+    const result = await service.record(TARGET, mood, 4);
+    expect(result.isOk()).toBe(true);
+    expect(flow.calls).toEqual([{ journalName: "Daily", anchor: ANCHOR }]);
+    expect(notes.frontmatterOf(CREATED)).toEqual({ mood: 4 });
+  });
+
+  it("overwrites a value the template wrote into the created note", async () => {
+    const { service, notes } = await periodSetup();
+    notes.seed(CREATED, "", { mood: 2 });
+    flow.outcome = ok;
+    await service.record(TARGET, mood, 4);
+    expect(notes.frontmatterOf(CREATED)?.mood).toBe(4);
+  });
+
+  it("clearing a missing note neither creates nor writes", async () => {
+    const { service, notes } = await periodSetup();
+    flow.outcome = ok;
+    const result = await service.record(TARGET, mood, "clear");
+    expect(result.isOk()).toBe(true);
+    expect(flow.calls).toHaveLength(0);
+    expect(notes.frontmatterOf(CREATED)).toBeUndefined();
+  });
+
+  it("a declined creation is ok, writes nothing and shows no notice", async () => {
+    const { service, notes, harness } = await periodSetup();
+    flow.outcome = async () => new Err(new UserAborted("confirm"));
+    const result = await service.record(TARGET, mood, 4);
+    expect(result.isOk()).toBe(true);
+    expect(notes.frontmatterOf(CREATED)).toBeUndefined();
+    expect(harness.notices.messages).toEqual([]);
+  });
+
+  it("a creation failure is ok and writes nothing", async () => {
+    const { service, notes, harness } = await periodSetup();
+    flow.outcome = async () => new Err(new NotePathClaimedError("Daily", "a.md", "Other"));
+    const result = await service.record(TARGET, mood, 4);
+    expect(result.isOk()).toBe(true);
+    expect(notes.frontmatterOf(CREATED)).toBeUndefined();
+    // The real Flows shows one notice for this error; the service must add none of its own.
+    expect(harness.notices.messages).toHaveLength(1);
+  });
+
+  it("a second record while creation is in flight does not create again", async () => {
+    const { service, notes } = await periodSetup();
+    notes.seed(CREATED, "", {});
+    const gate = Promise.withResolvers<undefined>();
+    flow.outcome = async () => {
+      await gate.promise;
+      return ok();
+    };
+    const first = service.record(TARGET, mood, 4);
+    expect(service.isPending(TARGET)).toBe(true);
+    const second = await service.record(TARGET, mood, 5);
+    expect(second.isOk()).toBe(true);
+    expect(flow.calls).toHaveLength(1);
+    gate.resolve(undefined);
+    await first;
+    expect(service.isPending(TARGET)).toBe(false);
+    expect(notes.frontmatterOf(CREATED)?.mood).toBe(4);
+  });
+
+  it("canCreate is false before the journal's timeline start", async () => {
+    const { service } = await periodSetup("2026-09-01" as AnchorString);
+    expect(service.canCreate(TARGET)).toBe(false);
+    expect(service.canCreate({ ...TARGET, anchor: "2026-09-02" as AnchorString })).toBe(true);
   });
 });

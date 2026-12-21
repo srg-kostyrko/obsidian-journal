@@ -26,15 +26,21 @@ export interface ViewBlockDefinitionInput<TConfig> {
   readonly configComponent?: Component;
   readonly cssClass?: string | readonly string[];
   readonly summary?: (config: TConfig) => string | undefined;
+  /** Returns the config with every reference to the old journal name replaced; the same config when none match. */
+  readonly renameJournal?: (config: TConfig, oldName: string, newName: string) => TConfig;
 }
 
-export interface ViewBlockDefinition<TConfig = unknown> extends Omit<ViewBlockDefinitionInput<TConfig>, "summary"> {
+export interface ViewBlockDefinition<TConfig = unknown> extends Omit<
+  ViewBlockDefinitionInput<TConfig>,
+  "summary" | "renameJournal"
+> {
   readonly __brand: "view-block";
   readonly summary?: (config: unknown) => string | undefined;
+  readonly renameJournal?: (config: unknown, oldName: string, newName: string) => unknown;
 }
 
 export function defineViewBlock<TConfig>(input: ViewBlockDefinitionInput<TConfig>): ViewBlockDefinition<TConfig> {
-  const { summary } = input;
+  const { summary, renameJournal } = input;
   // A stored block config is persisted unparsed — viewBlockInstanceSchema keeps it a bare record —
   // so a summary reading it raw sees whatever a past version wrote: the legacy "current-month"
   // window every vault seeded before 3.5 still holds, or a field the schema would have defaulted.
@@ -45,7 +51,12 @@ export function defineViewBlock<TConfig>(input: ViewBlockDefinitionInput<TConfig
       const read = readBlockConfig(input, config);
       return read ? summary(read.value) : undefined;
     });
-  return { ...input, summary: safeSummary, __brand: "view-block" };
+  return {
+    ...input,
+    summary: safeSummary,
+    renameJournal: renameJournal as ViewBlockDefinition["renameJournal"],
+    __brand: "view-block",
+  };
 }
 
 /** Parses a stored block config, repairing each unreadable field rather than rejecting the block. */

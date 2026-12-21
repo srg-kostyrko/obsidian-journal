@@ -8,7 +8,7 @@ import { JournalsIndex } from "@/journals/journals-index";
 
 let counter = 0;
 
-export function useCodeBlockPreviewPath(journalName: string): VaultPath {
+export function useCodeBlockPreviewPath(journalName: string): { path: VaultPath; anchor: AnchorString } {
   const index = useService(JournalsIndex);
   const cycle = useService(CycleService);
 
@@ -26,5 +26,5 @@ export function useCodeBlockPreviewPath(journalName: string): VaultPath {
     index.unregister(path);
   });
 
-  return path;
+  return { path, anchor };
 }

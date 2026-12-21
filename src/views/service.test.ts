@@ -6,6 +6,7 @@ import type { Module } from "@/infrastructure/di";
 import { Err } from "@/infrastructure/result";
 import { expectErr, expectOk } from "@/infrastructure/result/testing";
 import { journalsCoreModule } from "@/journals/module";
+import { JournalsEventsToken } from "@/journals/tokens";
 import { ShelvesRepository } from "@/shelves";
 import { shelvesCoreModule } from "@/shelves/module";
 import { buildShelf } from "@/shelves/testing";
@@ -134,6 +135,68 @@ describe("ViewsService", () => {
           level: "error",
           message: "failed to update a view's shelf reference",
           fields: { view: SCOPED_VIEW_ID, error: failure },
+        }),
+      );
+    });
+  });
+
+  describe("journal reference maintenance", () => {
+    const VIEW_ID = "44444444-4444-4444-8444-444444444444" as ViewId;
+    const BLOCK_ID = "55555555-5555-4555-8555-555555555555" as BlockInstanceId;
+
+    async function buildWithBlock(config: Record<string, unknown>) {
+      const view = buildView(VIEW_ID, { blocks: [{ id: BLOCK_ID, key: "routines", config }] });
+      const built = await build({ seeds: { [VIEW_ID]: view } });
+      const emitRename = () => built.harness.resolve(JournalsEventsToken).emit("renamed", "Daily", "Diary");
+      const configOf = () => built.repo.get(VIEW_ID).getOrUndefined()?.blocks[0]?.config;
+      return { ...built, emitRename, configOf };
+    }
+
+    it("follows a renamed journal in a Routines block's journals and picked routines", async () => {
+      const { emitRename, configOf } = await buildWithBlock({
+        layout: "rows",
+        journals: ["Daily"],
+        routines: [
+          { journal: "Daily", id: "r1" },
+          { journal: "Work", id: "r2" },
+        ],
+      });
+      emitRename();
+      expect(configOf()).toEqual({
+        layout: "rows",
+        journals: ["Diary"],
+        routines: [
+          { journal: "Diary", id: "r1" },
+          { journal: "Work", id: "r2" },
+        ],
+      });
+    });
+
+    it("does not write a view that references no renamed journal", async () => {
+      const { repo, emitRename } = await buildWithBlock({ layout: "rows", journals: ["Work"] });
+      const update = vi.spyOn(repo, "update");
+      emitRename();
+      expect(update).not.toHaveBeenCalled();
+    });
+
+    it("leaves a block with an unreadable config as stored", async () => {
+      const stored = { layout: "rows", journals: ["Daily"], routines: [{ journal: "", id: "r1" }] };
+      const { repo, emitRename } = await buildWithBlock(stored);
+      const update = vi.spyOn(repo, "update");
+      emitRename();
+      expect(update).not.toHaveBeenCalled();
+    });
+
+    it("logs the failure when persisting a journal reference update fails", async () => {
+      const { harness, repo, emitRename } = await buildWithBlock({ layout: "rows", journals: ["Daily"] });
+      const failure = new UnknownViewError(VIEW_ID);
+      vi.spyOn(repo, "update").mockReturnValueOnce(new Err(failure));
+      emitRename();
+      expect(harness.logs.records).toContainEqual(
+        expect.objectContaining({
+          level: "error",
+          message: "failed to update a view's journal references",
+          fields: { view: VIEW_ID, error: failure },
         }),
       );
     });

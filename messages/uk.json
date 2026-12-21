@@ -1650,6 +1650,38 @@
   "view_block_notelets_types_label": "Типи піднотаток",
   "view_block_notelets_types_description": "Залиште все вимкненим, щоб включити всі типи.",
   "view_block_notelets_types_empty": "Жоден журнал ще не визначає тип піднотатки.",
+  "view_block_routines_label": "Трекери",
+  "view_block_routines_description": "Записує значення трекерів на дату представлення, для власного періоду кожного журналу.",
+  "view_block_routines_none": "У журналах цього представлення ще немає трекерів. Додайте їх у налаштуваннях журналу.",
+  "view_block_routines_none_matching": "Жоден трекер не відповідає налаштуванням цього блока.",
+  "view_block_routines_layout_label": "Макет",
+  "view_block_routines_journals_label": "Журнали",
+  "view_block_routines_journals_description": "Показано лише журнали з трекерами. Залиште все вимкненим, щоб включити всі журнали на полиці представлення.",
+  "view_block_routines_routines_label": "Трекери",
+  "view_block_routines_routines_description": "Залиште все вимкненим, щоб увімкнути всі трекери.",
+  "view_block_routines_config_empty": "Жоден журнал ще не має трекерів.",
+  "view_block_routines_routine_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} трекер",
+        "countPlural=few": "{count} трекери",
+        "countPlural=many": "{count} трекерів",
+        "countPlural=*": "{count} трекера"
+      }
+    }
+  ],
+  "view_block_routines_layout_selected": [
+    {
+      "declarations": ["input layout"],
+      "selectors": ["layout"],
+      "match": {
+        "layout=rows": "Рядки",
+        "layout=inline": "В рядок"
+      }
+    }
+  ],
   "view_block_summary_before": "{count} перед",
   "view_block_summary_after": "{count} після",
   "view_block_summary_hidden_days": "Приховано: {days}",

@@ -4,9 +4,11 @@ import * as v from "valibot";
 import { inject } from "@/infrastructure/di";
 import { LoggerFactoryToken } from "@/infrastructure/logger";
 import { attempt, Err, Option, type AsyncResult, type Result } from "@/infrastructure/result";
+import { JournalsEventsToken } from "@/journals/tokens";
 import { ShelvesEventsToken } from "@/shelves";
 
 import { ToolbarItemsService } from "./blocks/toolbar/toolbar-items-service";
+import { readBlockConfig } from "./define-view-block";
 import {
   type InvalidToolbarItemConfigError,
   InvalidViewBlockConfigError,
@@ -31,7 +33,7 @@ export class ViewsService {
   readonly #logger = inject(LoggerFactoryToken).named("views-service");
   readonly #blocks: ReadonlyMap<string, ViewBlockDefinition>;
 
-  constructor(shelvesEvents = inject(ShelvesEventsToken)) {
+  constructor(shelvesEvents = inject(ShelvesEventsToken), journalsEvents = inject(JournalsEventsToken)) {
     const blockMap = new Map<string, ViewBlockDefinition>();
     for (const definition of this.#blockList) blockMap.set(definition.key, definition);
     this.#blocks = blockMap;
@@ -42,6 +44,29 @@ export class ViewsService {
     // references the same way.
     shelvesEvents.on("renamed", (oldName, newName) => this.#updateShelfReference(oldName, newName));
     shelvesEvents.on("deleted", (name) => this.#updateShelfReference(name, null));
+    journalsEvents.on("renamed", (oldName, newName) => this.#renameJournalInBlocks(oldName, newName));
+  }
+
+  // Block configs name journals as plain strings, so a rename would silently empty a picked-routine
+  // list or a journals filter. An unreadable config is left as stored rather than repaired in passing.
+  #renameJournalInBlocks(oldName: string, newName: string): void {
+    for (const view of this.#repo.find().list()) {
+      let changed = false;
+      const blocks = view.blocks.map((block) => {
+        const definition = this.#blocks.get(block.key);
+        if (!definition?.renameJournal) return block;
+        const read = readBlockConfig(definition, block.config);
+        if (!read) return block;
+        const renamed = definition.renameJournal(read.value, oldName, newName);
+        if (JSON.stringify(renamed) === JSON.stringify(read.value)) return block;
+        changed = true;
+        return { ...block, config: renamed as Record<string, unknown> };
+      });
+      if (!changed) continue;
+      this.#persistBlocks(view.id, blocks).tapErr((error) => {
+        this.#logger.error("failed to update a view's journal references", { view: view.id, error });
+      });
+    }
   }
 
   // A deleted shelf falls back to unscoped (all journals) rather than following the delete

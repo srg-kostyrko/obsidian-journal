@@ -18,7 +18,7 @@ import { useCodeBlockPreviewPath } from "./use-code-block-preview-path";
 
 const props = defineProps<{ journalName: string }>();
 
-const previewPath = useCodeBlockPreviewPath(props.journalName);
+const { path: previewPath, anchor: previewAnchor } = useCodeBlockPreviewPath(props.journalName);
 
 const navConfig: Record<string, never> = {};
 const timelineConfig: TimelineBlockConfig = {};
@@ -121,7 +121,7 @@ const routineEntries = computed(() =>
       </ul>
       <RoutineRows
         v-if="routineEntries.length > 0"
-        :path="previewPath"
+        :target="{ journalName, anchor: previewAnchor, path: previewPath }"
         :entries="routineEntries"
         layout="rows"
         readonly
