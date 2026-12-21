@@ -60,4 +60,34 @@ describe("routinesViewBlock", () => {
       routinesViewBlock.summary?.({ layout: "inline", journals: ["a", "b"], routines: [{ journal: "a", id: "r" }] }),
     ).toBe("Inline · 2 journals · 1 routine");
   });
+
+  describe("renameJournal", () => {
+    it("renames the journals filter and every picked routine of that journal", () => {
+      expect(
+        routinesViewBlock.renameJournal?.(
+          {
+            layout: "rows",
+            journals: ["Daily", "Work"],
+            routines: [
+              { journal: "Daily", id: "r1" },
+              { journal: "Work", id: "r2" },
+            ],
+          },
+          "Daily",
+          "Diary",
+        ),
+      ).toEqual({
+        layout: "rows",
+        journals: ["Diary", "Work"],
+        routines: [
+          { journal: "Diary", id: "r1" },
+          { journal: "Work", id: "r2" },
+        ],
+      });
+    });
+
+    it("keeps a missing filter missing rather than materializing an empty one", () => {
+      expect(routinesViewBlock.renameJournal?.({ layout: "inline" }, "Daily", "Diary")).toEqual({ layout: "inline" });
+    });
+  });
 });

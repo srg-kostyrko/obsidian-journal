@@ -39,6 +39,16 @@ export const routinesViewBlock = defineViewBlock<RoutinesViewBlockConfig>({
   defaultConfig: { layout: "rows" },
   component: RoutinesViewBlock,
   configComponent: RoutinesViewBlockConfig,
+  renameJournal: (config, oldName, newName) => {
+    const swap = (name: string): string => (name === oldName ? newName : name);
+    return {
+      ...config,
+      ...(config.journals && { journals: config.journals.map(swap) }),
+      ...(config.routines && {
+        routines: config.routines.map((ref) => ({ ...ref, journal: swap(ref.journal) })),
+      }),
+    };
+  },
   summary: (config) => {
     const parts: string[] = [m.view_block_routines_layout_selected({ layout: config.layout })];
     if (config.journals !== undefined)
