@@ -4,17 +4,18 @@ import { computed, ref } from "vue";
 import { m } from "@/i18n";
 import { useService } from "@/infrastructure/di";
 import { NoticeService, useNoteMetadataVersion, type VaultPath } from "@/infrastructure/host";
+import { useIndexVersion } from "@/journals/use-index-version";
 
 import { RoutineValueService } from "../values";
 
 import RoutineRow from "./RoutineRow.vue";
 
 import type { Routine } from "../config";
-import type { RecordableValue } from "../values";
+import type { RecordableValue, RoutineTarget } from "../values";
 import type { RoutineRowEntry } from "./row-entry";
 
-const { path, entries, layout, readonly } = defineProps<{
-  path: VaultPath;
+const { target, entries, layout, readonly } = defineProps<{
+  target: RoutineTarget;
   entries: readonly RoutineRowEntry[];
   layout: "rows" | "inline";
   readonly?: boolean;
@@ -22,22 +23,45 @@ const { path, entries, layout, readonly } = defineProps<{
 
 const values = useService(RoutineValueService);
 const notices = useService(NoticeService);
-const metadataVersion = useNoteMetadataVersion(() => path);
+const indexVersion = useIndexVersion();
+
+// JournalsIndex is not reactive; the version read is what re-resolves this when the note appears.
+const path = computed(() => {
+  void indexVersion.value;
+  return values.notePathFor(target).getOrUndefined();
+});
+const metadataVersion = useNoteMetadataVersion(() => path.value ?? ("" as VaultPath));
 
 const openKey = ref<string | null>(null);
+// Mirrors the service's pending set around this component's own record call, so the tap that
+// started a creation cannot be followed by one the service would silently drop.
+const recording = ref(false);
+const inert = computed(() => (readonly ?? false) || recording.value || values.isPending(target));
+
+const ABSENT = { kind: "absent" } as const;
 
 const rows = computed(() => {
   void metadataVersion.value;
   return entries.map((entry) =>
     entry.kind === "routine"
-      ? { key: entry.routine.id, entry, value: values.read(path, entry.routine) }
+      ? {
+          key: entry.routine.id,
+          entry,
+          value: path.value === undefined ? ABSENT : values.read(path.value, entry.routine),
+        }
       : { key: `unknown:${entry.key}`, entry, value: null },
   );
 });
 
 async function write(routine: Routine, change: RecordableValue | "clear"): Promise<void> {
   openKey.value = null;
-  const result = await (change === "clear" ? values.clear(path, routine) : values.set(path, routine, change));
+  recording.value = true;
+  let result;
+  try {
+    result = await values.record(target, routine, change);
+  } finally {
+    recording.value = false;
+  }
   if (result.isErr()) notices.show(m.routine_row_write_failed({ name: routine.name }));
 }
 </script>
@@ -53,7 +77,7 @@ async function write(routine: Routine, change: RecordableValue | "clear"): Promi
         :routine="row.entry.routine"
         :value="row.value"
         :open="openKey === row.key"
-        :readonly="readonly ?? false"
+        :readonly="inert"
         @open="openKey = row.key"
         @close="openKey = null"
         @set="(value) => void write(row.entry.routine, value)"

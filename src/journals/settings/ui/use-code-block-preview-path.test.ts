@@ -17,30 +17,41 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function mountPreviewHost(): Promise<{ index: JournalsIndex; path: VaultPath; unmount: () => void }> {
+async function mountPreviewHost(): Promise<{
+  index: JournalsIndex;
+  path: VaultPath;
+  anchor: string;
+  unmount: () => void;
+}> {
   const harness = await testContainer({
     modules: [journalsCoreModule],
     data: { journals: { Daily: fixedJournal("Daily", { type: "day" }) } },
   });
 
-  let captured: VaultPath | null = null;
+  const captured: { value?: { path: VaultPath; anchor: string } } = {};
   const Host = defineComponent({
     template: "<div />",
     setup() {
-      captured = useCodeBlockPreviewPath("Daily");
+      captured.value = useCodeBlockPreviewPath("Daily");
     },
   });
   const utilities = harness.render(Host);
-  if (captured === null) throw new Error("path not captured");
-  return { index: harness.resolve(JournalsIndex), path: captured, unmount: () => utilities.unmount() };
+  if (captured.value === undefined) throw new Error("path not captured");
+  return {
+    index: harness.resolve(JournalsIndex),
+    path: captured.value.path,
+    anchor: captured.value.anchor,
+    unmount: () => utilities.unmount(),
+  };
 }
 
 describe("useCodeBlockPreviewPath", () => {
   it("registers a synthetic entry resolvable by the returned path", async () => {
-    const { index, path } = await mountPreviewHost();
+    const { index, path, anchor } = await mountPreviewHost();
 
     const entry = index.entryByPath(path);
     expect(entry.isSome() && entry.value).toMatchObject({ journalName: "Daily", anchor: "2026-05-27", path });
+    expect(anchor).toBe("2026-05-27");
   });
 
   it("unregisters the synthetic entry on unmount", async () => {

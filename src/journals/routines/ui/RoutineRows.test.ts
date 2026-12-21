@@ -3,11 +3,16 @@ import { fireEvent, screen } from "@testing-library/vue";
 import { beforeAll, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 
+import type { AnchorString } from "@/calendar";
 import { initLocale, m } from "@/i18n";
 import { NoteMetadataService, NotesService, type VaultPath } from "@/infrastructure/host";
 import { FakeNoteMetadataService, FakeNotesService } from "@/infrastructure/host/testing";
+import { AsyncResult, Ok, type Result } from "@/infrastructure/result";
+import { EnsureJournalEntryFlow } from "@/journals/flows/ensure-journal-entry.flow";
+import { JournalsIndex } from "@/journals/journals-index";
 import { journalsCoreModule } from "@/journals/module";
-import { overrideWith, testContainer, type TestHarness } from "@/testing";
+import { fixedJournal } from "@/journals/testing";
+import { overrideWith, overrideWithClass, testContainer, type TestHarness } from "@/testing";
 
 import RoutineRows from "./RoutineRows.vue";
 
@@ -15,6 +20,7 @@ import type { Routine, RoutineId } from "../config";
 import type { RoutineRowEntry } from "./row-entry";
 
 const PATH = "Daily/2026-08-01.md" as VaultPath;
+const ANCHOR = "2026-08-01" as AnchorString;
 
 const mood: Routine = {
   id: "r_mood" as RoutineId,
@@ -69,7 +75,7 @@ async function mount(
   metadata.setMetadata(PATH, { title: "2026-08-01", tags: [], properties });
   harness.render(RoutineRows, {
     props: {
-      path: PATH,
+      target: { journalName: "Daily", anchor: ANCHOR, path: PATH },
       entries: options.entries ?? [
         { kind: "routine", routine: mood },
         { kind: "routine", routine: slept },
@@ -89,6 +95,86 @@ const numberInput = (name: string): HTMLInputElement =>
 async function typeInto(input: HTMLInputElement, text: string): Promise<void> {
   await fireEvent.update(input, text);
 }
+
+describe("RoutineRows by period", () => {
+  beforeAll(() => initLocale("en"));
+
+  const CREATED = "Daily/created.md" as VaultPath;
+  const flow: { release: () => void; created?: FakeNotesService } = { release: () => undefined };
+  const release = (): void => flow.release();
+
+  class FakeEnsureFlow {
+    execute() {
+      return AsyncResult._fromPromiseOfResult(
+        new Promise<Result<{ path: VaultPath; created: boolean }, never>>((resolve) => {
+          flow.release = () => {
+            flow.created?.seed(CREATED, "", {});
+            resolve(new Ok({ path: CREATED, created: true }));
+          };
+        }),
+      );
+    }
+  }
+
+  async function mountPeriod(): Promise<Setup> {
+    const notes = new FakeNotesService();
+    const metadata = new FakeNoteMetadataService();
+    flow.created = notes;
+    const harness = await testContainer({
+      modules: [journalsCoreModule],
+      data: { journals: { Daily: fixedJournal("Daily", { type: "day" }) } },
+      overrides: [
+        overrideWith(NotesService, notes as unknown as NotesService),
+        overrideWith(NoteMetadataService, metadata as unknown as NoteMetadataService),
+        overrideWithClass(EnsureJournalEntryFlow, FakeEnsureFlow as never),
+      ],
+    });
+    harness.render(RoutineRows, {
+      props: {
+        target: { journalName: "Daily", anchor: ANCHOR },
+        entries: [
+          { kind: "routine", routine: mood },
+          { kind: "routine", routine: sleep },
+        ],
+        layout: "rows",
+      },
+    });
+    return { harness, notes, metadata };
+  }
+
+  it("shows the placeholder with no note, and creates it on the first press", async () => {
+    const { notes } = await mountPeriod();
+    expect(toggle("Mood").textContent).toContain(m.routine_row_set());
+    await fireEvent.click(toggle("Mood"));
+    await fireEvent.click(screen.getByRole("button", { name: "Good" }));
+    release();
+    await settle();
+    expect(notes.frontmatterOf(CREATED)).toEqual({ mood: 4 });
+  });
+
+  it("switches to the stored value when the note is indexed after mount", async () => {
+    const { harness, notes, metadata } = await mountPeriod();
+    notes.seed(PATH, "", { mood: 2 });
+    metadata.setMetadata(PATH, { title: "2026-08-01", tags: [], properties: { mood: 2 } });
+    harness.resolve(JournalsIndex).register({ journalName: "Daily", anchor: ANCHOR, path: PATH });
+    await settle();
+    expect(toggle("Mood").textContent).toContain("2");
+  });
+
+  it("opens no other row while a creation is pending", async () => {
+    await mountPeriod();
+    await fireEvent.click(toggle("Mood"));
+    await fireEvent.click(screen.getByRole("button", { name: "Good" }));
+    await settle();
+    expect(screen.queryByRole("button", { name: /^Sleep/ })).toBeNull();
+    await fireEvent.click(screen.getByText("Sleep"));
+    expect(screen.queryByLabelText(m.routine_row_number_label({ name: "Sleep" }))).toBeNull();
+    release();
+    await settle();
+    expect(screen.getByRole("button", { name: /^Sleep/ })).toBeTruthy();
+    await settle();
+  });
+});
 
 describe("RoutineRows", () => {
   beforeAll(() => initLocale("en"));
