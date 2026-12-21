@@ -149,7 +149,10 @@ describe("RoutinesViewBlock", () => {
 
   it("offers the placeholder when the period has no note yet", async () => {
     await mountBlock({ journals: { Daily: daily } });
-    expect(screen.getByRole("button", { name: /^Mood/ }).textContent).toContain(m.routine_row_set());
+    const control = screen.getByRole("button", { name: /^Mood/ });
+    expect(control.textContent).toContain(m.routine_row_set());
+    await fireEvent.click(control);
+    expect(screen.getByRole("button", { name: m.routine_row_check_done() })).toBeTruthy();
   });
 
   it("opens nothing for a period before the journal's timeline", async () => {
@@ -174,12 +177,36 @@ describe("RoutinesViewBlock", () => {
     expect(screen.getByRole("button", { name: /^Review/ }).textContent).toContain(m.routine_row_check_missed());
   });
 
+  it("opens its control when a note for a period outside the timeline is registered after mount", async () => {
+    const mounted = await mountBlock({
+      journals: {
+        Daily: fixedJournal(
+          "Daily",
+          { type: "day" },
+          { routines: [mood], timeline: { start: "2027-01-01" as AnchorString, end: { kind: "never" } } },
+        ),
+      },
+    });
+    await fireEvent.click(screen.getByText("Mood"));
+    expect(screen.queryByRole("button", { name: m.routine_row_check_done() })).toBeNull();
+
+    const path = "Daily/2026-08-12.md" as VaultPath;
+    mounted.notes.seed(path, "", {});
+    mounted.metadata.setMetadata(path, { title: "2026-08-12", tags: [], properties: {} });
+    mounted.harness.resolve(JournalsIndex).register({ journalName: "Daily", anchor: DAY, path });
+    await settle();
+    await fireEvent.click(screen.getByRole("button", { name: /^Mood/ }));
+    expect(screen.getByRole("button", { name: m.routine_row_check_done() })).toBeTruthy();
+  });
+
   it("closes an open row and writes nothing when the view's date moves", async () => {
     const mounted = await mountBlock({ journals: { Daily: daily } });
     await fireEvent.click(screen.getByRole("button", { name: /^Mood/ }));
-    expect(screen.getByRole("button", { name: m.routine_row_check_done() })).toBeTruthy();
+    const done = screen.getByRole("button", { name: m.routine_row_check_done() });
     mounted.refDate.value = "2026-08-13" as AnchorString;
     await settle();
+    // A surviving control would still be attached to the document and press the new day's note.
+    expect(done.isConnected).toBe(false);
     expect(screen.queryByRole("button", { name: m.routine_row_check_done() })).toBeNull();
     expect(mounted.notes.allMarkdownNotes()).toEqual([]);
   });

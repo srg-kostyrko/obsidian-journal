@@ -31,7 +31,7 @@ export const routinesViewBlock = defineViewBlock<RoutinesViewBlockConfig>({
   defaultConfig: { layout: "rows" },
   component: RoutinesViewBlock,
   summary: (config) => {
-    const parts: string[] = [m.view_block_routines_layout_selected({ layout: config.layout ?? "rows" })];
+    const parts: string[] = [m.view_block_routines_layout_selected({ layout: config.layout })];
     if (config.journals !== undefined)
       parts.push(m.view_block_summary_journal_count({ count: config.journals.length }));
     if (config.routines !== undefined)
