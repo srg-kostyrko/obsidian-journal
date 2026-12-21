@@ -1743,6 +1743,7 @@
   "view_block_routines_layout_label": "레이아웃",
   "view_block_routines_routines_label": "루틴",
   "view_block_routines_routines_description": "모두 끄면 모든 루틴을 포함합니다.",
+  "view_block_routines_config_empty": "루틴을 정의한 저널이 아직 없습니다.",
   "view_block_routines_routine_count": [
     {
       "declarations": ["input count"],

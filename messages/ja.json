@@ -1598,6 +1598,7 @@
   "view_block_routines_layout_label": "レイアウト",
   "view_block_routines_routines_label": "ルーティン",
   "view_block_routines_routines_description": "すべてオフのままにすると、すべてのルーティンが対象になります。",
+  "view_block_routines_config_empty": "ルーティンを定義しているジャーナルはまだありません。",
   "view_block_routines_routine_count": [
     {
       "declarations": ["input count"],

@@ -1749,6 +1749,7 @@
   "view_block_routines_layout_label": "Disposizione",
   "view_block_routines_routines_label": "Routine",
   "view_block_routines_routines_description": "Lascia tutto disattivato per includere ogni routine.",
+  "view_block_routines_config_empty": "Nessun diario definisce ancora una routine.",
   "view_block_routines_routine_count": [
     {
       "declarations": ["input count"],

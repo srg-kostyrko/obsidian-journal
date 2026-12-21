@@ -14,8 +14,6 @@ const props = defineProps<{ config: RoutinesViewBlockConfig; onChange: RoutinesV
 
 const journals = useService(JournalsViewModel);
 
-const update = (patch: Partial<RoutinesViewBlockConfig>): void => props.onChange({ ...props.config, ...patch });
-
 // A journal with no routines contributes nothing to this block, so offering it is a toggle that
 // cannot change what is shown.
 const routineJournals = computed(() => journals.journals.value.filter((journal) => journal.routines.length > 0));
@@ -34,14 +32,18 @@ function routinesOf(names: string[]): { value: string; label: string }[] {
 
 const routineOptions = computed(() => routinesOf(props.config.journals ?? []));
 
-// Narrowing the journals would otherwise leave the routines they contributed selected but
-// off-screen, filtering the block by something the user can no longer see or clear.
-function updateJournals(names: string[]): void {
-  const offered = new Set(routinesOf(names).map((option) => option.value));
-  const kept = props.config.routines?.filter((id) => offered.has(id));
-  update({
-    journals: names.length > 0 ? names : undefined,
-    routines: kept !== undefined && kept.length > 0 ? kept : undefined,
+// Every emit prunes against what is offered: a deleted journal or routine has no toggle, so a
+// stale entry could otherwise never be cleared and would filter the block to nothing.
+function update(patch: Partial<RoutinesViewBlockConfig>): void {
+  const next = { ...props.config, ...patch };
+  const offeredJournals = new Set(routineJournals.value.map((journal) => journal.name));
+  const journalNames = next.journals?.filter((name) => offeredJournals.has(name)) ?? [];
+  const offered = new Set(routinesOf(journalNames).map((option) => option.value));
+  const routines = next.routines?.filter((id) => offered.has(id)) ?? [];
+  props.onChange({
+    ...next,
+    journals: journalNames.length > 0 ? journalNames : undefined,
+    routines: routines.length > 0 ? routines : undefined,
   });
 }
 </script>
@@ -64,7 +66,7 @@ function updateJournals(names: string[]): void {
     <UiToggleGroup
       :model-value="config.journals ?? []"
       :options="journalOptions"
-      @update:model-value="updateJournals"
+      @update:model-value="(value: string[]) => update({ journals: value })"
     />
   </UiSettingRow>
   <UiSettingRow :name="m.view_block_routines_routines_label()">
@@ -75,6 +77,6 @@ function updateJournals(names: string[]): void {
       :options="routineOptions"
       @update:model-value="(value: string[]) => update({ routines: value.length > 0 ? value : undefined })"
     />
-    <span v-else>{{ m.view_block_routines_none() }}</span>
+    <span v-else>{{ m.view_block_routines_config_empty() }}</span>
   </UiSettingRow>
 </template>

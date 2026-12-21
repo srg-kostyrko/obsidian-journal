@@ -1755,6 +1755,7 @@
   "view_block_routines_layout_label": "Layout",
   "view_block_routines_routines_label": "Rotinas",
   "view_block_routines_routines_description": "Deixe tudo desativado para incluir todas as rotinas.",
+  "view_block_routines_config_empty": "Nenhum diário define ainda uma rotina.",
   "view_block_routines_routine_count": [
     {
       "declarations": ["input count"],

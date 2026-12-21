@@ -1752,6 +1752,7 @@
   "view_block_routines_layout_label": "Layout",
   "view_block_routines_routines_label": "Routines",
   "view_block_routines_routines_description": "Leave all off to include every routine.",
+  "view_block_routines_config_empty": "No journal defines a routine yet.",
   "view_block_routines_routine_count": [
     {
       "declarations": ["input count"],

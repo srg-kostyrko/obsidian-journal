@@ -1743,6 +1743,7 @@
   "view_block_routines_layout_label": "Disposition",
   "view_block_routines_routines_label": "Routines",
   "view_block_routines_routines_description": "Laissez tout désactivé pour inclure toutes les routines.",
+  "view_block_routines_config_empty": "Aucun journal ne définit encore de routine.",
   "view_block_routines_routine_count": [
     {
       "declarations": ["input count"],

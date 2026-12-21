@@ -75,9 +75,33 @@ describe("RoutinesViewBlockConfig", () => {
     expect(onChange).toHaveBeenCalledWith({ layout: "rows", journals: ["Weekly"], routines: undefined });
   });
 
+  it("clears a stale journal entry on any change", async () => {
+    const { onChange } = await mount({ layout: "rows", journals: ["Gone"] });
+    await fireEvent.update(screen.getByRole("combobox"), "inline");
+    expect(onChange).toHaveBeenCalledWith({ layout: "inline", journals: undefined });
+  });
+
+  it("keeps the live journals while clearing a stale one", async () => {
+    const { onChange } = await mount({ layout: "rows", journals: ["Gone", "Daily"] });
+    await fireEvent.update(screen.getByRole("combobox"), "inline");
+    expect(onChange).toHaveBeenCalledWith({ layout: "inline", journals: ["Daily"] });
+  });
+
+  it("drops a dangling routine id after a layout change", async () => {
+    const { onChange } = await mount({ layout: "rows", routines: ["r_gone", "r_mood"] });
+    await fireEvent.update(screen.getByRole("combobox"), "inline");
+    expect(onChange).toHaveBeenCalledWith({ layout: "inline", routines: ["r_mood"] });
+  });
+
+  it("drops a dangling routine id after toggling a routine", async () => {
+    const { onChange } = await mount({ layout: "rows", routines: ["r_gone", "r_mood"] });
+    await fireEvent.click(screen.getByText("Review · Weekly"));
+    expect(onChange).toHaveBeenCalledWith({ layout: "rows", routines: ["r_mood", "r_review"] });
+  });
+
   it("says so when no journal has a routine", async () => {
     await mount({ layout: "rows" }, { Daily: fixedJournal("Daily", { type: "day" }) });
-    expect(screen.getByText(m.view_block_routines_none())).toBeTruthy();
+    expect(screen.getByText(m.view_block_routines_config_empty())).toBeTruthy();
     expect(screen.queryByText(m.view_block_notelets_journals_label())).toBeNull();
   });
 });

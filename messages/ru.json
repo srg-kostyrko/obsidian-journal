@@ -1803,6 +1803,7 @@
   "view_block_routines_layout_label": "Макет",
   "view_block_routines_routines_label": "Трекеры",
   "view_block_routines_routines_description": "Оставьте все выключенными, чтобы включить все трекеры.",
+  "view_block_routines_config_empty": "Ни в одном журнале пока нет трекеров.",
   "view_block_routines_routine_count": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
