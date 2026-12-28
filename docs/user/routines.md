@@ -152,6 +152,17 @@ text property. If Obsidian already treats the property name as some other type, 
 under **Property name**. The routine still saves — rename the property, or change its type in
 Obsidian, if the warning is not what you meant.
 
+## Showing a routine on the calendar {#showing-a-routine-on-the-calendar}
+
+**Create calendar decoration** on a **Check** or **Number** routine's row opens a new
+[decoration](/decorations) already filled in: named after the routine, with a small circle on each
+period where a check is done or a number is recorded. Change what you like and choose **Create**;
+closing the dialog adds nothing. The decoration is an ordinary one, listed under **Journal
+decorations**, and later changes to the routine's name do not rename it.
+
+A **Rating** has no such button. Add a decoration yourself with a
+[routine condition](/decorations#routine), such as Mood **At least** `4`.
+
 ## Editing a routine
 
 **Edit routine** on a routine's row opens the same settings.
@@ -165,8 +176,13 @@ Notes are never rewritten by an edit:
 
 ## Deleting a routine
 
-**Delete routine** removes the routine from the journal at once, with no confirmation. Its values
-stay in your notes, under its property name.
+**Delete routine** removes the routine from the journal. Its values stay in your notes, under its
+property name.
+
+If one of the journal's decorations has a [routine condition](/decorations#routine) on it, a dialog
+first says what happens to them. A decoration that applies when all its conditions are fulfilled is
+removed whole, and so is one with no other condition; one that applies when any condition is
+fulfilled only loses that condition. When no decoration uses the routine, it is deleted at once.
 
 Routine values also stay when a journal lets go of a note:
 

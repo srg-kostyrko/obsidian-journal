@@ -15,6 +15,7 @@ applies.
 | ---------------------------------------------------- | -------------------------------------------------------------------------------- |
 | Decorate every calendar, or every journal on a shelf | [Where decorations live](#where-decorations-live)                                |
 | Color days by a property, a tag or the title         | [Frontmatter property](#frontmatter-property), [Title and tags](#title-and-tags) |
+| Mark days by a routine you recorded                  | [Routine](#routine)                                                              |
 | Show how much you wrote                              | [Note size](#note-size)                                                          |
 | Mark dates other notes link to, or that have no note | [Linked from notes](#linked), [Has note](#has-note)                              |
 | Mark days you created notes on                       | [Notes created](#created)                                                        |
@@ -47,6 +48,7 @@ Which conditions a journal decoration offers depends on the journal's period:
 | -------------------------------------- | :---: | :----------------------------------: | :--------------: |
 | **Check title**, **Check tags**        |   ✓   |                  ✓                   |        ✓         |
 | **Check frontmatter property**         |   ✓   |                  ✓                   |        ✓         |
+| **Check routine**                      |   ✓   |                  ✓                   |        ✓         |
 | **Check if note exists**               |   ✓   |                  ✓                   |        ✓         |
 | **Check links to this date**           |   ✓   |                  ✓                   |        ✓         |
 | **Check notes created in this period** |   ✓   |                  ✓                   |        ✓         |
@@ -56,7 +58,9 @@ Which conditions a journal decoration offers depends on the journal's period:
 | **Check date**, **Check weekday**      |   ✓   |                                      |                  |
 | **Check interval offset**              |       |                                      |        ✓         |
 
-A condition about a note — title, tags, a property, its size — needs the note to exist. On a date with
+**Check routine** is offered once the journal has a [routine](/routines).
+
+A condition about a note — title, tags, a property, a routine, its size — needs the note to exist. On a date with
 no note it does not match, except where noted below. **Check if note exists** set to **Missing** is made for dates with no note,
 **Check links to this date** counts links whether the note exists or not, and **Check notes created in
 this period** counts other notes, never the period notes of any of your journals. **Check tags** and
@@ -124,6 +128,36 @@ Example: [A workout checkbox](#a-workout-checkbox).
 
 A property condition can look in notelets too, with the same settings as a tag condition: see
 [Looking in notelets](#looking-in-notelets).
+
+### Routine {#routine}
+
+**Check routine** compares what a period's note records for one of the journal's
+[routines](/routines). Pick the **Routine**, then a comparison; which ones are offered depends on the
+routine's kind:
+
+| Kind           | Comparisons                                                       |
+| -------------- | ----------------------------------------------------------------- |
+| Rating, number | **Recorded**, **Not recorded**, **Is**, **At least**, **At most** |
+| Check          | **Recorded**, **Not recorded**, **Done**, **Missed**              |
+
+- For a rating you pick a point of its scale, shown with its label if it has one. For a number you type the
+  value, and the routine's unit stands beside it.
+- **Not recorded** needs the note: it matches a period whose note lacks the property or has it empty, and
+  never a period with no note. To mark those, use [**Check if note exists**](#has-note) set to **Missing**.
+- A value that is not what the routine records — a text under a number, a number outside a rating's scale —
+  counts as neither recorded nor not recorded, so no comparison matches it.
+
+The condition follows the routine, not its property name, so renaming the routine or its property keeps the
+decoration working. A comparison the routine can no longer answer, such as a rating point outside a scale you
+narrowed, never matches, and the editor says so. [Deleting the routine](/routines#deleting-a-routine)
+removes the condition.
+
+On a custom interval journal the note is the interval's, so the decoration is drawn on the interval in
+interval lists and navigation blocks. To mark a day in a calendar's grid, add an
+[interval offset](#interval-offset).
+
+The **Routines** section of a journal's settings can [fill in such a decoration for
+you](/routines#showing-a-routine-on-the-calendar).
 
 ### Note size
 
