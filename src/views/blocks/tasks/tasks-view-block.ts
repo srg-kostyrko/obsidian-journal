@@ -7,6 +7,7 @@ import { icons } from "@/ui/icons";
 
 import { defineViewBlock } from "../../define-view-block";
 import { windowKinds } from "../custom-intervals/window-resolution";
+import { renameJournalsFilter } from "../rename-journals-filter";
 
 import TasksViewBlock from "./ui/TasksViewBlock.vue";
 import TasksViewBlockConfig from "./ui/TasksViewBlockConfig.vue";
@@ -42,6 +43,7 @@ export const tasksViewBlock = defineViewBlock<TasksViewBlockConfig>({
   defaultConfig: { window: "day", ...DEFAULT_TASK_QUERY },
   component: TasksViewBlock,
   configComponent: TasksViewBlockConfig,
+  renameJournal: renameJournalsFilter,
   // No depth term here: scope.depth rides along in the stored query for parity with the fence,
   // but a window request always walks every journal already in scope (see TasksViewBlock.vue's
   // own comment), so a "Rolled up" summary would describe a rollup that never happens.

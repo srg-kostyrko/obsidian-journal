@@ -10,6 +10,7 @@ import { JournalsEventsToken } from "@/journals/tokens";
 import { ShelvesRepository } from "@/shelves";
 import { shelvesCoreModule } from "@/shelves/module";
 import { buildShelf } from "@/shelves/testing";
+import { DEFAULT_TASK_QUERY } from "@/tasks/query";
 import { testContainer, type TestHarness } from "@/testing";
 
 import { UnknownViewError } from "./errors";
@@ -91,6 +92,21 @@ async function buildScopedToShelf(
   return { harness, repo: harness.resolve(ViewsRepository), shelves: harness.resolve(ShelvesRepository) };
 }
 
+const ITEM_ID = "66666666-6666-4666-8666-666666666666";
+
+function buttonFor(type: string, journal: string) {
+  return {
+    id: ITEM_ID,
+    key: "button",
+    config: { action: { type, mode: "create", levels: ["day"], journal }, label: "Daily" },
+  };
+}
+
+function partlyUnreadableButton(journal: string) {
+  const item = buttonFor("current", journal);
+  return { ...item, config: { ...item.config, label: 42, addedLater: true } };
+}
+
 describe("ViewsService", () => {
   describe("shelf reference maintenance", () => {
     it("follows a renamed shelf so the view stays scoped to it", async () => {
@@ -143,9 +159,10 @@ describe("ViewsService", () => {
   describe("journal reference maintenance", () => {
     const VIEW_ID = "44444444-4444-4444-8444-444444444444" as ViewId;
     const BLOCK_ID = "55555555-5555-4555-8555-555555555555" as BlockInstanceId;
+    const OTHER_ITEM_ID = "77777777-7777-4777-8777-777777777777";
 
-    async function buildWithBlock(config: Record<string, unknown>) {
-      const view = buildView(VIEW_ID, { blocks: [{ id: BLOCK_ID, key: "routines", config }] });
+    async function buildWithBlock(config: Record<string, unknown>, key = "routines") {
+      const view = buildView(VIEW_ID, { blocks: [{ id: BLOCK_ID, key, config }] });
       const built = await build({ seeds: { [VIEW_ID]: view } });
       const emitRename = () => built.harness.resolve(JournalsEventsToken).emit("renamed", "Daily", "Diary");
       const configOf = () => built.repo.get(VIEW_ID).getOrUndefined()?.blocks[0]?.config;
@@ -170,6 +187,56 @@ describe("ViewsService", () => {
           { journal: "Work", id: "r2" },
         ],
       });
+    });
+
+    it.each([
+      ["custom-intervals", { window: "month" }],
+      ["notelets", { window: "day", types: ["Daily"] }],
+      ["tasks", { window: "day", ...DEFAULT_TASK_QUERY }],
+    ])("follows a renamed journal in a %s block's journals", async (key, rest) => {
+      const { emitRename, configOf } = await buildWithBlock({ ...rest, journals: ["Daily", "Work"] }, key);
+      emitRename();
+      expect(configOf()).toEqual({ ...rest, journals: ["Diary", "Work"] });
+    });
+
+    it.each(["current", "pick-date"])("follows a renamed journal in a toolbar's %s button", async (type) => {
+      const { emitRename, configOf } = await buildWithBlock({ items: [buttonFor(type, "Daily")] }, "toolbar");
+      emitRename();
+      expect(configOf()).toEqual({ items: [buttonFor(type, "Diary")] });
+    });
+
+    it("leaves a toolbar's other items as stored, readable or not", async () => {
+      const others = [
+        { id: "not-a-uuid", key: "button", config: {} },
+        { id: OTHER_ITEM_ID, key: "retired-item", config: { journal: "Daily" } },
+        { id: OTHER_ITEM_ID, key: "button", config: { action: { type: "gone", journal: "Daily" } } },
+      ];
+      const { emitRename, configOf } = await buildWithBlock(
+        { items: [...others, buttonFor("current", "Daily")] },
+        "toolbar",
+      );
+      emitRename();
+      expect(configOf()).toEqual({ items: [...others, buttonFor("current", "Diary")] });
+    });
+
+    it("changes nothing in a button's config but the journal", async () => {
+      const { emitRename, configOf } = await buildWithBlock({ items: [partlyUnreadableButton("Daily")] }, "toolbar");
+      emitRename();
+      expect(configOf()).toEqual({ items: [partlyUnreadableButton("Diary")] });
+    });
+
+    it("changes nothing in a block's config but the journal", async () => {
+      const rest = { window: "fortnight", addedLater: true };
+      const { emitRename, configOf } = await buildWithBlock({ ...rest, journals: ["Daily"] }, "notelets");
+      emitRename();
+      expect(configOf()).toEqual({ ...rest, journals: ["Diary"] });
+    });
+
+    it("does not write a toolbar whose buttons name no renamed journal", async () => {
+      const { repo, emitRename } = await buildWithBlock({ items: [buttonFor("current", "Work")] }, "toolbar");
+      const update = vi.spyOn(repo, "update");
+      emitRename();
+      expect(update).not.toHaveBeenCalled();
     });
 
     it("does not write a view that references no renamed journal", async () => {

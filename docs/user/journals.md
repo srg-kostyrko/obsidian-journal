@@ -183,7 +183,7 @@ included, so no note loses its connection.
 ## Renaming, cloning and deleting
 
 **Rename journal**, next to the journal's name, changes the `journal` property on every note the
-journal already has, notelets included. Shelves and commands follow the new name.
+journal already has, notelets included. Shelves, commands and the settings of view blocks and toolbar buttons follow the new name.
 
 **Clone** makes a copy under a **New journal name**: settings and commands are copied, but notes are
 not. **Copy notelet types** adds a command for each type; turn it off to clone without them. The

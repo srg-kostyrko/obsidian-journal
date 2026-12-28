@@ -5,6 +5,7 @@ import { climb } from "@/settings/repair";
 import { icons } from "@/ui/icons";
 
 import { defineViewBlock } from "../../define-view-block";
+import { renameJournalsFilter } from "../rename-journals-filter";
 
 import CustomIntervalsBlock from "./ui/CustomIntervalsBlock.vue";
 import CustomIntervalsBlockConfig from "./ui/CustomIntervalsBlockConfig.vue";
@@ -36,6 +37,7 @@ export const customIntervalsBlock = defineViewBlock<CustomIntervalsConfig>({
   defaultConfig: { window: "month" },
   component: CustomIntervalsBlock,
   configComponent: CustomIntervalsBlockConfig,
+  renameJournal: renameJournalsFilter,
   summary: (config) => {
     const window = m.view_block_config_window_selected({ period: config.window });
     return config.journals && config.journals.length > 0

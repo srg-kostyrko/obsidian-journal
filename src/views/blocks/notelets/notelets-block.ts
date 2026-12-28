@@ -6,6 +6,7 @@ import { icons } from "@/ui/icons";
 
 import { defineViewBlock } from "../../define-view-block";
 import { windowKinds } from "../custom-intervals/window-resolution";
+import { renameJournalsFilter } from "../rename-journals-filter";
 
 import NoteletsBlock from "./ui/NoteletsBlock.vue";
 import NoteletsBlockConfig from "./ui/NoteletsBlockConfig.vue";
@@ -31,6 +32,7 @@ export const noteletsBlock = defineViewBlock<NoteletsBlockConfig>({
   defaultConfig: { window: "day" },
   component: NoteletsBlock,
   configComponent: NoteletsBlockConfig,
+  renameJournal: renameJournalsFilter,
   summary: (config) => {
     const window = m.view_block_config_window_selected({ period: config.window });
     const parts: string[] = [window];

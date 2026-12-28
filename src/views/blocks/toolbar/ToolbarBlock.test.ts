@@ -110,6 +110,7 @@ describe("ToolbarBlock", () => {
         v.object({ name: v.string() }),
         v.check(() => false),
       ),
+      renameJournal: undefined,
     });
     const { container } = await mountToolbar(
       [
