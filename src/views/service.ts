@@ -48,13 +48,17 @@ export class ViewsService {
   }
 
   // Block configs name journals as plain strings, so a rename would silently empty a picked-routine
-  // list or a journals filter. An unreadable config is left as stored rather than repaired in passing.
+  // list or a journals filter, and leave a toolbar button doing nothing. An unreadable config is left as stored rather than repaired in passing.
   #renameJournalInBlocks(oldName: string, newName: string): void {
     for (const view of this.#repo.find().list()) {
       let changed = false;
       const blocks = view.blocks.map((block) => {
         const definition = this.#blocks.get(block.key);
-        if (!definition?.renameJournal) return block;
+        if (!definition?.renameJournal) {
+          const renamed = this.#toolbarItems.renameJournal(block, oldName, newName);
+          if (renamed !== block) changed = true;
+          return renamed;
+        }
         const read = readBlockConfig(definition, block.config);
         if (!read) return block;
         const renamed = definition.renameJournal(read.value, oldName, newName);

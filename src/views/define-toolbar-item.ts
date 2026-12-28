@@ -34,11 +34,17 @@ export interface ToolbarItemDefinitionInput<TConfig> {
   // A config-specific name for this instance (e.g. "Today" vs "Pick a date" for a button), used
   // where the generic label is too coarse — such as the edit modal title.
   readonly summary?: (config: TConfig) => string | undefined;
+  /** Returns the config with every reference to the old journal name replaced; the same config when none match. */
+  readonly renameJournal?: (config: TConfig, oldName: string, newName: string) => TConfig;
 }
 
-export interface ToolbarItemDefinition<TConfig = unknown> extends Omit<ToolbarItemDefinitionInput<TConfig>, "summary"> {
+export interface ToolbarItemDefinition<TConfig = unknown> extends Omit<
+  ToolbarItemDefinitionInput<TConfig>,
+  "summary" | "renameJournal"
+> {
   readonly __brand: "toolbar-item";
   readonly summary?: (config: unknown) => string | undefined;
+  readonly renameJournal?: (config: unknown, oldName: string, newName: string) => unknown;
 }
 
 export function defineToolbarItem<TConfig>(input: ToolbarItemDefinitionInput<TConfig>): ToolbarItemDefinition<TConfig> {

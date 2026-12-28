@@ -15,6 +15,10 @@ export const buttonItem = defineToolbarItem<ButtonConfig>({
   defaultConfig: () => buttonConfigFor({ type: "current", mode: "create", levels: ["day"] }),
   component: ButtonItem,
   configComponent: ButtonItemConfig,
+  renameJournal: (config, oldName, newName) =>
+    config.action.type !== "navigate-step" && config.action.journal === oldName
+      ? { ...config, action: { ...config.action, journal: newName } }
+      : config,
   summary: (config) => resolveButtonAppearance(config.action).tooltip,
   presets: [
     {

@@ -60,6 +60,28 @@ export class ToolbarItemsService {
     return repaired.value;
   }
 
+  // Works on the stored items rather than itemsOf, which drops the ones it cannot read: a rename
+  // happens without the user looking at the toolbar, so it must not cost them an item.
+  renameJournal(block: ViewBlockInstance, oldName: string, newName: string): ViewBlockInstance {
+    const stored = (block.config as { items?: unknown }).items;
+    if (!Array.isArray(stored)) return block;
+    let changed = false;
+    const items = stored.map((raw: unknown) => {
+      const parsed = v.safeParse(toolbarItemSchema, raw);
+      if (!parsed.success) return raw;
+      const item = parsed.output;
+      const definition = this.#items.get(item.key);
+      if (!definition?.renameJournal) return raw;
+      const read = readToolbarItemConfig(definition, item.config);
+      if (!read) return raw;
+      const config = definition.renameJournal(read.value, oldName, newName);
+      if (config === read.value) return raw;
+      changed = true;
+      return { ...item, config };
+    });
+    return changed ? { ...block, config: { ...block.config, items } } : block;
+  }
+
   resolveItems(items: readonly ToolbarItemInstance[]): ResolvedToolbarItem[] {
     const resolved: ResolvedToolbarItem[] = [];
     for (const item of items) {

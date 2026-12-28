@@ -5,6 +5,7 @@ import { climb } from "@/settings/repair";
 import { icons } from "@/ui/icons";
 
 import { defineViewBlock } from "../../define-view-block";
+import { renameJournalsFilter } from "../rename-journals-filter";
 
 import RoutinesViewBlock from "./ui/RoutinesViewBlock.vue";
 import RoutinesViewBlockConfig from "./ui/RoutinesViewBlockConfig.vue";
@@ -40,13 +41,11 @@ export const routinesViewBlock = defineViewBlock<RoutinesViewBlockConfig>({
   component: RoutinesViewBlock,
   configComponent: RoutinesViewBlockConfig,
   renameJournal: (config, oldName, newName) => {
-    const swap = (name: string): string => (name === oldName ? newName : name);
+    const renamed = renameJournalsFilter(config, oldName, newName);
+    if (renamed.routines === undefined) return renamed;
     return {
-      ...config,
-      ...(config.journals && { journals: config.journals.map(swap) }),
-      ...(config.routines && {
-        routines: config.routines.map((ref) => ({ ...ref, journal: swap(ref.journal) })),
-      }),
+      ...renamed,
+      routines: renamed.routines.map((ref) => (ref.journal === oldName ? { ...ref, journal: newName } : ref)),
     };
   },
   summary: (config) => {

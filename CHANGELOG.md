@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this file.
 ### Bug Fixes
 
 - Bulk add with **Merge** now tells you when Obsidian could not delete the source note. If moving it to the system trash fails, Obsidian 1.15 and later shows its own notice and leaves the note where it is; the bulk add log used to report the merge alone, and now follows it with a failure naming the note it could not delete, so you know a copy of the content is still in the source folder. The content has already been appended to the connected note by then, so delete the source note yourself rather than running the merge again.
+- Renaming a journal no longer breaks the views that name it. A **Notelets** or **Tasks** block limited to that journal under **Journals** went on looking for the old name and listed nothing from it, and a toolbar button set to that journal did nothing when clicked; both now follow the new name. If you renamed a journal before this version, pick it again in the block's or the button's settings.
 
 ## [3.8.0] - 2026-11-28
 
