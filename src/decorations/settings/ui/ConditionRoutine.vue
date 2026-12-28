@@ -5,7 +5,7 @@ import { computed, ref, watch } from "vue";
 import type { JournalDecorationRoutineCondition } from "@/decorations";
 import { m } from "@/i18n";
 import { useService } from "@/infrastructure/di";
-import { JournalsRepository } from "@/journals";
+import { JournalsRepository } from "@/journals/repository";
 import { ratingPoints } from "@/journals/routines/config";
 import UiDropdown from "@/ui/UiDropdown.vue";
 import UiNumberInput from "@/ui/UiNumberInput.vue";

@@ -2746,6 +2746,18 @@
   ],
   "journal_routine_delete_keeps_values": "Значения, уже записанные в заметках, останутся в них.",
   "journal_routine_delete_modal_title": "Удалить трекер {name}",
+  "journal_routine_delete_removes_decorations": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["count", "countPlural"],
+      "match": {
+        "count=*,countPlural=one": "Будет удалено {count} оформление:",
+        "count=*,countPlural=few": "Будет удалено {count} оформления:",
+        "count=*,countPlural=many": "Будет удалено {count} оформлений:",
+        "count=*,countPlural=*": "Будет удалено {count} оформления:"
+      }
+    }
+  ],
   "journal_routine_edit": "Изменить трекер",
   "journal_routine_kind": "Тип",
   "journal_routine_kind_option": [

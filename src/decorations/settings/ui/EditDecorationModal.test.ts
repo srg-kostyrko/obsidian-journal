@@ -77,6 +77,21 @@ async function addRoutine(): Promise<void> {
 const nameField = (): HTMLInputElement => screen.getByRole("textbox", { name: m.decoration_modal_name_label() });
 
 describe("EditDecorationModal", () => {
+  it("creates from a draft without further edits", async () => {
+    const harness = await testContainer({ modules: [journalsCoreModule, calendarAppearanceCoreModule] });
+    const draft = { ...minimalDecoration, name: "Gym" };
+    const { submit } = harness.renderModal(EditDecorationModal, {
+      props: { conditionTypes: conditionTypeOptions.day, draft },
+    });
+
+    expect(nameField().value).toBe("Gym");
+    await userEvent.click(screen.getByText(m.common_action_create()));
+
+    await waitFor(() => {
+      expect(submit).toHaveBeenCalledWith({ decoration: draft });
+    });
+  });
+
   describe("routine conditions", () => {
     it("submits an added routine condition on the journal's first routine", async () => {
       const { submit } = await mountInJournal([buildRating()]);

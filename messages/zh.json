@@ -2500,6 +2500,16 @@
   ],
   "journal_routine_delete_keeps_values": "笔记中已有的值会保留。",
   "journal_routine_delete_modal_title": "删除追踪项 {name}",
+  "journal_routine_delete_removes_decorations": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "将移除 1 条装饰：",
+        "count=*": "将移除 {count} 条装饰："
+      }
+    }
+  ],
   "journal_routine_edit": "编辑追踪项",
   "journal_routine_kind": "种类",
   "journal_routine_kind_option": [

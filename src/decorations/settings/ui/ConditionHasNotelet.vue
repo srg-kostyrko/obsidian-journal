@@ -4,7 +4,7 @@ import { computed } from "vue";
 
 import { m } from "@/i18n";
 import { useService } from "@/infrastructure/di";
-import { JournalsRepository } from "@/journals";
+import { JournalsRepository } from "@/journals/repository";
 import UiToggleGroup from "@/ui/UiToggleGroup.vue";
 
 const props = defineProps<{ name: string; journalName?: string }>();

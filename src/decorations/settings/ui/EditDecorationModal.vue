@@ -6,10 +6,10 @@ import { computed } from "vue";
 import {
   decorationName,
   decorationSchema,
-  defaultCondition,
   type JournalDecoration,
   type JournalDecorationCondition,
-} from "@/decorations";
+} from "@/decorations/config";
+import { defaultCondition } from "@/decorations/defaults";
 import { m } from "@/i18n";
 import { useModal } from "@/infrastructure/host/modals";
 import { taskRuleConditionErrors } from "@/tasks/ui/task-rule-form-schema";
@@ -27,12 +27,13 @@ import DecorationCanvas from "./DecorationCanvas.vue";
 
 const props = defineProps<{
   decoration?: JournalDecoration;
+  draft?: JournalDecoration;
   conditionTypes: readonly JournalDecorationCondition["type"][];
   journalName?: string;
 }>();
 const api = useModal<{ decoration: JournalDecoration }>();
 
-const initial: JournalDecoration = props.decoration ?? { mode: "and", conditions: [], styles: [] };
+const initial: JournalDecoration = props.decoration ?? props.draft ?? { mode: "and", conditions: [], styles: [] };
 
 const { values, handleSubmit } = useForm<JournalDecoration>({
   initialValues: JSON.parse(JSON.stringify(initial)) as JournalDecoration,

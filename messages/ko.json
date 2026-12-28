@@ -2648,6 +2648,16 @@
   ],
   "journal_routine_delete_keeps_values": "이미 노트에 있는 값은 그대로 남습니다.",
   "journal_routine_delete_modal_title": "루틴 {name} 삭제",
+  "journal_routine_delete_removes_decorations": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "장식 1개가 제거됩니다:",
+        "count=*": "장식 {count}개가 제거됩니다:"
+      }
+    }
+  ],
   "journal_routine_edit": "루틴 편집",
   "journal_routine_kind": "종류",
   "journal_routine_kind_option": [

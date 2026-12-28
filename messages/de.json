@@ -2664,6 +2664,16 @@
   ],
   "journal_routine_delete_keeps_values": "Werte, die bereits in deinen Notizen stehen, bleiben dort.",
   "journal_routine_delete_modal_title": "Routine {name} löschen",
+  "journal_routine_delete_removes_decorations": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 Dekoration wird entfernt:",
+        "count=*": "{count} Dekorationen werden entfernt:"
+      }
+    }
+  ],
   "journal_routine_edit": "Routine bearbeiten",
   "journal_routine_kind": "Art",
   "journal_routine_kind_option": [

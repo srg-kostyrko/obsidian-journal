@@ -2668,6 +2668,16 @@
   ],
   "journal_routine_delete_keeps_values": "I valori già presenti nelle tue note restano lì.",
   "journal_routine_delete_modal_title": "Elimina la routine {name}",
+  "journal_routine_delete_removes_decorations": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "Verrà rimossa 1 decorazione:",
+        "count=*": "Verranno rimosse {count} decorazioni:"
+      }
+    }
+  ],
   "journal_routine_edit": "Modifica routine",
   "journal_routine_kind": "Tipo",
   "journal_routine_kind_option": [

@@ -1,12 +1,7 @@
-import {
-  DecorationsStore,
-  toDecorationFlowError,
-  UnknownDecorationError,
-  UnknownDecorationOwnerError,
-  type DecorationOwner,
-  type JournalDecoration,
-  type JournalDecorationCondition,
-} from "@/decorations";
+import type { JournalDecoration, JournalDecorationCondition } from "@/decorations/config";
+import { DecorationsStore } from "@/decorations/decorations-store";
+import { toDecorationFlowError, UnknownDecorationError, UnknownDecorationOwnerError } from "@/decorations/errors";
+import type { DecorationOwner } from "@/decorations/owner";
 import { inject } from "@/infrastructure/di";
 import { UserAborted, type Flow, type FlowError } from "@/infrastructure/flows";
 import { ModalService } from "@/infrastructure/host/modals";
@@ -19,6 +14,8 @@ import { editDecorationModal } from "../ui/modals";
 export interface EditDecorationParameters {
   owner: DecorationOwner;
   index?: number;
+  /** What a new decoration starts from. */
+  draft?: JournalDecoration;
 }
 
 export interface EditDecorationResult {
@@ -56,6 +53,7 @@ export class EditDecorationFlow implements Flow<EditDecorationParameters, EditDe
       const submitted = yield* this.#modals
         .open(editDecorationModal, {
           decoration: existing,
+          draft: parameters.draft,
           conditionTypes: this.#conditionTypes(owner),
           journalName: owner.kind === "journal" ? owner.journalName : undefined,
         })

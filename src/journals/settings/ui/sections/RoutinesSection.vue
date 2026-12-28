@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 
+import { decorationForRoutine } from "@/decorations/routine-decoration";
+import { EditDecorationFlow } from "@/decorations/settings/flows/edit-decoration.flow";
 import { m } from "@/i18n";
 import { useService } from "@/infrastructure/di";
 import { Flows } from "@/infrastructure/flows";
@@ -12,9 +14,10 @@ import UiIconedRow from "@/ui/UiIconedRow.vue";
 import UiSettingRow from "@/ui/UiSettingRow.vue";
 
 import { JournalsViewModel } from "../../../view-model";
+import { DeleteRoutineFlow } from "../../flows/delete-routine.flow";
 import { EditRoutineFlow } from "../../flows/edit-routine.flow";
 
-import type { RoutineId } from "../../../routines/config";
+import type { Routine, RoutineId } from "../../../routines/config";
 
 const props = defineProps<{ journalName: string }>();
 
@@ -32,11 +35,14 @@ function addRoutine(): void {
 function editRoutine(routineId: RoutineId): void {
   void flows.invoke(EditRoutineFlow, { journalName: props.journalName, routineId });
 }
-// Config only: values already recorded in notes stay where they are.
 function deleteRoutine(routineId: RoutineId): void {
-  const list = config.value?.routines;
-  const index = list?.findIndex((routine) => routine.id === routineId) ?? -1;
-  if (index >= 0) list?.splice(index, 1);
+  void flows.invoke(DeleteRoutineFlow, { journalName: props.journalName, routineId });
+}
+function createDecoration(routine: Routine): void {
+  void flows.invoke(EditDecorationFlow, {
+    owner: { kind: "journal", journalName: props.journalName },
+    draft: decorationForRoutine(routine),
+  });
 }
 </script>
 
@@ -67,6 +73,12 @@ function deleteRoutine(routineId: RoutineId): void {
       </span>
       <span class="routine-row__property">{{ routine.frontmatterKey }}</span>
       <span class="routine-row__actions">
+        <UiIconButton
+          v-if="routine.kind !== 'rating'"
+          :icon="icons.section.decorations"
+          :tooltip="m.journal_routine_create_decoration()"
+          @click="createDecoration(routine)"
+        />
         <UiIconButton
           :icon="icons.action.configure"
           :tooltip="m.journal_routine_edit()"
