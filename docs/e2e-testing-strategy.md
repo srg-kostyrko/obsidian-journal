@@ -453,6 +453,12 @@ nights the suite is green. A contention failure is still a bug to fix in the tes
 see the parallelism bullet — it is simply not the bug nightly exists to find, and
 reading it as Obsidian drift sends the search in the wrong direction.
 
+A nightly leg that GitHub never assigned a runner to — macOS capacity, cancelled
+after 15 minutes with no steps — does not fail `e2e-gate`. It tested nothing, so the
+gate prints a "Not tested" warning naming it and passes only if every leg that did
+run was green. Read those warnings before taking a night as macOS coverage. On a PR or
+a push to `main` the same leg still fails the gate.
+
 ### Version matrix
 
 Each entry is an `(appVersion, installerVersion)` pair (see Install and version

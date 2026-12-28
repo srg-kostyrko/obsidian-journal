@@ -158,8 +158,25 @@ jobs:
     if: always()
     needs: e2e
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
     steps:
       # `needs.e2e.result` is 'success' only when every leg succeeded; a cancelled or
       # skipped matrix must not read as a pass.
-      - if: ${{ needs.e2e.result != 'success' }}
+      - if: ${{ needs.e2e.result != 'success' && github.event_name != 'schedule' }}
         run: exit 1
+
+      # GitHub cancels a job no runner picks up within 15 minutes, and macOS capacity costs the
+      # nightly legs that way for nights in a row. Such a leg tested nothing, so it is reported and
+      # does not fail the gate: a nightly red every night hides the red that means something. Only
+      # the nightly: a PR or a merge has to have run on every OS.
+      - if: ${{ needs.e2e.result != 'success' && github.event_name == 'schedule' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" > jobs.json
+          legs='[.jobs[] | select(.name | startswith("e2e (")) | select(.conclusion != "success")
+            | . + {unassigned: (.conclusion == "cancelled" and .runner_id == 0)}]'
+          jq -r "$legs"' | .[] | select(.unassigned) | "::warning::Not tested, no runner was assigned: \(.name)"' jobs.json
+          jq -r "$legs"' | .[] | select(.unassigned | not) | "::error::\(.conclusion): \(.name)"' jobs.json
+          jq -e "$legs"' | length > 0 and all(.unassigned)' jobs.json > /dev/null
