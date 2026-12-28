@@ -4,7 +4,7 @@ import { __testing } from "obsidian";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 
-import { userDateFormat } from "@/calendar";
+import { CalendarDate, periodOfKind, userDateFormat } from "@/calendar";
 import { anchor, formatFailureReason, withoutEras } from "@/calendar/testing";
 import type { CalendarDecoration, JournalDecoration } from "@/decorations";
 import { decorationsModule } from "@/decorations/module";
@@ -29,6 +29,9 @@ import {
   type NavBlockSegment,
 } from "@/journals";
 import { journalsCoreModule } from "@/journals/module";
+import type { Routine, RoutineId } from "@/journals/routines/config";
+import type { RecordableRoutines } from "@/journals/routines/routine-recorder";
+import type { RoutineTarget } from "@/journals/routines/values";
 import { buildNavSegment, customJournal, fixedJournal } from "@/journals/testing";
 import { scopedStyleRules } from "@/notes-calendar/testing";
 import type { ShelfConfig } from "@/shelves";
@@ -838,6 +841,65 @@ describe("NavigationCodeBlock context menu", () => {
     expect(
       harness.modals.lastOpen<{ entry: { kind: string; journalName?: string } }, void>().props.entry,
     ).toMatchObject({ kind: "interval", journalName: "sprint" });
+  });
+});
+
+function pickRecord(harness: TestHarness): readonly RoutineTarget[] {
+  const { items } = __testing.lastOpenMenu();
+  const index = items.findIndex((item) => item.title === m.routine_record_menu_item());
+  (items[index] as unknown as { click(): void }).click();
+  const { entries } = harness.modals.lastOpen<{ entries: readonly RecordableRoutines[] }, never>().props;
+  return entries.map((entry) => entry.target);
+}
+
+describe("NavigationCodeBlock Record… item", () => {
+  const mood: Routine = { id: "r_mood" as RoutineId, name: "Mood", frontmatterKey: "mood", kind: "check" };
+
+  async function openSegmentMenu(
+    segment: Partial<NavBlockSegment>,
+    overrides: Partial<JournalConfig> = {},
+  ): Promise<TestHarness> {
+    const { harness } = await renderNav("Daily/2026-05-27.md", {
+      journals: {
+        daily: dailyWithNavBlock(
+          { lines: [[buildNavSegment({ template: "seg", color: transparent, ...segment })]] },
+          { routines: [mood], ...overrides },
+        ),
+        weekly: fixedJournal("weekly", { type: "week" }, { routines: [mood] }),
+      },
+      entries: [journalEntry("daily", "2026-05-27", "Daily/2026-05-27.md")],
+    });
+    // The middle of the previous, current and next blocks.
+    const target = screen.getAllByText("seg")[1];
+    if (target) await fireEvent.contextMenu(target);
+    return harness;
+  }
+
+  it("records for the host period of a segment linking to its own note", async () => {
+    const harness = await openSegmentMenu({ link: "self" });
+    expect(pickRecord(harness)).toEqual([{ journalName: "daily", anchor: "2026-05-27" }]);
+  });
+
+  it("records for the shifted period of a shifted segment", async () => {
+    const harness = await openSegmentMenu({ link: "self", linkDate: "+1d" });
+    expect(pickRecord(harness)).toEqual([{ journalName: "daily", anchor: "2026-05-28" }]);
+  });
+
+  it("records for the week containing the day when the segment links to a week", async () => {
+    const harness = await openSegmentMenu({ link: "week" });
+    const week = periodOfKind("week", CalendarDate.fromAnchor(anchor("2026-05-27"))).anchor.toAnchor();
+    expect(week).not.toBe("2026-05-27");
+    expect(pickRecord(harness)).toEqual([{ journalName: "weekly", anchor: week }]);
+  });
+
+  it("is absent from a decorated segment that links nowhere", async () => {
+    await openSegmentMenu({ link: "none", addDecorations: true }, { decorations: [cornerDecoration()] });
+    expect(menuItemTitles()).toEqual([m.decoration_explain_menu_item()]);
+  });
+
+  it("is offered on a segment that opts out of decorations", async () => {
+    await openSegmentMenu({ link: "week", addDecorations: false });
+    expect(menuItemTitles()).toEqual([m.routine_record_menu_item()]);
   });
 });
 

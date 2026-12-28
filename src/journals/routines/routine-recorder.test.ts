@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { AnchorString } from "@/calendar";
 import { date } from "@/calendar/testing";
+import { m } from "@/i18n";
 import { NotesService, type VaultPath } from "@/infrastructure/host";
 import { FakeNotesService } from "@/infrastructure/host/testing";
 import { overrideWith, testContainer, type TestHarness } from "@/testing";
@@ -123,6 +124,22 @@ describe("RoutineRecorder", () => {
       const { harness, recorder } = await boot(bare);
       recorder.open([]);
       expect(harness.modals.opens).toHaveLength(0);
+    });
+  });
+
+  describe("menuItems", () => {
+    it("offers one item that opens the modal for the date", async () => {
+      const { harness, recorder } = await boot(daily, weekly);
+      const items = recorder.menuItems(DAY, ["Weekly"]);
+      expect(items.map((item) => item.title)).toEqual([m.routine_record_menu_item()]);
+      items[0]?.onClick();
+      expect(harness.modals.opens[0]?.props).toEqual({ entries: recorder.recordable(DAY, ["Weekly"]) });
+    });
+
+    it("offers nothing when no named journal can record", async () => {
+      const { recorder } = await boot(daily, bare);
+      expect(recorder.menuItems(DAY, ["Bare"])).toEqual([]);
+      expect(recorder.menuItems(DAY, [])).toEqual([]);
     });
   });
 });

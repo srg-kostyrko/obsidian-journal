@@ -1,6 +1,9 @@
 import type { CalendarDate } from "@/calendar";
+import { m } from "@/i18n";
 import { inject } from "@/infrastructure/di";
+import type { MenuItemSpec } from "@/infrastructure/host";
 import { ModalService } from "@/infrastructure/host/modals";
+import { icons } from "@/ui/icons";
 
 import { CycleService } from "../cycle";
 import { JournalsIndex } from "../journals-index";
@@ -45,5 +48,11 @@ export class RoutineRecorder {
   open(entries: readonly RecordableRoutines[]): void {
     if (entries.length === 0) return;
     void this.#modals.open(recordRoutinesModal, { entries });
+  }
+
+  menuItems(date: CalendarDate, journalNames: readonly string[]): readonly MenuItemSpec[] {
+    const entries = this.recordable(date, journalNames);
+    if (entries.length === 0) return [];
+    return [{ title: m.routine_record_menu_item(), icon: icons.entity.routine, onClick: () => this.open(entries) }];
   }
 }

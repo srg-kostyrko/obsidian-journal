@@ -7,6 +7,7 @@ import { Flows } from "@/infrastructure/flows";
 import { defineOpenMode, WorkspaceService } from "@/infrastructure/host";
 import type { VaultPath } from "@/infrastructure/host";
 import { JournalsIndex, OpenDateFlow, TimelineService } from "@/journals";
+import { RoutineRecorder } from "@/journals/routines/routine-recorder";
 
 import { ActiveEntryViewModel } from "./active-entry";
 
@@ -43,6 +44,7 @@ export function useNotesCell(options: {
   const timeline = useService(TimelineService);
   const index = useService(JournalsIndex);
   const activeVM = useService(ActiveEntryViewModel);
+  const recorder = useService(RoutineRecorder);
 
   const isActionable = (period: Period): boolean => {
     const names = toValue(options.journalNames);
@@ -87,7 +89,10 @@ export function useNotesCell(options: {
   const decorationItems = useDecorationMenuItems(options.decorations ?? null, () => toValue(options.shelf) ?? null);
 
   const openContextMenu = (period: Period, event: MouseEvent): void => {
-    workspace.openPathsMenu(existingPathsAt(period), event, decorationItems({ kind: "fixed", period }));
+    workspace.openPathsMenu(existingPathsAt(period), event, [
+      ...recorder.menuItems(period.anchor, toValue(options.journalNames)),
+      ...decorationItems({ kind: "fixed", period }),
+    ]);
   };
 
   return { open, openContextMenu, openPreview, isActive, isActionable };

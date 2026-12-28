@@ -27,6 +27,7 @@ import {
   type JournalConfig,
   type NavBlockSegment,
 } from "@/journals";
+import { RoutineRecorder } from "@/journals/routines/routine-recorder";
 import { ShelvesRepository } from "@/shelves";
 import { TemplateEngine } from "@/templates";
 import { useModifierHoverPreview } from "@/ui/use-modifier-hover-preview";
@@ -62,6 +63,7 @@ const engine = useService(TemplateEngine);
 const flows = useService(Flows);
 const workspace = useService(WorkspaceService);
 const notices = useService(NoticeService);
+const recorder = useService(RoutineRecorder);
 
 const today = useToday();
 const todayAnchor = computed(() => today.value.toAnchor());
@@ -123,7 +125,7 @@ const intervalDecorationItems = useDecorationMenuItems(intervalCells, () => prop
 
 // Offering to explain decorations this segment deliberately renders none of would be
 // incoherent from the user's side, so the menu item tracks the same flag the template does.
-function contextMenuItems(): readonly MenuItemSpec[] {
+function decorationMenuItems(): readonly MenuItemSpec[] {
   if (!props.segment.addDecorations) return [];
   const cell = decorationCell.value;
   if (!cell) return [];
@@ -136,6 +138,15 @@ function contextMenuItems(): readonly MenuItemSpec[] {
         journalName: cell.anchorJournalName,
       })
     : fixedDecorationItems({ kind: "fixed", period: cell.period });
+}
+
+function recordMenuItems(): readonly MenuItemSpec[] {
+  const journalNames = match(target.value)
+    .with({ kind: "none" }, () => [])
+    .with({ kind: "self" }, () => [props.journal.name])
+    .with({ kind: "open" }, (open) => open.journalNames)
+    .exhaustive();
+  return recorder.menuItems(resolved.value.date, journalNames);
 }
 
 const text = computed(() =>
@@ -206,7 +217,7 @@ function onClick(event: MouseEvent): void {
 
 function onContextMenu(event: MouseEvent): void {
   if (props.editable) return;
-  workspace.openPathsMenu(pathsForTarget(target.value), event, contextMenuItems());
+  workspace.openPathsMenu(pathsForTarget(target.value), event, [...recordMenuItems(), ...decorationMenuItems()]);
 }
 
 function onKeydown(event: KeyboardEvent): void {
