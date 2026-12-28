@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from "vue";
 
 import { m } from "@/i18n";
+import { useModalEscape } from "@/infrastructure/host/modals";
 
 import { ratingPoints } from "../config";
 
@@ -147,6 +148,8 @@ function onEscape(): void {
   settled = true;
   emit("close");
 }
+
+useModalEscape(() => open, onEscape);
 </script>
 
 <template>

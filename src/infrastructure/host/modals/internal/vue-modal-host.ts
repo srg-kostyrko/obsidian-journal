@@ -1,10 +1,10 @@
-import { Modal } from "obsidian";
+import { Modal, Scope } from "obsidian";
 import { type App as VueApp, createApp } from "vue";
 
 import { provideInjectorOnApp } from "@/infrastructure/di";
 import type { Injector } from "@/infrastructure/di";
 
-import { ModalContextKey } from "./modal-context";
+import { ModalContextKey, ModalEscapeKey } from "./modal-context";
 
 import type { ModalApi, ModalDefinition } from "../types";
 import type { App } from "obsidian";
@@ -45,6 +45,18 @@ export class VueModalHost<TProps, TResult> extends Modal {
     });
   }
 
+  // Obsidian's keymap captures keys on the window, before any listener inside the modal, and a scope
+  // stops at its first match, so only a scope pushed on top can answer Escape ahead of the modal's own.
+  #claimEscape(onEscape: () => void): () => void {
+    const scope = new Scope(this.scope);
+    scope.register([], "Escape", () => {
+      onEscape();
+      return false;
+    });
+    this.app.keymap.pushScope(scope);
+    return () => this.app.keymap.popScope(scope);
+  }
+
   onOpen(): void {
     this.titleEl.textContent = this.#definition.title(this.#props);
     if (this.#definition.width !== undefined) {
@@ -60,6 +72,7 @@ export class VueModalHost<TProps, TResult> extends Modal {
     const app = createApp(this.#definition.component, this.#props as Record<string, unknown>);
     provideInjectorOnApp(app, this.#injector);
     app.provide(ModalContextKey, api as ModalApi<unknown>);
+    app.provide(ModalEscapeKey, (onEscape) => this.#claimEscape(onEscape));
     this.#vueApp = app;
     app.mount(this.contentEl);
   }

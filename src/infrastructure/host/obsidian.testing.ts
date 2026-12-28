@@ -170,8 +170,66 @@ export class PluginSettingTab {
   hide(): void {}
 }
 
+type KeyHandler = (event: unknown, context: unknown) => unknown;
+
+interface KeyRegistration {
+  readonly key: string | null;
+  readonly func: KeyHandler;
+}
+
+// The first registration matching the key settles the press, whatever it returns; only a scope with
+// no match passes it to its parent. A second Escape handler on one scope therefore never runs.
+export class Scope {
+  readonly #parent: Scope | undefined;
+  readonly #keys: KeyRegistration[] = [];
+
+  constructor(parent?: Scope) {
+    this.#parent = parent;
+  }
+
+  register(_modifiers: readonly string[] | null, key: string | null, function_: KeyHandler): KeyRegistration {
+    const registration = { key, func: function_ };
+    this.#keys.push(registration);
+    return registration;
+  }
+
+  unregister(registration: KeyRegistration): void {
+    const index = this.#keys.indexOf(registration);
+    if (index !== -1) this.#keys.splice(index, 1);
+  }
+
+  handleKey(key: string): unknown {
+    const match = this.#keys.find((registration) => registration.key === key || registration.key === null);
+    return match ? match.func({}, {}) : this.#parent?.handleKey(key);
+  }
+}
+
+class FakeKeymap {
+  readonly #scopes: Scope[] = [];
+
+  get active(): Scope | undefined {
+    return this.#scopes.at(-1);
+  }
+
+  pushScope(scope: Scope): void {
+    this.#scopes.push(scope);
+  }
+
+  popScope(scope: Scope): void {
+    const index = this.#scopes.lastIndexOf(scope);
+    if (index !== -1) this.#scopes.splice(index, 1);
+  }
+
+  clear(): void {
+    this.#scopes.length = 0;
+  }
+}
+
+const keymap = new FakeKeymap();
+
 export class Modal {
   readonly app: App;
+  readonly scope = new Scope();
   readonly titleEl: HTMLElement;
   readonly modalEl: HTMLElement;
   readonly contentEl: HTMLElement;
@@ -183,12 +241,14 @@ export class Modal {
     this.titleEl = document.createElement("div");
     this.contentEl = document.createElement("div");
     this.modalEl.append(this.titleEl, this.contentEl);
+    this.scope.register([], "Escape", () => this.close());
   }
 
   open(): void {
     if (this.#opened) return;
     this.#opened = true;
     openModals.push(this);
+    keymap.pushScope(this.scope);
     document.body.append(this.modalEl);
     this.onOpen();
   }
@@ -198,6 +258,7 @@ export class Modal {
     this.#opened = false;
     const index = openModals.indexOf(this);
     if (index !== -1) openModals.splice(index, 1);
+    keymap.popScope(this.scope);
     this.onClose();
     this.modalEl.remove();
   }
@@ -504,6 +565,12 @@ export const __testing = {
   get openModals(): readonly Modal[] {
     return openModals;
   },
+  get keymap(): FakeKeymap {
+    return keymap;
+  },
+  pressEscape(): void {
+    keymap.active?.handleKey("Escape");
+  },
   lastOpenModal(): Modal {
     const last = openModals.at(-1);
     if (!last) throw new Error("__testing.lastOpenModal() called before any modal opened");
@@ -544,6 +611,7 @@ export const __testing = {
   reset(): void {
     for (const m of [...openModals]) m.close();
     openModals.length = 0;
+    keymap.clear();
     for (const m of [...openSuggestModals]) m.close();
     openSuggestModals.length = 0;
     for (const s of [...attachedInputSuggests]) s.close();

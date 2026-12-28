@@ -1,4 +1,5 @@
 import {
+  __testing,
   MarkdownView,
   TFile,
   TFolder,
@@ -770,6 +771,7 @@ export function createFakeHost(): FakeHost {
   };
 
   const app = {
+    keymap: __testing.keymap,
     vault: vaultApi,
     workspace: workspaceApi,
     metadataCache: metadataCacheApi,
