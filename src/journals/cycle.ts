@@ -2,6 +2,7 @@ import { match } from "ts-pattern";
 
 import { CalendarDate, periodOfKind } from "@/calendar";
 import type { AnchorString } from "@/calendar";
+import { anchorFromMoment, toAsciiDigits } from "@/calendar/ascii-digits";
 import { localMoment } from "@/calendar/calendar";
 import { inject } from "@/infrastructure/di";
 import { Option } from "@/infrastructure/result";
@@ -51,7 +52,7 @@ function customStepMonths(from: AnchorString, anchor: AnchorString, months: numb
   const target = localMoment(from, "YYYY-MM-DD", true).date(1).add(months, "month");
   const day =
     phase.date() === phase.daysInMonth() ? target.daysInMonth() : Math.min(phase.date(), target.daysInMonth());
-  return target.date(day).format("YYYY-MM-DD") as AnchorString;
+  return anchorFromMoment(target.date(day));
 }
 
 // None for units that never cross a month boundary, and so need no phase of their own.
@@ -71,7 +72,7 @@ function customStep(from: AnchorString, c: CustomCycle, direction: 1 | -1): Anch
   }
   const m = localMoment(from, "YYYY-MM-DD", true);
   const stepped = direction === 1 ? m.add(c.duration, c.every) : m.subtract(c.duration, c.every);
-  return stepped.format("YYYY-MM-DD") as AnchorString;
+  return anchorFromMoment(stepped);
 }
 
 // Day and week units shift every later interval after a shortening, but only past the configured
@@ -83,7 +84,7 @@ function customStepForward(from: AnchorString, c: CustomCycle): AnchorString {
   const start = localMoment(c.anchor, "YYYY-MM-DD", true);
   const step = start.clone().add(c.duration, c.every).diff(start, "days");
   const behind = start.diff(localMoment(from, "YYYY-MM-DD", true), "days");
-  return start.subtract(Math.floor((behind - 1) / step) * step, "days").format("YYYY-MM-DD") as AnchorString;
+  return anchorFromMoment(start.subtract(Math.floor((behind - 1) / step) * step, "days"));
 }
 
 function customStepBackward(anchor: AnchorString, c: CustomCycle): AnchorString {
@@ -93,7 +94,7 @@ function customStepBackward(anchor: AnchorString, c: CustomCycle): AnchorString 
 function customDefaultEnd(anchor: AnchorString, c: CustomCycle): CalendarDate {
   const next = customStepForward(anchor, c);
   const end = localMoment(next, "YYYY-MM-DD", true).subtract(1, "day");
-  return CalendarDate.fromAnchor(end.format("YYYY-MM-DD") as AnchorString);
+  return CalendarDate.fromAnchor(anchorFromMoment(end));
 }
 
 export class CycleService {
@@ -106,8 +107,8 @@ export class CycleService {
   #customNext(name: string, c: CustomCycle, from: AnchorString): AnchorString {
     const stored = this.#index.entryByAnchor(name, from);
     if (stored.isSome() && stored.value.endDate !== undefined) {
-      const m = localMoment(stored.value.endDate, "YYYY-MM-DD", true).add(1, "day");
-      return m.format("YYYY-MM-DD") as AnchorString;
+      const m = localMoment(toAsciiDigits(stored.value.endDate), "YYYY-MM-DD", true).add(1, "day");
+      return anchorFromMoment(m);
     }
     return customStepForward(from, c);
   }
@@ -126,7 +127,7 @@ export class CycleService {
   // when it sits inside the duration step's reach, or when its own interval runs past that
   // step — an extension.
   #customPrevious(name: string, c: CustomCycle, from: AnchorString): AnchorString {
-    const previousEnd = localMoment(from, "YYYY-MM-DD", true).subtract(1, "day").format("YYYY-MM-DD") as AnchorString;
+    const previousEnd = anchorFromMoment(localMoment(toAsciiDigits(from), "YYYY-MM-DD", true).subtract(1, "day"));
     const stepped = customStepBackward(from, c);
     let current = stepped;
     const closest = this.#index.findClosestAnchor(name, previousEnd);
@@ -301,10 +302,7 @@ export class CycleService {
         .with({ kind: "fixed" }, (c) => {
           const start = periodOfKind(c.period, CalendarDate.fromAnchor(from)).anchor;
           const moved = localMoment(start.toAnchor(), "YYYY-MM-DD", true).add(steps, c.period);
-          return periodOfKind(
-            c.period,
-            CalendarDate.fromAnchor(moved.format("YYYY-MM-DD") as AnchorString),
-          ).anchor.toAnchor();
+          return periodOfKind(c.period, CalendarDate.fromAnchor(anchorFromMoment(moved))).anchor.toAnchor();
         })
         .with({ kind: "custom" }, (c) => {
           // A zero offset answers with the anchor it was handed, off-grid or not: the
@@ -316,7 +314,7 @@ export class CycleService {
             return customStepMonths(from, c.anchor, months.value * steps);
           }
           const moved = localMoment(from, "YYYY-MM-DD", true).add(c.duration * steps, c.every);
-          return moved.format("YYYY-MM-DD") as AnchorString;
+          return anchorFromMoment(moved);
         })
         .exhaustive(),
     );

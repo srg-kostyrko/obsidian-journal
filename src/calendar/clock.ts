@@ -1,8 +1,10 @@
 import { Err, Ok, type Result } from "@/infrastructure/result";
 
+import { anchorFromMoment } from "./ascii-digits";
 import { localMoment } from "./calendar";
 import { DateFormatError } from "./errors";
 
+import type { AnchorString } from "./types";
 import type { PlainFormatPattern, UserDateFormat } from "./user-date-format";
 
 type ShiftUnit = "y" | "q" | "m" | "w" | "d" | "h";
@@ -32,6 +34,16 @@ export class Clock {
 
   format<P extends string>(pattern: PlainFormatPattern<P>): string {
     return this.#moment.format(pattern);
+  }
+
+  /** The day as the plugin's ASCII anchor, unlike {@link format} which follows the locale's digits. */
+  toAnchor(): AnchorString {
+    return anchorFromMoment(this.#moment);
+  }
+
+  /** A frontmatter timestamp whose digits stay ASCII under every locale. */
+  toTimestamp(): string {
+    return this.#moment.clone().locale("en").format("YYYY-MM-DDTHH:mm:ssZ");
   }
 
   tryFormat(pattern: UserDateFormat): Result<string, DateFormatError> {

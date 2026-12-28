@@ -4,7 +4,7 @@ import * as v from "valibot";
 import { useForm } from "vee-validate";
 import { computed } from "vue";
 
-import { CalendarDate, Clock, type AnchorString } from "@/calendar";
+import { CalendarDate, Clock } from "@/calendar";
 import { m } from "@/i18n";
 import { useService } from "@/infrastructure/di";
 import { useModal } from "@/infrastructure/host/modals";
@@ -128,7 +128,7 @@ const wrongWeek = computed(() => templateHasWrongWeek(template.value ?? ""));
 
 const resolved = computed(() => {
   if (!config.value) return "";
-  const today = Clock.now().format("YYYY-MM-DD") as AnchorString;
+  const today = Clock.now().toAnchor();
   return renderNavRow(engine, template.value ?? "", {
     journal: config.value,
     refDate: today,
@@ -151,9 +151,9 @@ const linkDatePreview = computed(() => {
   if (!linkDate.value) return "";
   const modifiers = parseModifiers(linkDate.value);
   if (modifiers === undefined) return "";
-  const today = Clock.now().format("YYYY-MM-DD") as AnchorString;
+  const today = Clock.now().toAnchor();
   const date = applyModifiers(CalendarDate.fromAnchor(today), modifiers);
-  return m.nav_block_segment_link_date_preview({ date: date.toAnchor() });
+  return m.nav_block_segment_link_date_preview({ date: date.format("YYYY-MM-DD") });
 });
 
 const linkOptions = ["none", "self", "journal", "day", "week", "month", "quarter", "year"] as const;
