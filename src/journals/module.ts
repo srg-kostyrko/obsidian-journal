@@ -16,6 +16,7 @@ import { journalNotesCoreModule, journalNotesStartupModule } from "./notes/modul
 import { NumberingService } from "./numbering";
 import { promptsModule } from "./prompts/module";
 import { JournalsRepository, type JournalsEvents } from "./repository";
+import { RoutineRecorder } from "./routines/routine-recorder";
 import { RoutineValueService } from "./routines/values";
 import { TimelineService } from "./timeline";
 import { JournalsEventsToken } from "./tokens";
@@ -36,6 +37,7 @@ export const journalsCoreModule: Module = {
     c.register(LinkReferenceIndex).useClass(LinkReferenceIndex);
     c.register(CreationDateIndex).useClass(CreationDateIndex);
     c.register(RoutineValueService).useClass(RoutineValueService);
+    c.register(RoutineRecorder).useClass(RoutineRecorder);
     c.register(VaultSubscriptionService).useClass(VaultSubscriptionService).eager();
     c.register(JournalsEventsToken).useFactory(() => createNanoEvents<JournalsEvents>());
     c.register(JournalsRepository).useClass(JournalsRepository).eager();
