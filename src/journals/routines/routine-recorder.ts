@@ -1,5 +1,6 @@
 import type { CalendarDate } from "@/calendar";
 import { inject } from "@/infrastructure/di";
+import { ModalService } from "@/infrastructure/host/modals";
 
 import { CycleService } from "../cycle";
 import { JournalsIndex } from "../journals-index";
@@ -7,6 +8,7 @@ import { periodBoundsOf } from "../notelets/listing";
 import { periodLabelOf } from "../notelets/ui/period-label";
 import { JournalsRepository } from "../repository";
 
+import { recordRoutinesModal } from "./ui/modals";
 import { RoutineValueService, type RoutineTarget } from "./values";
 
 export interface RecordableRoutines {
@@ -19,6 +21,7 @@ export class RoutineRecorder {
   readonly #index = inject(JournalsIndex);
   readonly #cycle = inject(CycleService);
   readonly #values = inject(RoutineValueService);
+  readonly #modals = inject(ModalService);
 
   hasRoutines(): boolean {
     return [...this.#journals.find()].some((journal) => journal.routines.length > 0);
@@ -37,5 +40,10 @@ export class RoutineRecorder {
       const bounds = periodBoundsOf(dependencies, journal.name, anchor);
       return bounds === undefined ? [] : [{ target, periodLabel: periodLabelOf(bounds) }];
     });
+  }
+
+  open(entries: readonly RecordableRoutines[]): void {
+    if (entries.length === 0) return;
+    void this.#modals.open(recordRoutinesModal, { entries });
   }
 }

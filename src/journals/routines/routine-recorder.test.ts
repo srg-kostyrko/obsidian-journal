@@ -15,6 +15,7 @@ import { JournalsRepository } from "../repository";
 import { customJournal, fixedJournal } from "../testing";
 
 import { RoutineRecorder } from "./routine-recorder";
+import { recordRoutinesModal } from "./ui/modals";
 
 import type { JournalConfig } from "../config";
 import type { Routine, RoutineId } from "./config";
@@ -106,6 +107,22 @@ describe("RoutineRecorder", () => {
     it("labels a plain day too", async () => {
       const { recorder } = await boot(daily);
       expect(recorder.recordable(DAY).map((entry) => entry.periodLabel)).toEqual([DAY.format("LL")]);
+    });
+  });
+
+  describe("open", () => {
+    it("opens the record modal with the entries", async () => {
+      const { harness, recorder } = await boot(daily);
+      const entries = recorder.recordable(DAY);
+      recorder.open(entries);
+      expect(harness.modals.opens.map((handle) => handle.definition)).toEqual([recordRoutinesModal]);
+      expect(harness.modals.opens[0]?.props).toEqual({ entries });
+    });
+
+    it("opens nothing for an empty list", async () => {
+      const { harness, recorder } = await boot(bare);
+      recorder.open([]);
+      expect(harness.modals.opens).toHaveLength(0);
     });
   });
 });
