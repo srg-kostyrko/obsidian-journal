@@ -3,9 +3,9 @@ import { computed } from "vue";
 
 import { colorToString } from "./color";
 
-import type { JournalDecorationShape } from "../config";
+import type { DrawableStyleOf } from "../config";
 
-const props = defineProps<{ decoration: JournalDecorationShape }>();
+const props = defineProps<{ decoration: DrawableStyleOf<"shape"> }>();
 
 const color = computed(() => colorToString(props.decoration.color));
 const size = computed(() => `${props.decoration.size}em`);

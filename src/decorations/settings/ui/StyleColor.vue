@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { useField } from "vee-validate";
 
-import type { ColorSettings } from "@/decorations";
+import type { DecorationColor } from "@/decorations";
 import { m } from "@/i18n";
-import UiColorSettingsPicker from "@/ui/UiColorSettingsPicker.vue";
 import UiSettingRow from "@/ui/UiSettingRow.vue";
 
-const { name } = defineProps<{ name: string }>();
-const { value: color } = useField<ColorSettings>(`${name}.color`, undefined, { keepValueOnUnmount: true });
+import DecorationColorPicker from "./DecorationColorPicker.vue";
+
+const { name, journalName = undefined } = defineProps<{ name: string; journalName?: string }>();
+const { value: color } = useField<DecorationColor>(`${name}.color`, undefined, { keepValueOnUnmount: true });
 </script>
 
 <template>
   <UiSettingRow :name="m.common_label_text_color()">
-    <UiColorSettingsPicker v-model="color" role="text" />
+    <DecorationColorPicker v-model="color" :journal-name="journalName" role="text" />
   </UiSettingRow>
 </template>

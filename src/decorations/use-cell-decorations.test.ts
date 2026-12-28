@@ -30,10 +30,10 @@ import { overrideWith, testContainer, type TestHarness } from "@/testing";
 import { DecorationsStore } from "./decorations-store";
 import { cellKey, DecorationEngine } from "./engine";
 import { decorationsModule } from "./module";
-import { resolveCell } from "./resolve-cell";
+import { formatPadding, resolveCell } from "./resolve-cell";
 import { decorationsSettingsCoreModule } from "./settings/module";
 import { decorationsSlice } from "./settings/slice";
-import { buildCalendarDecoration, buildCondition, buildDecoration, buildStyle } from "./testing";
+import { buildCalendarDecoration, buildCondition, buildDecoration, buildRamp, buildStyle } from "./testing";
 import {
   CellDecorationMapKey,
   CellMarkLimitKey,
@@ -1590,6 +1590,40 @@ describe("routine settings", () => {
     await nextTick();
 
     expect(cells.get(key(period))?.value.styles).toEqual([buildStyle("background")]);
+  });
+
+  it("recolors a ramp when the scale changes", async () => {
+    const ramp = buildRamp();
+    const dot = { ...buildStyle("shape"), color: ramp };
+    const decoration = buildDecoration({ conditions: [buildCondition("has-note")], styles: [dot] });
+    const { harness } = await buildHarnessFrom({
+      daily: fixedJournal("daily", { type: "day" }, { decorations: [decoration], routines: [buildRating()] }),
+    });
+    const path = "2026-05-25.md" as VaultPath;
+    harness.host.putFile(path, "", { mood: 1 });
+    harness.resolve(JournalsIndex).register({ journalName: "daily", anchor: "2026-05-25" as AnchorString, path });
+    const period = DayPeriod.containing(date("2026-05-25"));
+    const cells = mountCells(harness, [period], ["daily"]);
+    expect(cells.get(key(period))?.value.styles).toEqual([buildStyle("shape", { color: ramp.lowest })]);
+
+    harness.resolve(JournalsRepository).update("daily", { routines: [buildRating({ start: -3, end: 1 })] });
+    await nextTick();
+
+    expect(cells.get(key(period))?.value.styles).toEqual([buildStyle("shape", { color: ramp.highest })]);
+  });
+
+  it("reserves a ramp mark's room before any value is recorded", async () => {
+    const decoration = buildDecoration({
+      conditions: [buildCondition("has-note")],
+      styles: [{ ...buildStyle("shape"), color: buildRamp() }],
+    });
+    const { harness } = await buildHarnessFrom({
+      daily: fixedJournal("daily", { type: "day" }, { decorations: [decoration], routines: [buildRating()] }),
+    });
+
+    const padding = mountPadding(harness, [DayPeriod.containing(date("2026-05-25"))], ["daily"]);
+
+    expect(padding.value).toBe(formatPadding(resolveCell([buildStyle("shape")]).padding));
   });
 });
 

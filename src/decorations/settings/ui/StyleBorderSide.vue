@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { useField } from "vee-validate";
 
-import type { ColorSettings } from "@/decorations";
+import type { DecorationColor } from "@/decorations";
 import { m } from "@/i18n";
-import UiColorSettingsPicker from "@/ui/UiColorSettingsPicker.vue";
 import UiDropdown from "@/ui/UiDropdown.vue";
 import UiNumberInput from "@/ui/UiNumberInput.vue";
 import UiSettingRow from "@/ui/UiSettingRow.vue";
 
-const { name } = defineProps<{ name: string }>();
+import DecorationColorPicker from "./DecorationColorPicker.vue";
+
+const { name, journalName = undefined } = defineProps<{ name: string; journalName?: string }>();
 const { value: width } = useField<number>(`${name}.width`, undefined, { keepValueOnUnmount: true });
-const { value: color } = useField<ColorSettings>(`${name}.color`, undefined, { keepValueOnUnmount: true });
+const { value: color } = useField<DecorationColor>(`${name}.color`, undefined, { keepValueOnUnmount: true });
 const { value: borderStyle } = useField<string>(`${name}.style`, undefined, { keepValueOnUnmount: true });
 </script>
 
@@ -19,7 +20,7 @@ const { value: borderStyle } = useField<string>(`${name}.style`, undefined, { ke
     <UiNumberInput v-model="width" :min="1" :step="1" />
   </UiSettingRow>
   <UiSettingRow :name="m.common_label_color()">
-    <UiColorSettingsPicker v-model="color" role="border" />
+    <DecorationColorPicker v-model="color" :journal-name="journalName" role="border" />
   </UiSettingRow>
   <UiSettingRow :name="m.decoration_style_border_style_label()">
     <UiDropdown v-model="borderStyle">

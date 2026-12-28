@@ -398,7 +398,8 @@ first does not.
 - **Icon** — any Obsidian icon, in one of nine positions, sized the same way.
 - **Corner** — a triangle in a corner; click a corner to add one.
 
-Every color can be transparent, a theme color, or a custom color. Besides the interface colors, the
+Every color can be transparent, a theme color, or a custom color, and in a journal with a rating
+routine it can also [follow the rating](#ramp). Besides the interface colors, the
 theme colors include the theme's palette — red, orange, yellow, green, cyan, blue, purple and pink —
 which follow the theme and switch with light and dark mode.
 
@@ -411,6 +412,31 @@ mark smaller, move it to the center column — above, on or below the date — w
 or widen the pane. A mark in a top or bottom position reserves height the same way, which can make
 the rows taller.
 
+### Coloring by a rating {#ramp}
+
+**By routine**, in the list of color kinds, colors each period by where its rating falls on the scale.
+It is offered in a journal's own decorations once the journal has a **Rating**
+[routine](/routines), for every style that has a color.
+
+- Pick the routine, then the **Lowest** and **Highest** colors; each is shown with the scale's end it
+  stands for. Points in between are blends of the two, and the row of swatches shows the color each
+  point gets.
+- **Add middle color** puts a third color halfway along the scale, so the lower half blends from
+  **Lowest** to **Middle** and the upper half from **Middle** to **Highest**.
+- A period with no note, no value, or a value outside the scale gets nothing from that style. The
+  decoration's other styles are drawn as usual, and so are the other sides of a border colored per side.
+- The color is only what a match looks like. The decoration's conditions still decide which periods
+  it applies to.
+
+The colors follow the routine's scale: change the scale and every period is recolored. If the routine
+stops being a rating, the style is no longer drawn and the editor says so.
+[Deleting the routine](/routines#deleting-a-routine) removes the styles it colors.
+
+Previews in settings have no note to read, so they show the **Highest** color. On a device whose web
+view cannot blend colors, each point gets the nearest of the colors you picked.
+
+Example: [Mood from faint to strong](#mood-from-faint-to-strong).
+
 ## Naming a decoration {#name}
 
 **Name** at the top of the decoration editor is optional. Use it when a decoration stands for one
@@ -419,7 +445,8 @@ thing — a birthday, a release, a deadline — so its mark says what it is:
 - **Calendars.** Point at a decorated day and the tooltip reads the date followed by the names of
   every named decoration on it: "May 12, 2026 · Release day". A screen reader hears the same. A
   decoration counts whether or not its marks made it into the cell — behind another decoration's
-  background, or past the [marks shown per position](#marks-shown-per-position).
+  background, or past the [marks shown per position](#marks-shown-per-position) — but not where a
+  [rating color](#ramp) leaves it nothing to draw.
 - **Navigation blocks.** A segment with **Add decorations** on shows the names as its tooltip; with
   **Decorate whole block** on, every segment carries the block's names too.
 - **Settings and the breakdown.** The name heads the decoration's row, and **Explain decorations**
@@ -454,7 +481,8 @@ Example: [A shelf color and a crowded cell](#a-shelf-color-and-a-crowded-cell).
 - **Match badge.** Each decoration in a settings list says how often it matched recently: "Matched 3
   of the last 90 days", or "Matched nothing in the last 26 weeks". The window is 90 days, 26 weeks,
   12 months, 8 quarters, 5 years or 20 intervals, counted back from today — or forward, for a journal
-  that has not started. A note-size decoration shows no count — working it out would mean reading every
+  that has not started. A period where a [rating color](#ramp) leaves the decoration nothing to draw is
+  not counted. A note-size decoration shows no count — working it out would mean reading every
   note in the window — but still says "No notes yet" when the window holds no notes at all.
 - **Explain decorations.** Right-click a decorated cell — in a calendar, a navigation block, or a
   toolbar's period buttons — and choose **Explain decorations**. The **Decoration breakdown** lists,
@@ -484,6 +512,25 @@ Set `workout` to the **Checkbox** type in Obsidian, then give the daily journal 
 | `false`                                                                        | grey           |
 | no `workout` property                                                          | not decorated  |
 | added with Obsidian's **Add property** and never ticked — it writes `workout:` | not decorated  |
+
+### Mood from faint to strong
+
+The daily journal has a **Rating** routine named Mood, from 1 to 5. **Create calendar decoration** on
+its row fills in one decoration:
+
+| Condition                              | Style                                                                                |
+| -------------------------------------- | ------------------------------------------------------------------------------------ |
+| **Check routine** — Mood, **Recorded** | a **Background** colored **By routine**, from the border color to the theme's accent |
+
+| The note's `mood` | The day's cell          |
+| ----------------- | ----------------------- |
+| `1`               | the **Lowest** color    |
+| `3`               | halfway between the two |
+| `5`               | the **Highest** color   |
+| no `mood`, or `9` | not decorated           |
+
+![Days shaded from faint to the accent color by their rating, with the unrated days left plain](/assets/decorations-rating-light.png){.light-only}
+![Days shaded from faint to the accent color by their rating, with the unrated days left plain](/assets/decorations-rating-dark.png){.dark-only}
 
 ### Word-count bands
 

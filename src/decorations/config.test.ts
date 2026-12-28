@@ -6,11 +6,14 @@ import { repairValue, defaultsFrom } from "@/settings/repair/repair-value";
 import {
   calendarConditionSchema,
   calendarDecorationSchema,
+  colorSchema,
+  decorationColorSchema,
   decorationConditionSchema,
   decorationName,
   decorationSchema,
   filterConditionSchema,
 } from "./config";
+import { buildStyle } from "./testing";
 
 // Interval offsets are 1-based in both directions (1 = first day, -1 = last day), so a
 // stored 0 could never match anything. It is coerced rather than rejected, since existing
@@ -282,5 +285,45 @@ describe("routine condition schema", () => {
     const result = repairValue(v.array(decorationSchema), [broken, keep], defaultsFrom({}));
 
     expect(result).toMatchObject({ value: [keep] });
+  });
+});
+
+describe("ramp color", () => {
+  const plain = { type: "theme", name: "interactive-accent" };
+  const ramp = { type: "ramp", routineId: "mood-id", lowest: { type: "transparent" }, highest: plain };
+  const decoration = (color: unknown) => ({
+    mode: "and",
+    conditions: [{ type: "has-note", presence: "exists" }],
+    styles: [
+      { type: "background", color },
+      { type: "color", color: plain },
+    ],
+  });
+
+  it("parses, with no middle color by default", () => {
+    expect(v.parse(decorationColorSchema, ramp)).toEqual({ ...ramp, middle: null });
+  });
+
+  it("cannot hold another ramp", () => {
+    expect(v.safeParse(decorationColorSchema, { ...ramp, lowest: ramp }).success).toBe(false);
+  });
+
+  it("is not a color outside decorations", () => {
+    expect(v.safeParse(colorSchema, ramp).success).toBe(false);
+  });
+
+  it.each([
+    ["its routine", { ...ramp, routineId: undefined }],
+    ["an end color", { ...ramp, highest: { type: "theme" } }],
+    ["a readable middle color", { ...ramp, middle: 7 }],
+  ])("costs only its own style when it lost %s", (_label, broken) => {
+    const result = repairValue(v.array(decorationSchema), [decoration(broken)], defaultsFrom({}));
+    expect(result?.value[0]?.styles).toEqual([{ type: "color", color: plain }]);
+  });
+
+  it("leaves a mark in the default color when its ramp cannot be read, as any broken color does", () => {
+    const mark = { ...buildStyle("shape"), color: { ...ramp, routineId: "" } };
+    const result = repairValue(v.array(decorationSchema), [{ ...decoration(plain), styles: [mark] }], defaultsFrom({}));
+    expect(result?.value[0]?.styles).toEqual([{ ...mark, color: { type: "theme", name: "text-accent" } }]);
   });
 });

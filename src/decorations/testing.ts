@@ -4,7 +4,8 @@ import type {
   CalendarDecoration,
   JournalDecoration,
   JournalDecorationCondition,
-  JournalDecorationStyle,
+  DrawableStyle,
+  RampColor,
 } from "./config";
 import type { CellDecorationState } from "./engine";
 
@@ -23,16 +24,25 @@ export function buildCondition<T extends JournalDecorationCondition["type"]>(
   return { ...defaultCondition(type), ...overrides };
 }
 
-export function buildStyle<T extends JournalDecorationStyle["type"]>(
+export function buildStyle<T extends DrawableStyle["type"]>(
   type: T,
-  overrides: Partial<Extract<JournalDecorationStyle, { type: T }>> = {},
-): Extract<JournalDecorationStyle, { type: T }> {
+  overrides: Partial<Extract<DrawableStyle, { type: T }>> = {},
+): Extract<DrawableStyle, { type: T }> {
   return { ...defaultStyle(type), ...overrides };
 }
 
-export function cellState(
-  styles: readonly JournalDecorationStyle[],
-  names: readonly string[] = [],
-): CellDecorationState {
+export function cellState(styles: readonly DrawableStyle[], names: readonly string[] = []): CellDecorationState {
   return { styles, names };
+}
+
+/** A ramp over `buildRating`'s routine. */
+export function buildRamp(overrides: Partial<RampColor> = {}): RampColor {
+  return {
+    type: "ramp",
+    routineId: "mood-id",
+    lowest: { type: "custom", color: "#000000" },
+    middle: null,
+    highest: { type: "custom", color: "#ffffff" },
+    ...overrides,
+  };
 }

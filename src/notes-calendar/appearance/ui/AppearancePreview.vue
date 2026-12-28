@@ -16,7 +16,7 @@ import {
   type Period,
 } from "@/calendar";
 import { useToday } from "@/calendar/ui";
-import type { JournalDecorationStyle } from "@/decorations/config";
+import type { DrawableStyle } from "@/decorations/config";
 import { cellKey } from "@/decorations/engine";
 import { CellDecorationMapKey, type CellDecorationRef } from "@/decorations/ui/cell-decoration-map-key";
 
@@ -44,7 +44,7 @@ const SIZES: Readonly<Record<Width, Readonly<Record<string, string>>>> = {
   narrow: { width: "260px" },
 };
 
-const SAMPLE_DECORATION: readonly JournalDecorationStyle[] = [
+const SAMPLE_DECORATION: readonly DrawableStyle[] = [
   { type: "background", color: { type: "theme", name: "text-highlight-bg" } },
   { type: "color", color: { type: "theme", name: "text-accent" } },
 ];

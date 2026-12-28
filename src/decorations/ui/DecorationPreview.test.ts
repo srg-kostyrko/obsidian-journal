@@ -5,18 +5,18 @@ import { initLocale } from "@/i18n";
 
 import DecorationPreview from "./DecorationPreview.vue";
 
-import type { JournalDecorationStyle } from "../config";
+import type { DrawableStyle } from "../config";
 
 beforeAll(() => initLocale("en"));
 
 describe("DecorationPreview", () => {
   it("renders the slot content", () => {
-    render(DecorationPreview, { props: { styles: [] as JournalDecorationStyle[] }, slots: { default: "14" } });
+    render(DecorationPreview, { props: { styles: [] as DrawableStyle[] }, slots: { default: "14" } });
     expect(screen.getByText("14")).toBeTruthy();
   });
 
   it("renders a corner element when a corner style is present", () => {
-    const styles: JournalDecorationStyle[] = [
+    const styles: DrawableStyle[] = [
       { type: "corner", placement: "top-left", color: { type: "custom", color: "#ff0000" } },
     ];
     const { container } = render(DecorationPreview, { props: { styles }, slots: { default: "1" } });
@@ -24,7 +24,7 @@ describe("DecorationPreview", () => {
   });
 
   it("draws every authored mark when no limit is given", () => {
-    const styles: JournalDecorationStyle[] = Array.from({ length: 5 }, () => ({
+    const styles: DrawableStyle[] = Array.from({ length: 5 }, () => ({
       type: "shape",
       size: 0.4,
       shape: "circle",
@@ -39,7 +39,7 @@ describe("DecorationPreview", () => {
   });
 
   it("truncates to the given limit so it matches the grid it explains", () => {
-    const styles: JournalDecorationStyle[] = Array.from({ length: 5 }, () => ({
+    const styles: DrawableStyle[] = Array.from({ length: 5 }, () => ({
       type: "shape",
       size: 0.4,
       shape: "circle",

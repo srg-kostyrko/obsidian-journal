@@ -1177,6 +1177,13 @@
   "decoration_condition_tasks_describe_narrowed": "{base}, {conditions}",
   "decoration_condition_title_describe": "заголовок {op} {value}",
   "decoration_condition_title_value_label": "Значення заголовка",
+  "decoration_color_ramp_highest": "Найбільше ({point})",
+  "decoration_color_ramp_kind": "За трекером",
+  "decoration_color_ramp_lowest": "Найменше ({point})",
+  "decoration_color_ramp_middle": "Середина",
+  "decoration_color_ramp_middle_add": "Додати середній колір",
+  "decoration_color_ramp_middle_remove": "Прибрати середній колір",
+  "decoration_color_ramp_missing": "Цей трекер більше не існує або не є оцінкою.",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],

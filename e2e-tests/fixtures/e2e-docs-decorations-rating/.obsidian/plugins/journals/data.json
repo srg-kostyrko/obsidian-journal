@@ -1,0 +1,46 @@
+{
+  "version": 10,
+  "logging": {
+    "level": "debug"
+  },
+  "journals": {
+    "daily": {
+      "name": "daily",
+      "write": {
+        "type": "day"
+      },
+      "timeline": {
+        "start": "",
+        "end": {
+          "kind": "never"
+        }
+      },
+      "dateFormat": "YYYY-MM-DD",
+      "frontmatter": {
+        "dateField": "journal-date",
+        "startDateField": "journal-start-date",
+        "endDateField": "journal-end-date",
+        "addStartDate": false,
+        "addEndDate": false
+      },
+      "numbering": {
+        "enabled": false,
+        "anchorDate": "",
+        "allowBefore": false,
+        "sources": []
+      },
+      "decorations": [],
+      "routines": [
+        {
+          "id": "mood-id",
+          "name": "Mood",
+          "frontmatterKey": "mood",
+          "kind": "rating",
+          "start": 1,
+          "end": 5,
+          "labels": {}
+        }
+      ]
+    }
+  }
+}

@@ -12,7 +12,7 @@ import { buildNoteletType, fixedJournal } from "@/journals/testing";
 import { calendarAppearanceCoreModule } from "@/notes-calendar/appearance/module";
 import { testContainer } from "@/testing";
 
-import { buildCondition } from "../../testing";
+import { buildCondition, buildStyle } from "../../testing";
 
 import { CALENDAR_CONDITION_TYPES, conditionTypeOptions } from "./condition-types";
 import EditDecorationModal from "./EditDecorationModal.vue";
@@ -89,6 +89,41 @@ describe("EditDecorationModal", () => {
 
     await waitFor(() => {
       expect(submit).toHaveBeenCalledWith({ decoration: draft });
+    });
+  });
+
+  it.each([
+    ["background", { type: "background", color: transparent }],
+    ["text", { type: "color", color: transparent }],
+    // At the smallest size: jsdom's float math fails the size field's step check on any other.
+    ["shape", buildStyle("shape", { size: 0.1 })],
+    ["icon", buildStyle("icon", { size: 0.1 })],
+    ["corner", buildStyle("corner")],
+    ["border", buildStyle("border")],
+  ] as const)("colors a %s by a rating", async (_label, style) => {
+    const harness = await testContainer({
+      modules: [journalsCoreModule, calendarAppearanceCoreModule],
+      data: { journals: { daily: fixedJournal("daily", { type: "day" }, { routines: [buildRating()] }) } },
+    });
+    const { submit } = harness.renderModal(EditDecorationModal, {
+      props: {
+        conditionTypes: conditionTypeOptions.day,
+        decoration: { ...minimalDecoration, styles: [style] },
+        journalName: "daily",
+      },
+    });
+
+    const picker = screen.getByRole("option", { name: m.decoration_color_ramp_kind() }).closest("select");
+    await userEvent.selectOptions(picker!, m.decoration_color_ramp_kind());
+    await userEvent.click(screen.getByText(m.common_action_submit()));
+
+    const ramp = expect.objectContaining({ type: "ramp", routineId: "mood-id" }) as unknown;
+    const side = expect.objectContaining({ color: ramp }) as unknown;
+    const colored = style.type === "border" ? { left: side, right: side, top: side, bottom: side } : { color: ramp };
+    await waitFor(() => {
+      expect(submit).toHaveBeenCalledWith({
+        decoration: expect.objectContaining({ styles: [expect.objectContaining(colored)] }) as unknown,
+      });
     });
   });
 

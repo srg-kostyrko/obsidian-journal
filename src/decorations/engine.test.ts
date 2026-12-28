@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DayPeriod, WeekPeriod } from "@/calendar";
 import type { AnchorString } from "@/calendar";
@@ -12,7 +12,7 @@ import { FakeCreationDateIndex } from "@/journals/creation-dates/testing";
 import { FakeLinkReferenceIndex } from "@/journals/link-references/testing";
 import { journalsCoreModule } from "@/journals/module";
 import type { TypeId } from "@/journals/notelets/config";
-import { buildRating } from "@/journals/routines/testing";
+import { buildNumber, buildRating } from "@/journals/routines/testing";
 import { customJournal, fixedJournal, noMove } from "@/journals/testing";
 import { shelvesCoreModule } from "@/shelves/module";
 import { TaskIndex } from "@/tasks";
@@ -24,7 +24,7 @@ import { overrideWith, testContainer, type TestHarness } from "@/testing";
 import { cellKey, DecorationEngine } from "./engine";
 import { decorationsModule } from "./module";
 import { decorationsSettingsCoreModule } from "./settings/module";
-import { buildCalendarDecoration, buildCondition, buildDecoration, buildStyle } from "./testing";
+import { buildCalendarDecoration, buildCondition, buildDecoration, buildRamp, buildStyle } from "./testing";
 
 import type { JournalDecoration } from "./config";
 
@@ -1478,6 +1478,103 @@ describe("DecorationEngine", () => {
 
     it("does not match a routine the journal no longer has", async () => {
       expect(await decoratedDays([])).toEqual([]);
+    });
+  });
+
+  describe("ramp colors", () => {
+    const highest = { type: "custom", color: "#ffffff" } as const;
+    const ramp = buildRamp({ lowest: { type: "custom", color: "#000000" }, highest });
+    const halfway = { type: "custom", color: "color-mix(in oklab, #000000 50%, #ffffff 50%)" };
+    const background = { ...buildStyle("background"), color: ramp };
+    const day = "2026-05-25";
+    const hasNote = buildCondition("has-note");
+
+    beforeEach(() => {
+      vi.stubGlobal("CSS", { supports: () => true });
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    async function drawn(
+      properties: Record<string, unknown>,
+      routines: JournalConfig["routines"] = [buildRating()],
+      styles: JournalDecoration["styles"] = [background],
+    ) {
+      const decoration = buildDecoration({ conditions: [hasNote], styles });
+      const { harness } = await buildHarness({
+        daily: fixedJournal("daily", { type: "day" }, { decorations: [decoration], routines }),
+      });
+      const path = `${day}.md` as VaultPath;
+      harness.host.putFile(path, "", properties);
+      harness.resolve(JournalsIndex).register({ journalName: "daily", anchor: day as AnchorString, path });
+      return harness
+        .resolve(DecorationEngine)
+        .evaluateRange(
+          [DayPeriod.containing(date(day))],
+          [{ kind: "journal", journalName: "daily", index: 0, decoration }],
+        )
+        .get(`day:${day}`);
+    }
+
+    it("colors a cell by the rating's position", async () => {
+      const cell = await drawn({ mood: 3 });
+      expect(cell?.styles).toEqual([{ type: "background", color: halfway }]);
+    });
+
+    it.each([
+      ["the note has no value", {}, [buildRating()]],
+      ["the value is outside the scale", { mood: 9 }, [buildRating()]],
+      ["the journal has no such routine", { mood: 3 }, []],
+      [
+        "the routine is no longer a rating",
+        { mood: 3 },
+        [buildNumber({ id: buildRating().id, frontmatterKey: "mood" })],
+      ],
+    ])("leaves the cell undecorated when %s", async (_label, properties, routines) => {
+      expect(await drawn(properties, routines)).toBeUndefined();
+    });
+
+    it("keeps the other styles of a decoration whose ramp has no value", async () => {
+      const cell = await drawn({}, [buildRating()], [background, buildStyle("icon")]);
+      expect(cell?.styles).toEqual([buildStyle("icon")]);
+    });
+
+    it("reads each journal's own scale for a routine id they share", async () => {
+      const decoration = buildDecoration({ conditions: [hasNote], styles: [background] });
+      const journal = (name: string, end: number) =>
+        fixedJournal(name, { type: "day" }, { decorations: [decoration], routines: [buildRating({ end })] });
+      const { harness } = await buildHarness({ short: journal("short", 5), long: journal("long", 9) });
+      for (const journalName of ["short", "long"]) {
+        const path = `${journalName}/${day}.md` as VaultPath;
+        harness.host.putFile(path, "", { mood: 5 });
+        harness.resolve(JournalsIndex).register({ journalName, anchor: day as AnchorString, path });
+      }
+
+      const result = harness.resolve(DecorationEngine).evaluateRange(
+        [DayPeriod.containing(date(day))],
+        ["short", "long"].map((journalName) => ({ kind: "journal" as const, journalName, index: 0, decoration })),
+      );
+
+      expect(result.get(`day:${day}`)?.styles).toEqual([
+        { type: "background", color: highest },
+        { type: "background", color: halfway },
+      ]);
+    });
+
+    it("never draws a ramp in a vault-wide decoration", async () => {
+      const { harness } = await buildHarness();
+      const decoration = buildCalendarDecoration({
+        conditions: [buildCondition("date", { day: -1, month: -1, year: null })],
+        styles: [background],
+      });
+      const result = harness
+        .resolve(DecorationEngine)
+        .evaluateRange(
+          [DayPeriod.containing(date(day))],
+          [{ kind: "calendar", owner: { kind: "global" }, index: 0, decoration }],
+        );
+      expect(result.size).toBe(0);
     });
   });
 });

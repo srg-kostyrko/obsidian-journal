@@ -1145,6 +1145,13 @@
   "decoration_condition_tasks_describe_narrowed": "{base}、{conditions}",
   "decoration_condition_title_describe": "タイトル {value} {op}",
   "decoration_condition_title_value_label": "タイトルの値",
+  "decoration_color_ramp_highest": "最高（{point}）",
+  "decoration_color_ramp_kind": "ルーティンに応じて",
+  "decoration_color_ramp_lowest": "最低（{point}）",
+  "decoration_color_ramp_middle": "中間",
+  "decoration_color_ramp_middle_add": "中間の色を追加",
+  "decoration_color_ramp_middle_remove": "中間の色を削除",
+  "decoration_color_ramp_missing": "このルーティンはもう存在しないか、評価ではありません。",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],

@@ -2,14 +2,7 @@ import { match } from "ts-pattern";
 
 import { colorToString } from "./ui/color";
 
-import type {
-  BorderSide,
-  JournalDecorationBorder,
-  JournalDecorationCorner,
-  JournalDecorationIcon,
-  JournalDecorationShape,
-  JournalDecorationStyle,
-} from "./config";
+import type { DrawableBorderSide, DrawableStyle, DrawableStyleOf } from "./config";
 
 export type Placement =
   | "left_top"
@@ -34,7 +27,7 @@ export const PLACEMENTS: readonly Placement[] = [
   "right_bottom",
 ];
 
-export type CellMark = JournalDecorationShape | JournalDecorationIcon;
+export type CellMark = DrawableStyleOf<"shape" | "icon">;
 
 export interface CellBorder {
   readonly top: string;
@@ -58,7 +51,7 @@ export interface ResolvedCell {
   readonly background: string;
   readonly textColor: string;
   readonly border: CellBorder;
-  readonly corners: readonly JournalDecorationCorner[];
+  readonly corners: readonly DrawableStyleOf<"corner">[];
   readonly marks: Readonly<Record<Placement, readonly CellMark[]>>;
   readonly padding: PaddingExtents;
 }
@@ -96,14 +89,14 @@ function zeroExtents(): PaddingExtents {
 
 // A hidden side abstains from the cascade rather than clearing it: a decoration that paints
 // only a left accent must leave another decoration's top accent standing.
-function sideString(side: BorderSide): string {
+function sideString(side: DrawableBorderSide): string {
   return `${side.width}px ${side.style} ${colorToString(side.color)}`;
 }
 
 function applyBorder(
   border: Record<BorderSideName, string>,
   padding: PaddingExtents,
-  style: JournalDecorationBorder,
+  style: DrawableStyleOf<"border">,
 ): void {
   if (style.border === "uniform") {
     if (style.left.show) {
@@ -145,11 +138,11 @@ function markReservation(size: number): number {
 
 // The cascade: decorations arrive vault-wide first and journal last, so plain overwriting
 // resolves every exclusive property to its most specific declaration.
-export function resolveCell(styles: readonly JournalDecorationStyle[]): ResolvedCell {
+export function resolveCell(styles: readonly DrawableStyle[]): ResolvedCell {
   let background = "inherit";
   let textColor = "inherit";
   const border: Record<BorderSideName, string> = { top: "none", right: "none", bottom: "none", left: "none" };
-  const corners = new Map<JournalDecorationCorner["placement"], JournalDecorationCorner>();
+  const corners = new Map<DrawableStyleOf<"corner">["placement"], DrawableStyleOf<"corner">>();
   const marks = emptyMarks();
   const padding = zeroExtents();
 
@@ -236,8 +229,8 @@ export type ExclusiveProperty =
 
 // Which exclusive properties a style competes for. A hidden border side abstains, so it
 // declares nothing; marks never compete, so they declare nothing either.
-export function declaredProperties(style: JournalDecorationStyle): readonly ExclusiveProperty[] {
-  return match<JournalDecorationStyle, readonly ExclusiveProperty[]>(style)
+export function declaredProperties(style: DrawableStyle): readonly ExclusiveProperty[] {
+  return match<DrawableStyle, readonly ExclusiveProperty[]>(style)
     .with({ type: "background" }, () => ["background"])
     .with({ type: "color" }, () => ["textColor"])
     .with({ type: "border" }, (s) => {

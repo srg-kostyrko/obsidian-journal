@@ -154,15 +154,16 @@ Obsidian, if the warning is not what you meant.
 
 ## Showing a routine on the calendar {#showing-a-routine-on-the-calendar}
 
-**Create calendar decoration** on a **Check** or **Number** routine's row opens a new
-[decoration](/decorations) already filled in: named after the routine, with a small circle on each
-period where a check is done or a number is recorded. Change what you like and choose **Create**;
+**Create calendar decoration** on a routine's row opens a new [decoration](/decorations) already
+filled in and named after the routine. A **Check** puts a small circle on each period it is done, and
+a **Number** on each period it is recorded. A **Rating** colors the background of each period it is
+recorded, [from the lowest point's color to the highest's](/decorations#ramp). Change what you like and choose **Create**;
 closing the dialog adds nothing. The decoration is an ordinary one, listed under **Journal
 decorations**, and later changes to the routine's name do not rename it. On a custom interval journal it marks the interval in
 interval lists and navigation blocks, not a day in a calendar; see [Routine](/decorations#routine).
 
-A **Rating** has no such button. Add a decoration yourself with a
-[routine condition](/decorations#routine), such as Mood **At least** `4`.
+To mark only some ratings, use a [routine condition](/decorations#routine) such as Mood **At least**
+`4`.
 
 ## Editing a routine
 
@@ -180,10 +181,15 @@ Notes are never rewritten by an edit:
 **Delete routine** removes the routine from the journal. Its values stay in your notes, under its
 property name.
 
-If one of the journal's decorations has a [routine condition](/decorations#routine) on it, a dialog
-first says what happens to them. A decoration that applies when all its conditions are fulfilled is
-removed whole, and so is one with no other condition; one that applies when any condition is
-fulfilled only loses that condition. When no decoration uses the routine, it is deleted at once.
+If one of the journal's decorations uses the routine, a dialog first says what happens to it:
+
+- A [routine condition](/decorations#routine) on it goes. A decoration that applies when all its
+  conditions are fulfilled is removed whole, and so is one with no other condition; one that applies
+  when any condition is fulfilled only loses that condition.
+- A style [colored by it](/decorations#ramp) goes too, and a decoration left with no style is removed.
+  A border colored per side loses only the sides the routine colored.
+
+When no decoration uses the routine, it is deleted at once.
 
 Routine values also stay when a journal lets go of a note:
 

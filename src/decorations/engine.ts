@@ -8,6 +8,7 @@ import type { Option } from "@/infrastructure/result";
 import { CreationDateIndex, CycleService, JournalsIndex, JournalsRepository, TimelineService } from "@/journals";
 import type { JournalConfig, JournalWrite } from "@/journals/config";
 import { LinkReferenceIndex } from "@/journals/link-references";
+import { classifyRoutineValue } from "@/journals/routines/classify";
 import { answerTaskQuestion, TaskIndex, TaskVisibility } from "@/tasks";
 import type { TaskQuestionDependencies } from "@/tasks";
 
@@ -23,15 +24,18 @@ import {
   checkTitle,
   checkWeekday,
 } from "./engine-checks";
+import { drawStyle, rampColorAt } from "./ramp";
 import { checkRoutine } from "./routine-condition";
 
 import type {
   CalendarDecoration,
   CalendarDecorationCondition,
+  ColorSettings,
   JournalDecoration,
   JournalDecorationCondition,
-  JournalDecorationStyle,
+  DrawableStyle,
   NoteletScope,
+  RampColor,
 } from "./config";
 import type { CalendarDecorationOwner, DecorationOwner } from "./owner";
 
@@ -63,13 +67,13 @@ export function sourceOf(binding: DecorationBinding): DecorationSource {
 }
 
 export interface CellDecorationState {
-  readonly styles: readonly JournalDecorationStyle[];
+  readonly styles: readonly DrawableStyle[];
   readonly names: readonly string[];
 }
 
 export interface Contribution {
   readonly source: DecorationSource;
-  readonly style: JournalDecorationStyle;
+  readonly style: DrawableStyle;
   readonly name?: string;
 }
 
@@ -327,10 +331,14 @@ export class DecorationEngine {
       return value;
     };
 
-    const push = (period: Period, binding: DecorationBinding): void => {
-      const styles = binding.decoration.styles;
+    const push = (
+      period: Period,
+      binding: DecorationBinding,
+      colorOf: (ramp: RampColor) => ColorSettings | null,
+    ): void => {
+      const styles = binding.decoration.styles.flatMap((style) => drawStyle(style, colorOf) ?? []);
       // A decoration that matches but contributes nothing should not make its cell read as
-      // decorated, so a match with zero styles produces no entry rather than an empty bucket.
+      // decorated, so a match with nothing to draw produces no entry rather than an empty bucket.
       if (styles.length === 0) return;
       const key = cellKey(period.kind, period.anchor.toAnchor());
       let bucket = result.get(key);
@@ -350,7 +358,7 @@ export class DecorationEngine {
           // "day"-kind periods, so surfaces that render them simply do not opt in.
           if (period.kind !== "day") continue;
           if (!this.#matchesCalendar(binding.decoration, period)) continue;
-          push(period, binding);
+          push(period, binding, () => null);
         }
         continue;
       }
@@ -376,7 +384,15 @@ export class DecorationEngine {
           (scope) => scopeFor(binding.journalName, canonical, scope),
         );
         if (!matched) continue;
-        push(period, binding);
+        push(period, binding, (ramp) => {
+          const routine = config.routines.find((candidate) => candidate.id === ramp.routineId);
+          if (routine?.kind !== "rating") return null;
+          const note = metadataFor(binding.journalName, canonical).getOrUndefined();
+          if (note === undefined) return null;
+          const recorded = classifyRoutineValue(routine, note.properties);
+          if (recorded.kind !== "recorded" || typeof recorded.value !== "number") return null;
+          return rampColorAt(ramp, routine, recorded.value);
+        });
       }
     }
     return result;

@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { useField } from "vee-validate";
 
-import type { ColorSettings } from "@/decorations";
+import type { DecorationColor } from "@/decorations";
 import { m } from "@/i18n";
-import UiColorSettingsPicker from "@/ui/UiColorSettingsPicker.vue";
 import UiIconSuggest from "@/ui/UiIconSuggest.vue";
 import UiNumberInput from "@/ui/UiNumberInput.vue";
 import UiSettingRow from "@/ui/UiSettingRow.vue";
 
-const { name } = defineProps<{ name: string }>();
+import DecorationColorPicker from "./DecorationColorPicker.vue";
+
+const { name, journalName = undefined } = defineProps<{ name: string; journalName?: string }>();
 const { value: icon } = useField<string>(`${name}.icon`, undefined, { keepValueOnUnmount: true });
 const { value: size } = useField<number>(`${name}.size`, undefined, { keepValueOnUnmount: true });
-const { value: color } = useField<ColorSettings>(`${name}.color`, undefined, { keepValueOnUnmount: true });
+const { value: color } = useField<DecorationColor>(`${name}.color`, undefined, { keepValueOnUnmount: true });
 </script>
 
 <template>
@@ -19,7 +20,7 @@ const { value: color } = useField<ColorSettings>(`${name}.color`, undefined, { k
     <UiIconSuggest v-model="icon" />
   </UiSettingRow>
   <UiSettingRow :name="m.common_label_color()">
-    <UiColorSettingsPicker v-model="color" role="text" />
+    <DecorationColorPicker v-model="color" :journal-name="journalName" role="text" />
   </UiSettingRow>
   <UiSettingRow :name="m.common_label_size()">
     <template #description>{{ m.decoration_style_size_hint({ kind: "icon" }) }}</template>

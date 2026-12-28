@@ -74,7 +74,6 @@ function createDecoration(routine: Routine): void {
       <span class="routine-row__property">{{ routine.frontmatterKey }}</span>
       <span class="routine-row__actions">
         <UiIconButton
-          v-if="routine.kind !== 'rating'"
           :icon="icons.section.decorations"
           :tooltip="m.journal_routine_create_decoration()"
           @click="createDecoration(routine)"

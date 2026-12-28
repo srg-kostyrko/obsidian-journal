@@ -11,7 +11,11 @@ import StyleBorderSide from "./StyleBorderSide.vue";
 import type { BorderSide, JournalDecorationBorder } from "../../config";
 import type { BorderSideName } from "../../resolve-cell";
 
-const { name, side } = defineProps<{ name: string; side: BorderSideName }>();
+const {
+  name,
+  side,
+  journalName = undefined,
+} = defineProps<{ name: string; side: BorderSideName; journalName?: string }>();
 const { value: mode } = useField<JournalDecorationBorder["border"]>(`${name}.border`, undefined, {
   keepValueOnUnmount: true,
 });
@@ -59,5 +63,5 @@ const modeOptions = [
   <UiSettingRow :name="m.decoration_style_border_mode_label()">
     <UiSegmentedControl v-model="modeProxy" :options="modeOptions" />
   </UiSettingRow>
-  <StyleBorderSide :name="`${name}.${mode === 'uniform' ? 'top' : side}`" />
+  <StyleBorderSide :name="`${name}.${mode === 'uniform' ? 'top' : side}`" :journal-name="journalName" />
 </template>

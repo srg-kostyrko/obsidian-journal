@@ -1290,6 +1290,13 @@
   "decoration_condition_tasks_describe_narrowed": "{base}, {conditions}",
   "decoration_condition_title_describe": "titre {op} {value}",
   "decoration_condition_title_value_label": "Valeur du titre",
+  "decoration_color_ramp_highest": "Le plus haut ({point})",
+  "decoration_color_ramp_kind": "Selon la routine",
+  "decoration_color_ramp_lowest": "Le plus bas ({point})",
+  "decoration_color_ramp_middle": "Milieu",
+  "decoration_color_ramp_middle_add": "Ajouter une couleur intermédiaire",
+  "decoration_color_ramp_middle_remove": "Retirer la couleur intermédiaire",
+  "decoration_color_ramp_missing": "Cette routine n’existe plus ou n’est pas une évaluation.",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],

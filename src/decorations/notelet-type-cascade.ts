@@ -1,4 +1,4 @@
-import { cascadeConditions, type CascadeResult, type Outcome } from "./condition-cascade";
+import { cascadeDecorations, type CascadeResult, type Outcome } from "./decoration-cascade";
 
 import type { JournalDecoration, JournalDecorationCondition } from "./config";
 
@@ -38,5 +38,5 @@ export function remapNoteletTypeIds(
   decorations: readonly JournalDecoration[],
   map: (id: string) => string | undefined,
 ): CascadeResult {
-  return cascadeConditions(decorations, (condition) => remapCondition(condition, map));
+  return cascadeDecorations(decorations, (condition) => remapCondition(condition, map));
 }
