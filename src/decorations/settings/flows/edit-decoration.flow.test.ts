@@ -10,6 +10,7 @@ import { Flows, UserAborted } from "@/infrastructure/flows";
 import type { JournalConfig } from "@/journals/config";
 import { journalsCoreModule } from "@/journals/module";
 import { JournalsRepository } from "@/journals/repository";
+import { buildRating } from "@/journals/routines/testing";
 import { customJournal, fixedJournal } from "@/journals/testing";
 import type { ShelfConfig } from "@/shelves/config";
 import { shelvesCoreModule } from "@/shelves/module";
@@ -126,7 +127,7 @@ describe("EditDecorationFlow", () => {
   describe("condition types offered to the modal", () => {
     it("offers a custom journal's write-type condition set", async () => {
       const { harness, flows } = await build({
-        journals: { daily: customJournal("daily", "week", 2, "2024-01-01") },
+        journals: { daily: customJournal("daily", "week", 2, "2024-01-01", { routines: [buildRating()] }) },
       });
       const promise = flows.invoke(EditDecorationFlow, { owner: { kind: "journal", journalName: "daily" } });
       const opened = harness.modals.lastOpen<EditDecorationModalProps, { decoration: JournalDecoration }>();
@@ -134,6 +135,16 @@ describe("EditDecorationFlow", () => {
       await promise;
 
       expect(opened.props.conditionTypes).toEqual(conditionTypeOptions.custom);
+    });
+
+    it("leaves the routine condition out for a journal with no routines", async () => {
+      const { harness, flows } = await build({ journals: { daily: fixedJournal("daily", { type: "day" }) } });
+      const promise = flows.invoke(EditDecorationFlow, { owner: { kind: "journal", journalName: "daily" } });
+      const opened = harness.modals.lastOpen<EditDecorationModalProps, { decoration: JournalDecoration }>();
+      opened.submit({ decoration: sampleDecoration });
+      await promise;
+
+      expect(opened.props.conditionTypes).toEqual(conditionTypeOptions.day.filter((type) => type !== "routine"));
     });
 
     it("offers only calendar condition types for a shelf owner", async () => {

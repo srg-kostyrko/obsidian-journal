@@ -1049,6 +1049,41 @@
   "decoration_condition_property_condition_label": "Умова",
   "decoration_condition_property_describe": "властивість {name} {op} {value}",
   "decoration_condition_property_value_label": "Значення",
+  "decoration_condition_routine_describe": [
+    {
+      "declarations": ["input condition", "input name", "input value"],
+      "selectors": ["condition"],
+      "match": {
+        "condition=recorded": "{name}: значення записано",
+        "condition=not-recorded": "{name}: значення не записано",
+        "condition=done": "{name}: зроблено",
+        "condition=missed": "{name}: пропущено",
+        "condition=eq": "{name}: {value}",
+        "condition=gte": "{name}: не менше {value}",
+        "condition=lte": "{name}: не більше {value}"
+      }
+    }
+  ],
+  "decoration_condition_routine_label": "Трекер",
+  "decoration_condition_routine_missing": "Цей трекер більше не існує.",
+  "decoration_condition_routine_never": "Ця умова не може збігтися з тим, що трекер записує зараз.",
+  "decoration_condition_routine_op_option": [
+    {
+      "declarations": ["input condition"],
+      "selectors": ["condition"],
+      "match": {
+        "condition=recorded": "Записано",
+        "condition=not-recorded": "Не записано",
+        "condition=done": "Зроблено",
+        "condition=missed": "Пропущено",
+        "condition=eq": "Дорівнює",
+        "condition=gte": "Не менше",
+        "condition=lte": "Не більше"
+      }
+    }
+  ],
+  "decoration_condition_routine_unknown": "невідомий трекер",
+  "decoration_condition_routine_value_label": "Значення",
   "decoration_condition_scope_describe": [
     {
       "declarations": ["input base", "input quantifier", "input source", "input types", "input typed"],
@@ -1158,7 +1193,8 @@
         "type=created": "Створені",
         "type=tasks": "Завдання",
         "type=note-size": "Розмір нотатки",
-        "type=has-notelet": "Має піднотатку"
+        "type=has-notelet": "Має піднотатку",
+        "type=routine": "Трекер"
       }
     }
   ],
@@ -1178,7 +1214,8 @@
         "type=created": "Перевірити нотатки, створені в цьому періоді",
         "type=tasks": "Перевірити завдання",
         "type=note-size": "Перевірити розмір нотатки",
-        "type=has-notelet": "Перевірити, чи існує піднотатка"
+        "type=has-notelet": "Перевірити, чи існує піднотатка",
+        "type=routine": "Перевірити трекер"
       }
     }
   ],
@@ -2539,6 +2576,21 @@
   "journal_rename_modal_title": "Перейменувати {name}",
   "journal_routine_add": "Додати трекер",
   "journal_routine_delete": "Видалити трекер",
+  "journal_routine_create_decoration": "Створити оформлення календаря",
+  "journal_routine_delete_alters_decorations": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["count", "countPlural"],
+      "match": {
+        "count=*,countPlural=one": "Залишиться {count} оформлення, але без цього трекера.",
+        "count=*,countPlural=few": "Залишиться {count} оформлення, але без цього трекера.",
+        "count=*,countPlural=many": "Залишиться {count} оформлень, але без цього трекера.",
+        "count=*,countPlural=*": "Залишиться {count} оформлення, але без цього трекера."
+      }
+    }
+  ],
+  "journal_routine_delete_keeps_values": "Значення, уже записані в нотатках, залишаться в них.",
+  "journal_routine_delete_modal_title": "Видалити трекер {name}",
   "journal_routine_edit": "Змінити трекер",
   "journal_routine_kind": "Тип",
   "journal_routine_kind_option": [

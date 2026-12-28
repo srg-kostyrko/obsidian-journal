@@ -4,6 +4,8 @@ import type { Calendar } from "@/calendar";
 import type { JournalDecorationCondition } from "@/decorations";
 import type { NoteletScope } from "@/decorations/config";
 import { formatConjunction, formatDisjunction, getLocale, m } from "@/i18n";
+import type { JournalConfig } from "@/journals/config";
+import type { Routine } from "@/journals/routines/config";
 import { blockedByUnreadable } from "@/tasks/conditions";
 import { describeTagOrHeadingCondition } from "@/tasks/ui/describe-condition";
 
@@ -15,11 +17,29 @@ import {
   type DateConditionDay,
 } from "../../date-condition";
 
+import { routineValueText } from "./routine-value-text";
+
+/** Resolves what a condition stores by id, in the journal that owns the decoration. */
+export interface ConditionNames {
+  readonly typeName?: (id: string) => string | undefined;
+  readonly routine?: (id: string) => Routine | undefined;
+}
+
+export function conditionNamesFor(
+  journal: () => Pick<JournalConfig, "notelets" | "routines"> | undefined,
+): ConditionNames {
+  return {
+    typeName: (id) => journal()?.notelets[id]?.name,
+    routine: (id) => journal()?.routines.find((routine) => routine.id === id),
+  };
+}
+
 export function describeCondition(
   condition: JournalDecorationCondition,
   calendar: Calendar,
-  typeName?: (id: string) => string | undefined,
+  names: ConditionNames = {},
 ): string {
+  const { typeName } = names;
   return match(condition)
     .with({ type: "title" }, (c) =>
       m.decoration_condition_title_describe({
@@ -60,9 +80,9 @@ export function describeCondition(
       }),
     )
     .with({ type: "weekday" }, (c) => {
-      const names = summaryWeekdays(calendar);
+      const weekdayNames = summaryWeekdays(calendar);
       const list = c.weekdays
-        .map((i) => names[i])
+        .map((i) => weekdayNames[i])
         .filter(Boolean)
         .join(", ");
       return m.decoration_condition_weekday_describe({ weekdays: list });
@@ -107,8 +127,16 @@ export function describeCondition(
     })
     .with({ type: "has-notelet" }, (c) => {
       if (c.typeIds.length === 0) return m.decoration_condition_has_notelet_describe_any();
-      const names = c.typeIds.map((id) => typeName?.(id) ?? m.decoration_condition_has_notelet_unknown_type());
-      return m.decoration_condition_has_notelet_describe_types({ types: formatDisjunction(names) });
+      const typeNames = c.typeIds.map((id) => typeName?.(id) ?? m.decoration_condition_has_notelet_unknown_type());
+      return m.decoration_condition_has_notelet_describe_types({ types: formatDisjunction(typeNames) });
+    })
+    .with({ type: "routine" }, (c) => {
+      const routine = names.routine?.(c.routineId);
+      return m.decoration_condition_routine_describe({
+        condition: c.condition,
+        name: routine?.name ?? m.decoration_condition_routine_unknown(),
+        value: "value" in c ? routineValueText(routine, c.value) : "",
+      });
     })
     .exhaustive();
 }

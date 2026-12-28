@@ -27,6 +27,7 @@ export {
   type JournalDecorationNumberPropertyCondition,
   type JournalDecorationOffsetCondition,
   type JournalDecorationPropertyCondition,
+  type JournalDecorationRoutineCondition,
   type JournalDecorationShape,
   type JournalDecorationStringPropertyCondition,
   type JournalDecorationStyle,

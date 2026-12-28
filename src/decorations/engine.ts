@@ -23,6 +23,7 @@ import {
   checkTitle,
   checkWeekday,
 } from "./engine-checks";
+import { checkRoutine } from "./routine-condition";
 
 import type {
   CalendarDecoration,
@@ -225,6 +226,11 @@ export class DecorationEngine {
       )
       .with({ type: "note-size" }, (c) => size().match({ none: () => false, some: (s) => checkNoteSize(c, s) }))
       .with({ type: "has-notelet" }, (c) => checkHasNotelet(c, this.#index.noteletsAt(journal.name, canonical)))
+      .with({ type: "routine" }, (c) => {
+        // Looked up before the note is, so a surface tracks the routine even while no note answers.
+        const routine = journal.routines.find((candidate) => candidate.id === c.routineId);
+        return checkRoutine(c, routine, meta());
+      })
       .exhaustive();
   }
 

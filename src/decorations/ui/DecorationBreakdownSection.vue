@@ -8,7 +8,7 @@ import { JournalsRepository } from "@/journals";
 
 import { decorationName } from "../config";
 import { DecorationsStore } from "../decorations-store";
-import { describeCondition } from "../settings/ui/describe-condition";
+import { conditionNamesFor, describeCondition } from "../settings/ui/describe-condition";
 import { useMarkLimit } from "../use-mark-limit";
 
 import DecorationPreview from "./DecorationPreview.vue";
@@ -107,13 +107,12 @@ function clausesOf(source: DecorationSource): readonly Clause[] {
   const decoration = decorationOf(source);
   if (!decoration) return [];
   const owner = source.owner;
-  const typeName =
-    owner.kind === "journal"
-      ? (id: string) => journals.get(owner.journalName).getOrUndefined()?.notelets[id]?.name
-      : undefined;
+  const names = conditionNamesFor(() =>
+    owner.kind === "journal" ? journals.get(owner.journalName).getOrUndefined() : undefined,
+  );
   return decoration.conditions.map((condition) => ({
     mode: decoration.mode,
-    text: describeCondition(condition, calendar, typeName),
+    text: describeCondition(condition, calendar, names),
   }));
 }
 </script>

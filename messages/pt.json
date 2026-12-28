@@ -1174,6 +1174,41 @@
   "decoration_condition_property_condition_label": "Condição",
   "decoration_condition_property_describe": "propriedade {name} {op} {value}",
   "decoration_condition_property_value_label": "Valor",
+  "decoration_condition_routine_describe": [
+    {
+      "declarations": ["input condition", "input name", "input value"],
+      "selectors": ["condition"],
+      "match": {
+        "condition=recorded": "{name}: valor registrado",
+        "condition=not-recorded": "{name}: nenhum valor registrado",
+        "condition=done": "{name}: feito",
+        "condition=missed": "{name}: perdido",
+        "condition=eq": "{name} é {value}",
+        "condition=gte": "{name} é no mínimo {value}",
+        "condition=lte": "{name} é no máximo {value}"
+      }
+    }
+  ],
+  "decoration_condition_routine_label": "Rotina",
+  "decoration_condition_routine_missing": "Esta rotina não existe mais.",
+  "decoration_condition_routine_never": "Isso nunca pode corresponder ao que a rotina registra agora.",
+  "decoration_condition_routine_op_option": [
+    {
+      "declarations": ["input condition"],
+      "selectors": ["condition"],
+      "match": {
+        "condition=recorded": "Registrado",
+        "condition=not-recorded": "Não registrado",
+        "condition=done": "Feito",
+        "condition=missed": "Perdido",
+        "condition=eq": "É",
+        "condition=gte": "No mínimo",
+        "condition=lte": "No máximo"
+      }
+    }
+  ],
+  "decoration_condition_routine_unknown": "rotina desconhecida",
+  "decoration_condition_routine_value_label": "Valor",
   "decoration_condition_scope_describe": [
     {
       "declarations": ["input base", "input quantifier", "input source", "input types", "input typed"],
@@ -1283,7 +1318,8 @@
         "type=created": "Criadas",
         "type=tasks": "Tarefas",
         "type=note-size": "Tamanho da nota",
-        "type=has-notelet": "Tem nota breve"
+        "type=has-notelet": "Tem nota breve",
+        "type=routine": "Rotina"
       }
     }
   ],
@@ -1303,7 +1339,8 @@
         "type=created": "Verificar notas criadas neste período",
         "type=tasks": "Verificar tarefas",
         "type=note-size": "Verificar o tamanho da nota",
-        "type=has-notelet": "Verificar se existe uma nota breve"
+        "type=has-notelet": "Verificar se existe uma nota breve",
+        "type=routine": "Verificar rotina"
       }
     }
   ],
@@ -2621,6 +2658,19 @@
   "journal_rename_modal_title": "Renomear {name}",
   "journal_routine_add": "Adicionar rotina",
   "journal_routine_delete": "Excluir rotina",
+  "journal_routine_create_decoration": "Criar decoração de calendário",
+  "journal_routine_delete_alters_decorations": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 decoração será mantida, sem esta rotina.",
+        "count=*": "{count} decorações serão mantidas, sem esta rotina."
+      }
+    }
+  ],
+  "journal_routine_delete_keeps_values": "Os valores que já estão nas suas notas permanecem nelas.",
+  "journal_routine_delete_modal_title": "Excluir a rotina {name}",
   "journal_routine_edit": "Editar rotina",
   "journal_routine_kind": "Tipo",
   "journal_routine_kind_option": [

@@ -4,7 +4,7 @@ import { computed, ref } from "vue";
 import { Calendar } from "@/calendar";
 import type { JournalDecoration } from "@/decorations/config";
 import { remapNoteletTypeIds } from "@/decorations/notelet-type-cascade";
-import { describeCondition } from "@/decorations/settings/ui/describe-condition";
+import { conditionNamesFor, describeCondition } from "@/decorations/settings/ui/describe-condition";
 import { formatConjunction, formatDisjunction, m } from "@/i18n";
 import { useService } from "@/infrastructure/di";
 import { useModal } from "@/infrastructure/host/modals";
@@ -37,12 +37,10 @@ const removedDecorations = computed(() => {
   return remapNoteletTypeIds(journal.decorations, (id) => (id === props.typeId ? undefined : id)).removed;
 });
 
-function typeNameOf(id: string): string | undefined {
-  return journalsVM.getJournal(props.journalName).getOrUndefined()?.notelets[id]?.name;
-}
+const names = conditionNamesFor(() => journalsVM.getJournal(props.journalName).getOrUndefined());
 
 function describeDecoration(decoration: JournalDecoration): string {
-  const parts = decoration.conditions.map((condition) => describeCondition(condition, calendar, typeNameOf));
+  const parts = decoration.conditions.map((condition) => describeCondition(condition, calendar, names));
   return decoration.mode === "or" ? formatDisjunction(parts) : formatConjunction(parts);
 }
 

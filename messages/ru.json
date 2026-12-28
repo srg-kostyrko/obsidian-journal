@@ -1196,6 +1196,41 @@
   "decoration_condition_property_condition_label": "Условие",
   "decoration_condition_property_describe": "свойство {name} {op} {value}",
   "decoration_condition_property_value_label": "Значение",
+  "decoration_condition_routine_describe": [
+    {
+      "declarations": ["input condition", "input name", "input value"],
+      "selectors": ["condition"],
+      "match": {
+        "condition=recorded": "{name}: значение записано",
+        "condition=not-recorded": "{name}: значение не записано",
+        "condition=done": "{name}: сделано",
+        "condition=missed": "{name}: пропущено",
+        "condition=eq": "{name}: {value}",
+        "condition=gte": "{name}: не меньше {value}",
+        "condition=lte": "{name}: не больше {value}"
+      }
+    }
+  ],
+  "decoration_condition_routine_label": "Трекер",
+  "decoration_condition_routine_missing": "Этот трекер больше не существует.",
+  "decoration_condition_routine_never": "Это условие не может совпасть с тем, что трекер записывает сейчас.",
+  "decoration_condition_routine_op_option": [
+    {
+      "declarations": ["input condition"],
+      "selectors": ["condition"],
+      "match": {
+        "condition=recorded": "Записано",
+        "condition=not-recorded": "Не записано",
+        "condition=done": "Сделано",
+        "condition=missed": "Пропущено",
+        "condition=eq": "Равно",
+        "condition=gte": "Не меньше",
+        "condition=lte": "Не больше"
+      }
+    }
+  ],
+  "decoration_condition_routine_unknown": "неизвестный трекер",
+  "decoration_condition_routine_value_label": "Значение",
   "decoration_condition_scope_describe": [
     {
       "declarations": ["input base", "input quantifier", "input source", "input types", "input typed"],
@@ -1305,7 +1340,8 @@
         "type=created": "Созданные",
         "type=tasks": "Задачи",
         "type=note-size": "Размер заметки",
-        "type=has-notelet": "Есть подзаметка"
+        "type=has-notelet": "Есть подзаметка",
+        "type=routine": "Трекер"
       }
     }
   ],
@@ -1325,7 +1361,8 @@
         "type=created": "Проверить заметки, созданные в этом периоде",
         "type=tasks": "Проверить задачи",
         "type=note-size": "Проверить размер заметки",
-        "type=has-notelet": "Проверить, существует ли подзаметка"
+        "type=has-notelet": "Проверить, существует ли подзаметка",
+        "type=routine": "Проверить трекер"
       }
     }
   ],
@@ -2694,6 +2731,21 @@
   "journal_rename_modal_title": "Переименовать {name}",
   "journal_routine_add": "Добавить трекер",
   "journal_routine_delete": "Удалить трекер",
+  "journal_routine_create_decoration": "Создать оформление календаря",
+  "journal_routine_delete_alters_decorations": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["count", "countPlural"],
+      "match": {
+        "count=*,countPlural=one": "Останется {count} оформление, но без этого трекера.",
+        "count=*,countPlural=few": "Останется {count} оформления, но без этого трекера.",
+        "count=*,countPlural=many": "Останется {count} оформлений, но без этого трекера.",
+        "count=*,countPlural=*": "Останется {count} оформления, но без этого трекера."
+      }
+    }
+  ],
+  "journal_routine_delete_keeps_values": "Значения, уже записанные в заметках, останутся в них.",
+  "journal_routine_delete_modal_title": "Удалить трекер {name}",
   "journal_routine_edit": "Изменить трекер",
   "journal_routine_kind": "Тип",
   "journal_routine_kind_option": [

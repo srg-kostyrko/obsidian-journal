@@ -279,6 +279,21 @@ const createdCondition = v.object({
 });
 const tasksCondition = v.object({ type: v.literal("tasks"), ...taskQuestionSchema.entries });
 
+// An opaque id for the same reason as typeIds above.
+const routineRef = v.pipe(v.string(), v.minLength(1));
+const routineStateCondition = v.object({
+  type: v.literal("routine"),
+  routineId: routineRef,
+  condition: v.picklist(["recorded", "not-recorded", "done", "missed"]),
+});
+const routineComparisonCondition = v.object({
+  type: v.literal("routine"),
+  routineId: routineRef,
+  condition: v.picklist(["eq", "gte", "lte"]),
+  value: v.number(),
+});
+const routineCondition = v.union([routineStateCondition, routineComparisonCondition]);
+
 const hasNoteletCondition = v.object({
   type: v.literal("has-notelet"),
   typeIds: noteletScopeEntries.typeIds,
@@ -297,6 +312,7 @@ export const decorationConditionSchema = v.union([
   tasksCondition,
   noteSizeCondition,
   hasNoteletCondition,
+  routineCondition,
 ]);
 export type JournalDecorationCondition = v.InferOutput<typeof decorationConditionSchema>;
 
@@ -330,6 +346,7 @@ export type JournalDecorationOffsetCondition = v.InferOutput<typeof offsetCondit
 export type JournalDecorationNoteSizeCondition = v.InferOutput<typeof noteSizeCondition>;
 export type JournalDecorationTasksCondition = v.InferOutput<typeof tasksCondition>;
 export type JournalDecorationHasNoteletCondition = v.InferOutput<typeof hasNoteletCondition>;
+export type JournalDecorationRoutineCondition = v.InferOutput<typeof routineCondition>;
 
 export const decorationSchema = v.object({
   mode: decorationMode,

@@ -16,40 +16,16 @@ import { EnsureJournalEntryFlow } from "../flows/ensure-journal-entry.flow";
 import { JournalsIndex } from "../journals-index";
 import { TimelineService } from "../timeline";
 
+import { classifyRoutineValue, type RecordableValue, type RoutineValue } from "./classify";
+
 import type { Routine } from "./config";
 
-export type RecordableValue = number | "done" | "missed";
+export { classifyRoutineValue, type RecordableValue, type RoutineValue } from "./classify";
 
 export interface RoutineTarget {
   readonly journalName: string;
   readonly anchor: AnchorString;
   readonly path?: VaultPath;
-}
-
-export type RoutineValue =
-  { kind: "absent" } | { kind: "recorded"; value: RecordableValue } | { kind: "invalid"; raw: unknown };
-
-// No coercion: a stored "4" under a rating is someone else's data, shown as it is.
-export function classifyRoutineValue(routine: Routine, properties: Readonly<Record<string, unknown>>): RoutineValue {
-  if (!Object.hasOwn(properties, routine.frontmatterKey)) return { kind: "absent" };
-  const raw = properties[routine.frontmatterKey];
-  switch (routine.kind) {
-    case "rating": {
-      if (typeof raw === "number" && Number.isSafeInteger(raw) && raw >= routine.start && raw <= routine.end) {
-        return { kind: "recorded", value: raw };
-      }
-      break;
-    }
-    case "check": {
-      if (raw === "done" || raw === "missed") return { kind: "recorded", value: raw };
-      break;
-    }
-    case "number": {
-      if (typeof raw === "number" && Number.isFinite(raw)) return { kind: "recorded", value: raw };
-      break;
-    }
-  }
-  return { kind: "invalid", raw };
 }
 
 export class RoutineValueService {

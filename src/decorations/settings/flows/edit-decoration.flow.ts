@@ -34,7 +34,8 @@ export class EditDecorationFlow implements Flow<EditDecorationParameters, EditDe
   #conditionTypes(owner: DecorationOwner): readonly JournalDecorationCondition["type"][] {
     if (owner.kind !== "journal") return CALENDAR_CONDITION_TYPES;
     return this.#journals.get(owner.journalName).match({
-      some: (config) => conditionTypeOptions[config.write.type],
+      some: (config) =>
+        conditionTypeOptions[config.write.type].filter((type) => type !== "routine" || config.routines.length > 0),
       none: () => CALENDAR_CONDITION_TYPES,
     });
   }

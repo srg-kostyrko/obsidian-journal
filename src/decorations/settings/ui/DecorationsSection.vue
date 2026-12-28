@@ -28,7 +28,7 @@ import { decorationBreakdownModal } from "../../ui/modals";
 import { DeleteDecorationFlow } from "../flows/delete-decoration.flow";
 import { EditDecorationFlow } from "../flows/edit-decoration.flow";
 
-import { describeCondition } from "./describe-condition";
+import { conditionNamesFor, describeCondition } from "./describe-condition";
 
 const { owner } = defineProps<{ owner: DecorationOwner }>();
 
@@ -39,9 +39,9 @@ const matches = useService(DecorationMatchService);
 const modals = useModalService();
 const journals = useService(JournalsRepository);
 
-function typeName(id: string): string | undefined {
-  return owner.kind === "journal" ? journals.get(owner.journalName).getOrUndefined()?.notelets[id]?.name : undefined;
-}
+const names = conditionNamesFor(() =>
+  owner.kind === "journal" ? journals.get(owner.journalName).getOrUndefined() : undefined,
+);
 
 const decorations = computed<readonly JournalDecoration[]>(() => store.list(owner));
 
@@ -143,7 +143,7 @@ function remove(index: number): void {
           <span>{{ m.decoration_describe_when() }}</span>
           <template v-for="(condition, i) of decoration.conditions" :key="i">
             <span v-if="i > 0" class="mode-word">{{ m.decoration_describe_mode({ kind: decoration.mode }) }}</span>
-            <span>{{ describeCondition(condition, calendar, typeName) }}</span>
+            <span>{{ describeCondition(condition, calendar, names) }}</span>
           </template>
         </div>
         <div v-if="badgeTexts[index]" class="row-badge">{{ badgeTexts[index] }}</div>

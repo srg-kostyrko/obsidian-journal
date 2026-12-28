@@ -12,6 +12,7 @@ import ConditionLinked from "./ConditionLinked.vue";
 import ConditionNoteSize from "./ConditionNoteSize.vue";
 import ConditionOffset from "./ConditionOffset.vue";
 import ConditionProperty from "./ConditionProperty.vue";
+import ConditionRoutine from "./ConditionRoutine.vue";
 import ConditionTag from "./ConditionTag.vue";
 import ConditionTasks from "./ConditionTasks.vue";
 import ConditionTitle from "./ConditionTitle.vue";
@@ -38,11 +39,13 @@ const leaf = computed<Component>(() =>
     .with("linked", () => ConditionLinked)
     .with("created", () => ConditionCreated)
     .with("tasks", () => ConditionTasks)
+    .with("routine", () => ConditionRoutine)
     .exhaustive(),
 );
 
 const leafProps = computed<Record<string, unknown>>(() => {
-  if (props.condition.type === "has-notelet") return { name: props.name, journalName: props.journalName };
+  if (props.condition.type === "has-notelet" || props.condition.type === "routine")
+    return { name: props.name, journalName: props.journalName };
   if (props.condition.type === "tag" || props.condition.type === "property")
     return { name: props.name, journalName: props.journalName, withNoteletScope: props.withNoteletScope };
   return { name: props.name };
