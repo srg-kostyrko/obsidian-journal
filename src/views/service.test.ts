@@ -102,6 +102,11 @@ function buttonFor(type: string, journal: string) {
   };
 }
 
+function partlyUnreadableButton(journal: string) {
+  const item = buttonFor("current", journal);
+  return { ...item, config: { ...item.config, label: 42, addedLater: true } };
+}
+
 describe("ViewsService", () => {
   describe("shelf reference maintenance", () => {
     it("follows a renamed shelf so the view stays scoped to it", async () => {
@@ -212,6 +217,19 @@ describe("ViewsService", () => {
       );
       emitRename();
       expect(configOf()).toEqual({ items: [...others, buttonFor("current", "Diary")] });
+    });
+
+    it("changes nothing in a button's config but the journal", async () => {
+      const { emitRename, configOf } = await buildWithBlock({ items: [partlyUnreadableButton("Daily")] }, "toolbar");
+      emitRename();
+      expect(configOf()).toEqual({ items: [partlyUnreadableButton("Diary")] });
+    });
+
+    it("changes nothing in a block's config but the journal", async () => {
+      const rest = { window: "fortnight", addedLater: true };
+      const { emitRename, configOf } = await buildWithBlock({ ...rest, journals: ["Daily"] }, "notelets");
+      emitRename();
+      expect(configOf()).toEqual({ ...rest, journals: ["Diary"] });
     });
 
     it("does not write a toolbar whose buttons name no renamed journal", async () => {

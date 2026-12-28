@@ -8,7 +8,7 @@ import { JournalsEventsToken } from "@/journals/tokens";
 import { ShelvesEventsToken } from "@/shelves";
 
 import { ToolbarItemsService } from "./blocks/toolbar/toolbar-items-service";
-import { readBlockConfig } from "./define-view-block";
+import { renameJournalInConfig } from "./define-view-block";
 import {
   type InvalidToolbarItemConfigError,
   InvalidViewBlockConfigError,
@@ -59,12 +59,10 @@ export class ViewsService {
           if (renamed !== block) changed = true;
           return renamed;
         }
-        const read = readBlockConfig(definition, block.config);
-        if (!read) return block;
-        const renamed = definition.renameJournal(read.value, oldName, newName);
-        if (JSON.stringify(renamed) === JSON.stringify(read.value)) return block;
+        const config = renameJournalInConfig(definition, block.config, oldName, newName);
+        if (!config) return block;
         changed = true;
-        return { ...block, config: renamed as Record<string, unknown> };
+        return { ...block, config };
       });
       if (!changed) continue;
       this.#persistBlocks(view.id, blocks).tapErr((error) => {

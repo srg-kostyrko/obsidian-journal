@@ -7,6 +7,7 @@ import { Err, Ok, Option, type Result } from "@/infrastructure/result";
 import { defaultsFrom, repairValue } from "@/settings/repair";
 
 import { readToolbarItemConfig, type ToolbarItemDefinition } from "../../define-toolbar-item";
+import { renameJournalInConfig } from "../../define-view-block";
 import { InvalidToolbarItemConfigError, UnknownToolbarItemKeyError } from "../../errors";
 import { ToolbarItemDefinitionToken } from "../../tokens";
 
@@ -72,10 +73,13 @@ export class ToolbarItemsService {
       const item = parsed.output;
       const definition = this.#items.get(item.key);
       if (!definition?.renameJournal) return raw;
-      const read = readToolbarItemConfig(definition, item.config);
-      if (!read) return raw;
-      const config = definition.renameJournal(read.value, oldName, newName);
-      if (config === read.value) return raw;
+      const config = renameJournalInConfig(
+        { ...definition, defaultConfig: definition.defaultConfig() },
+        item.config,
+        oldName,
+        newName,
+      );
+      if (!config) return raw;
       changed = true;
       return { ...item, config };
     });
