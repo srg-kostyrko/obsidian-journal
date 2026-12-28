@@ -71,12 +71,7 @@ export function readBlockConfig<TConfig>(
   return repairValue(definition.schema, cloneFnJSON(config), defaultsFrom(definition.defaultConfig));
 }
 
-/**
- * Follows a journal rename in a stored config; undefined when it does not name the journal.
- *
- * Only the fields the rename touched are taken from the parsed config. The rest stay as stored: the
- * user is not looking at this block, so a repair or an unknown field must not be settled for them.
- */
+/** Follows a journal rename in a stored config; undefined when it does not name the journal. */
 export function renameJournalInConfig<TConfig>(
   definition: Pick<ViewBlockDefinitionInput<TConfig>, "schema" | "defaultConfig" | "renameJournal">,
   stored: Record<string, unknown>,
@@ -87,6 +82,8 @@ export function renameJournalInConfig<TConfig>(
   if (!read) return undefined;
   const before = read.value as Record<string, unknown>;
   const after = definition.renameJournal?.(read.value, oldName, newName) as Record<string, unknown>;
+  // The rest stays as stored: the user is not looking at this block, so a repair or an unknown field
+  // must not be settled for them.
   const touched = Object.entries(after).filter(
     ([field, value]) => JSON.stringify(value) !== JSON.stringify(before[field]),
   );
