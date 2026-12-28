@@ -71,7 +71,9 @@ In a calendar grid, clicking a cell opens that period's note, creating it if nee
 selected date without opening anything, **Shift**+click a day. The keyboard works too: arrow keys move
 between cells, Home and End go to the start and end of a row, Enter or Space opens, and Shift+Enter or
 Shift+Space selects. Only day cells select; week numbers and month, quarter and year headings always
-open.
+open. Right-clicking a cell of a journal with [routines](/routines) offers **Record…**, which records
+them without opening the note. See
+[Recording from a calendar](/routines#recording-from-a-calendar).
 
 ## Blocks {#blocks}
 

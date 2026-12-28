@@ -3,8 +3,9 @@
 A routine is a value a journal keeps about each period once its note exists: a mood rating, a "went
 to the gym" check, the hours you slept. Each routine is stored as a property in the period note's
 frontmatter. Unlike a [question](/questions), a routine is never asked when the note is created: you
-record it afterwards, from the note itself, with the [`journal-routines` block](#recording-a-routine), or
-from a view with the [Routines view block](#recording-from-a-view).
+record it afterwards, from the note itself with the [`journal-routines` block](#recording-a-routine), from
+a view with the [Routines view block](#recording-from-a-view), or
+[from a calendar cell or by command](#recording-from-a-calendar).
 
 Routines live in the **Routines** section of a journal's settings page, below **Questions**. Each
 row shows the routine's name, its kind and its property name.
@@ -78,6 +79,31 @@ confirmation if it is on, its questions and its templates all apply, and the val
 note exists. Cancelling the creation saves nothing. While the note is being created the rows do not
 respond. Outside the journal's timeline a note cannot be created,
 so the rows are read-only there.
+
+### Recording from a calendar or by command {#recording-from-a-calendar}
+
+Right-click a period and choose **Record…** to open its routines in a dialog, without opening the
+note. The item is on:
+
+- the cells of a calendar, in a [view](/views) or a [timeline block](/reference/code-blocks), week
+  numbers and month, quarter and year headings included;
+- a toolbar's [period buttons](/views#toolbar);
+- the segments of a [navigation block](/navigation-blocks) and the rows of a
+  [custom intervals list](/views#custom-intervals), for the period the segment links to.
+
+**Record…** covers the journals the cell opens. A day cell offers the routines of your daily journals
+and a week number those of your weekly ones, so a weekly routine is not recorded from a day. When
+several journals share the cell, each gets a group of its own. The item is missing when none of those
+journals has a routine, and when the period has no note and lies outside the journal's timeline.
+
+The **Record routines** command opens the same dialog for the note you have open. When that is not a
+journal's period note, or its journal has no routines, it opens today's routines instead: every
+journal that has any, on every shelf, each for its own period containing today.
+
+The dialog stays open while you record one routine after another; each value is saved as you choose
+it. A period with no note gets one when you choose its first value, through the same confirmation,
+questions and templates as in a view, and the note is not opened. Press Escape to close an open row,
+and again to close the dialog.
 
 ## Adding a routine
 
