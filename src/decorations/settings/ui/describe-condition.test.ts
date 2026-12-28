@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { Calendar } from "@/calendar";
 import { formatDisjunction, m } from "@/i18n";
+import { buildCheck, buildNumber, buildRating } from "@/journals/routines/testing";
 import { describeTagOrHeadingCondition, type TagOrHeadingCondition } from "@/tasks/ui/describe-condition";
 
 import { buildCondition } from "../../testing";
@@ -348,7 +349,7 @@ describe("describeCondition", () => {
           typeIds: ["nt_a", "nt_b"],
         },
         calendar,
-        resolveTypeName,
+        { typeName: resolveTypeName },
       );
       expect(out).toBe(
         `${m.decoration_condition_property_describe({ name: "mood", op: m.decoration_string_op_label({ op: "eq" }), value: "calm" })} — all notelets (Meeting or 1o1)`,
@@ -369,31 +370,25 @@ describe("describeCondition", () => {
 
     it("reads all over the note alone as the plain condition", () => {
       expect(
-        describeCondition(
-          tagCondition({ source: "note", quantifier: "all", typeIds: ["nt_a"] }),
-          calendar,
-          resolveTypeName,
-        ),
+        describeCondition(tagCondition({ source: "note", quantifier: "all", typeIds: ["nt_a"] }), calendar, {
+          typeName: resolveTypeName,
+        }),
       ).toBe(base);
     });
 
     it("ignores stored types while source is note", () => {
       expect(
-        describeCondition(
-          tagCondition({ source: "note", quantifier: "none", typeIds: ["nt_a"] }),
-          calendar,
-          resolveTypeName,
-        ),
+        describeCondition(tagCondition({ source: "note", quantifier: "none", typeIds: ["nt_a"] }), calendar, {
+          typeName: resolveTypeName,
+        }),
       ).toBe(`${base} — not in the note`);
     });
 
     it("falls back for an unknown type id", () => {
       expect(
-        describeCondition(
-          tagCondition({ source: "both", quantifier: "any", typeIds: ["nt_gone"] }),
-          calendar,
-          () => undefined,
-        ),
+        describeCondition(tagCondition({ source: "both", quantifier: "any", typeIds: ["nt_gone"] }), calendar, {
+          typeName: () => undefined,
+        }),
       ).toBe(`${base} — the note or any notelet (unknown type)`);
     });
   });
@@ -404,20 +399,44 @@ describe("describeCondition", () => {
     });
 
     it("names the configured types", () => {
-      expect(describeCondition({ type: "has-notelet", typeIds: ["nt_a", "nt_b"] }, calendar, resolveTypeName)).toBe(
-        "a notelet of type Meeting or 1o1 exists",
-      );
+      expect(
+        describeCondition({ type: "has-notelet", typeIds: ["nt_a", "nt_b"] }, calendar, { typeName: resolveTypeName }),
+      ).toBe("a notelet of type Meeting or 1o1 exists");
     });
 
     it("falls back for an id the journal no longer defines", () => {
-      expect(describeCondition({ type: "has-notelet", typeIds: ["nt_gone"] }, calendar, () => undefined)).toBe(
-        "a notelet of type unknown type exists",
-      );
+      expect(
+        describeCondition({ type: "has-notelet", typeIds: ["nt_gone"] }, calendar, { typeName: () => undefined }),
+      ).toBe("a notelet of type unknown type exists");
     });
 
     it("falls back when no resolver is supplied", () => {
       expect(describeCondition({ type: "has-notelet", typeIds: ["nt_a"] }, calendar)).toBe(
         "a notelet of type unknown type exists",
+      );
+    });
+  });
+
+  describe("routine", () => {
+    const labeled = buildRating({ labels: { "4": "🙂" } });
+
+    it.each([
+      [labeled, { condition: "gte", value: 4 }, "Mood is at least 4 (🙂)"],
+      [labeled, { condition: "lte", value: 3 }, "Mood is at most 3"],
+      [labeled, { condition: "recorded" }, "Mood is recorded"],
+      [labeled, { condition: "not-recorded" }, "Mood is not recorded"],
+      [buildNumber(), { condition: "eq", value: 8 }, "Water is 8 glasses"],
+      [buildNumber({ unit: "" }), { condition: "eq", value: 8 }, "Water is 8"],
+      [buildCheck(), { condition: "missed" }, "Gym is missed"],
+      [undefined, { condition: "gte", value: 4 }, "unknown routine is at least 4"],
+    ] as const)("reads %o with %o as %s", (routine, rest, expected) => {
+      const names = { routine: (id: string) => (id === "r1" ? routine : undefined) };
+      expect(describeCondition({ type: "routine", routineId: "r1", ...rest }, calendar, names)).toBe(expected);
+    });
+
+    it("falls back when no resolver is supplied", () => {
+      expect(describeCondition({ type: "routine", routineId: "r1", condition: "recorded" }, calendar)).toBe(
+        "unknown routine is recorded",
       );
     });
   });

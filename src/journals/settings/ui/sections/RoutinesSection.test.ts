@@ -2,6 +2,8 @@ import userEvent from "@testing-library/user-event";
 import { screen, waitFor } from "@testing-library/vue";
 import { describe, expect, it, vi } from "vitest";
 
+import { decorationForRoutine } from "@/decorations/routine-decoration";
+import { EditDecorationFlow } from "@/decorations/settings/flows/edit-decoration.flow";
 import { m } from "@/i18n";
 import { Flows } from "@/infrastructure/flows";
 import type { VaultPath } from "@/infrastructure/host";
@@ -12,7 +14,9 @@ import type { Routine, RoutineId } from "@/journals/routines/config";
 import { fixedJournal } from "@/journals/testing";
 import { testContainer, type TestHarness } from "@/testing";
 
+import { DeleteRoutineFlow } from "../../flows/delete-routine.flow";
 import { EditRoutineFlow } from "../../flows/edit-routine.flow";
+import { journalsSettingsCoreModule } from "../../module";
 
 import RoutinesSection from "./RoutinesSection.vue";
 
@@ -33,7 +37,7 @@ function routinesOf(harness: TestHarness): readonly Routine[] {
 
 async function mountWith(routines: Routine[]): Promise<TestHarness> {
   const harness = await testContainer({
-    modules: [journalsCoreModule],
+    modules: [journalsCoreModule, journalsSettingsCoreModule],
     data: { journals: { daily: fixedJournal("daily", { type: "day" }, { routines }) } },
   });
   harness.render(RoutinesSection, { props: { journalName: "daily" } });
@@ -94,5 +98,30 @@ describe("RoutinesSection", () => {
       expect(routinesOf(harness).map((r) => r.id)).toEqual([slept.id]);
     });
     expect(harness.host.files.get(path)?.frontmatter).toEqual({ journal: "daily", mood: 4 });
+  });
+
+  it("deletes through the flow, which asks when decorations use the routine", async () => {
+    const harness = await mountWith([mood, slept]);
+    const invoke = vi.spyOn(harness.resolve(Flows), "invoke").mockReturnValue(AsyncResult.ok(undefined));
+    await userEvent.click(screen.getByText(m.journal_routine_section_title()));
+
+    await userEvent.click(screen.getAllByLabelText(m.journal_routine_delete())[1]);
+
+    expect(invoke).toHaveBeenCalledWith(DeleteRoutineFlow, { journalName: "daily", routineId: slept.id });
+  });
+
+  it("opens a filled-in decoration for a routine that is not a rating", async () => {
+    const harness = await mountWith([mood, slept]);
+    const invoke = vi.spyOn(harness.resolve(Flows), "invoke").mockReturnValue(AsyncResult.ok(undefined));
+    await userEvent.click(screen.getByText(m.journal_routine_section_title()));
+
+    const buttons = screen.getAllByLabelText(m.journal_routine_create_decoration());
+    expect(buttons).toHaveLength(1);
+    await userEvent.click(buttons[0]);
+
+    expect(invoke).toHaveBeenCalledWith(EditDecorationFlow, {
+      owner: { kind: "journal", journalName: "daily" },
+      draft: decorationForRoutine(slept),
+    });
   });
 });

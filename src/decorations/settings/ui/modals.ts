@@ -7,6 +7,7 @@ import EditDecorationModal from "./EditDecorationModal.vue";
 
 export interface EditDecorationModalProps {
   decoration?: JournalDecoration;
+  draft?: JournalDecoration;
   conditionTypes: readonly JournalDecorationCondition["type"][];
   journalName?: string;
 }

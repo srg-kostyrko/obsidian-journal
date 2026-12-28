@@ -4,7 +4,7 @@ defineProps<{
   disabled?: boolean;
   min?: number;
   max?: number;
-  step?: number;
+  step?: number | "any";
   narrow?: boolean;
 }>();
 

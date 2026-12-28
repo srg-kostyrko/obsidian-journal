@@ -91,5 +91,6 @@ export function defaultCondition(type: JournalDecorationCondition["type"]): Jour
     }))
     .with("note-size", () => ({ type: "note-size", unit: "words", condition: "gt", value: 0 }))
     .with("has-notelet", () => ({ type: "has-notelet" as const, typeIds: [] }))
+    .with("routine", () => ({ type: "routine", routineId: "", condition: "recorded" }))
     .exhaustive();
 }

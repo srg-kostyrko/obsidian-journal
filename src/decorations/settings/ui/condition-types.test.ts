@@ -21,6 +21,16 @@ describe("conditionTypeOptions", () => {
   });
 });
 
+describe("routine condition type", () => {
+  it("is offered right after property for every write type, may repeat, and is not in calendar scope", () => {
+    for (const types of Object.values(conditionTypeOptions)) {
+      expect(types.indexOf("routine")).toBe(types.indexOf("property") + 1);
+    }
+    expect(CALENDAR_CONDITION_TYPES).not.toContain("routine");
+    expect(SINGLETON_CONDITION_TYPES.has("routine")).toBe(false);
+  });
+});
+
 describe("linked condition type", () => {
   it("linked is offered for every write type and not in calendar scope", () => {
     for (const types of Object.values(conditionTypeOptions)) {

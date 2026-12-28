@@ -1162,6 +1162,41 @@
   "decoration_condition_property_condition_label": "Condition",
   "decoration_condition_property_describe": "propriété {name} {op} {value}",
   "decoration_condition_property_value_label": "Valeur",
+  "decoration_condition_routine_describe": [
+    {
+      "declarations": ["input condition", "input name", "input value"],
+      "selectors": ["condition"],
+      "match": {
+        "condition=recorded": "la routine {name} a une valeur",
+        "condition=not-recorded": "la routine {name} n’a pas de valeur",
+        "condition=done": "la routine {name} est faite",
+        "condition=missed": "la routine {name} est manquée",
+        "condition=eq": "{name} vaut {value}",
+        "condition=gte": "{name} vaut au moins {value}",
+        "condition=lte": "{name} vaut au plus {value}"
+      }
+    }
+  ],
+  "decoration_condition_routine_label": "Routine",
+  "decoration_condition_routine_missing": "Cette routine n’existe plus.",
+  "decoration_condition_routine_never": "Cela ne peut jamais correspondre à ce que la routine enregistre désormais.",
+  "decoration_condition_routine_op_option": [
+    {
+      "declarations": ["input condition"],
+      "selectors": ["condition"],
+      "match": {
+        "condition=recorded": "Enregistrée",
+        "condition=not-recorded": "Non enregistrée",
+        "condition=done": "Fait",
+        "condition=missed": "Manqué",
+        "condition=eq": "Égale à",
+        "condition=gte": "Au moins",
+        "condition=lte": "Au plus"
+      }
+    }
+  ],
+  "decoration_condition_routine_unknown": "routine inconnue",
+  "decoration_condition_routine_value_label": "Valeur",
   "decoration_condition_scope_describe": [
     {
       "declarations": ["input base", "input quantifier", "input source", "input types", "input typed"],
@@ -1271,7 +1306,8 @@
         "type=created": "Créées",
         "type=tasks": "Tâches",
         "type=note-size": "Taille de la note",
-        "type=has-notelet": "A une note brève"
+        "type=has-notelet": "A une note brève",
+        "type=routine": "Routine"
       }
     }
   ],
@@ -1291,7 +1327,8 @@
         "type=created": "Vérifier les notes créées pendant cette période",
         "type=tasks": "Vérifier les tâches",
         "type=note-size": "Vérifier la taille de la note",
-        "type=has-notelet": "Vérifier si une note brève existe"
+        "type=has-notelet": "Vérifier si une note brève existe",
+        "type=routine": "Vérifier une routine"
       }
     }
   ],
@@ -2612,6 +2649,29 @@
   "journal_rename_modal_title": "Renommer {name}",
   "journal_routine_add": "Ajouter une routine",
   "journal_routine_delete": "Supprimer la routine",
+  "journal_routine_create_decoration": "Créer une décoration de calendrier",
+  "journal_routine_delete_alters_decorations": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["count", "countPlural"],
+      "match": {
+        "count=*,countPlural=one": "{count} décoration sera conservée, sans cette routine.",
+        "count=*,countPlural=*": "{count} décorations seront conservées, sans cette routine."
+      }
+    }
+  ],
+  "journal_routine_delete_keeps_values": "Les valeurs déjà présentes dans vos notes y restent.",
+  "journal_routine_delete_modal_title": "Supprimer la routine {name}",
+  "journal_routine_delete_removes_decorations": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["count", "countPlural"],
+      "match": {
+        "count=*,countPlural=one": "{count} décoration sera supprimée :",
+        "count=*,countPlural=*": "{count} décorations seront supprimées :"
+      }
+    }
+  ],
   "journal_routine_edit": "Modifier la routine",
   "journal_routine_kind": "Type",
   "journal_routine_kind_option": [

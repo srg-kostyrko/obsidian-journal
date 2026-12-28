@@ -5,7 +5,7 @@ import { computed } from "vue";
 import type { NoteletScope } from "@/decorations/config";
 import { m } from "@/i18n";
 import { useService } from "@/infrastructure/di";
-import { JournalsRepository } from "@/journals";
+import { JournalsRepository } from "@/journals/repository";
 import UiDropdown from "@/ui/UiDropdown.vue";
 import UiToggleGroup from "@/ui/UiToggleGroup.vue";
 

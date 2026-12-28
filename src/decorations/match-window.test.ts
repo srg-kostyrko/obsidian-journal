@@ -43,6 +43,11 @@ describe("fixedWindow", () => {
 });
 
 describe("needsNotes", () => {
+  it("treats a routine condition as needing notes", () => {
+    const decoration = buildDecoration({ conditions: [buildCondition("routine", { routineId: "r1" })] });
+    expect(needsNotes(decoration)).toBe(true);
+  });
+
   it("treats an and-decoration with one note-based condition as needing notes", () => {
     const decoration = buildDecoration({
       mode: "and",

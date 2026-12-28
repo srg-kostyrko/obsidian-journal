@@ -8,6 +8,7 @@ import { m } from "@/i18n";
 import type { TypeId } from "@/journals";
 import type { JournalConfig } from "@/journals/config";
 import { journalsCoreModule } from "@/journals/module";
+import { buildRating } from "@/journals/routines/testing";
 import { buildNoteletType, fixedJournal } from "@/journals/testing";
 import { shelvesCoreModule } from "@/shelves/module";
 import { testContainer, type TestHarness } from "@/testing";
@@ -60,6 +61,7 @@ async function mountSection(options: {
   journalDecorations?: readonly JournalDecoration[];
   globalDecorations?: readonly CalendarDecoration[];
   notelets?: JournalConfig["notelets"];
+  routines?: JournalConfig["routines"];
   contributions: readonly Contribution[];
 }): Promise<void> {
   const harness = await buildHarness({
@@ -67,7 +69,11 @@ async function mountSection(options: {
       daily: fixedJournal(
         "daily",
         { type: "day" },
-        { decorations: [...(options.journalDecorations ?? [])], notelets: options.notelets ?? {} },
+        {
+          decorations: [...(options.journalDecorations ?? [])],
+          notelets: options.notelets ?? {},
+          routines: options.routines ?? [],
+        },
       ),
     },
     globalDecorations: options.globalDecorations,
@@ -212,6 +218,25 @@ describe("DecorationBreakdownSection", () => {
     });
 
     expect(screen.getByText(m.decoration_condition_has_notelet_describe_types({ types: "One on One" }))).toBeTruthy();
+  });
+
+  it("describes a routine condition by the routine's name", async () => {
+    await mountSection({
+      journalDecorations: [
+        buildDecoration({
+          conditions: [buildCondition("routine", { routineId: "mood-id" })],
+          styles: [buildStyle("background")],
+        }),
+      ],
+      routines: [buildRating()],
+      contributions: [
+        { source: { owner: { kind: "journal", journalName: "daily" }, index: 0 }, style: buildStyle("background") },
+      ],
+    });
+
+    expect(
+      screen.getByText(m.decoration_condition_routine_describe({ condition: "recorded", name: "Mood", value: "" })),
+    ).toBeTruthy();
   });
 
   describe("name", () => {

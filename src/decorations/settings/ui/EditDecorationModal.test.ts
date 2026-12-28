@@ -1,11 +1,13 @@
 import userEvent from "@testing-library/user-event";
-import { screen, waitFor } from "@testing-library/vue";
+import { screen, waitFor, within } from "@testing-library/vue";
 import { describe, expect, it } from "vitest";
 
 import type { JournalDecoration, JournalDecorationCondition } from "@/decorations";
 import { m } from "@/i18n";
 import type { TypeId } from "@/journals";
 import { journalsCoreModule } from "@/journals/module";
+import type { Routine } from "@/journals/routines/config";
+import { buildNumber, buildRating } from "@/journals/routines/testing";
 import { buildNoteletType, fixedJournal } from "@/journals/testing";
 import { calendarAppearanceCoreModule } from "@/notes-calendar/appearance/module";
 import { testContainer } from "@/testing";
@@ -57,9 +59,98 @@ async function mountWith(options: { conditions: JournalDecorationCondition[] }) 
   return { options: rendered };
 }
 
+async function mountInJournal(routines: Routine[]) {
+  const harness = await testContainer({
+    modules: [journalsCoreModule, calendarAppearanceCoreModule],
+    data: { journals: { daily: fixedJournal("daily", { type: "day" }, { routines }) } },
+  });
+  return harness.renderModal(EditDecorationModal, {
+    props: { conditionTypes: conditionTypeOptions.day, decoration: minimalDecoration, journalName: "daily" },
+  });
+}
+
+async function addRoutine(): Promise<void> {
+  await userEvent.click(screen.getByText(m.decoration_modal_add_condition()));
+  await userEvent.click(screen.getByText(m.decoration_condition_type_label({ type: "routine" })));
+}
+
 const nameField = (): HTMLInputElement => screen.getByRole("textbox", { name: m.decoration_modal_name_label() });
 
 describe("EditDecorationModal", () => {
+  it("creates from a draft without further edits", async () => {
+    const harness = await testContainer({ modules: [journalsCoreModule, calendarAppearanceCoreModule] });
+    const draft = { ...minimalDecoration, name: "Gym" };
+    const { submit } = harness.renderModal(EditDecorationModal, {
+      props: { conditionTypes: conditionTypeOptions.day, draft },
+    });
+
+    expect(nameField().value).toBe("Gym");
+    await userEvent.click(screen.getByText(m.common_action_create()));
+
+    await waitFor(() => {
+      expect(submit).toHaveBeenCalledWith({ decoration: draft });
+    });
+  });
+
+  describe("routine conditions", () => {
+    it("submits an added routine condition on the journal's first routine", async () => {
+      const { submit } = await mountInJournal([buildRating()]);
+      await addRoutine();
+      await userEvent.click(screen.getByText(m.common_action_submit()));
+
+      await waitFor(() => {
+        expect(submit).toHaveBeenCalledWith({
+          decoration: expect.objectContaining({
+            conditions: [
+              { type: "has-note", presence: "exists" },
+              { type: "routine", routineId: "mood-id", condition: "recorded" },
+            ],
+          }) as unknown,
+        });
+      });
+    });
+
+    it("submits a decimal value for a number routine", async () => {
+      const { submit } = await mountInJournal([buildNumber()]);
+      await addRoutine();
+      await userEvent.selectOptions(
+        screen.getByRole("combobox", { name: m.decoration_condition_op_label() }),
+        m.decoration_condition_routine_op_option({ condition: "gte" }),
+      );
+      const value = screen.getByRole("spinbutton", { name: m.decoration_condition_routine_value_label() });
+      await userEvent.clear(value);
+      await userEvent.type(value, "7.5");
+      await userEvent.click(screen.getByText(m.common_action_submit()));
+
+      await waitFor(() => {
+        expect(submit).toHaveBeenCalledWith({
+          decoration: expect.objectContaining({
+            conditions: [
+              { type: "has-note", presence: "exists" },
+              { type: "routine", routineId: "water-id", condition: "gte", value: 7.5 },
+            ],
+          }) as unknown,
+        });
+      });
+    });
+
+    it("leaves nothing behind when the routine condition is removed again", async () => {
+      const { submit } = await mountInJournal([buildRating()]);
+      await addRoutine();
+      const row = screen.getByText(m.decoration_condition_type_short({ type: "routine" })).closest(".condition-header");
+      await userEvent.click(within(row as HTMLElement).getByRole("button"));
+      await userEvent.click(screen.getByText(m.common_action_submit()));
+
+      await waitFor(() => {
+        expect(submit).toHaveBeenCalledWith({
+          decoration: expect.objectContaining({
+            conditions: [{ type: "has-note", presence: "exists" }],
+          }) as unknown,
+        });
+      });
+    });
+  });
+
   describe("name", () => {
     it("submits the typed name", async () => {
       const { submit } = await mountModal({ conditionTypes: conditionTypeOptions.day, decoration: minimalDecoration });

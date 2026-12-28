@@ -1098,6 +1098,41 @@
   "decoration_condition_property_condition_label": "Condition",
   "decoration_condition_property_describe": "property {name} {op} {value}",
   "decoration_condition_property_value_label": "Value",
+  "decoration_condition_routine_describe": [
+    {
+      "declarations": ["input condition", "input name", "input value"],
+      "selectors": ["condition"],
+      "match": {
+        "condition=recorded": "{name} is recorded",
+        "condition=not-recorded": "{name} is not recorded",
+        "condition=done": "{name} is done",
+        "condition=missed": "{name} is missed",
+        "condition=eq": "{name} is {value}",
+        "condition=gte": "{name} is at least {value}",
+        "condition=lte": "{name} is at most {value}"
+      }
+    }
+  ],
+  "decoration_condition_routine_label": "Routine",
+  "decoration_condition_routine_missing": "This routine no longer exists.",
+  "decoration_condition_routine_never": "This can never match what the routine records now.",
+  "decoration_condition_routine_op_option": [
+    {
+      "declarations": ["input condition"],
+      "selectors": ["condition"],
+      "match": {
+        "condition=recorded": "Recorded",
+        "condition=not-recorded": "Not recorded",
+        "condition=done": "Done",
+        "condition=missed": "Missed",
+        "condition=eq": "Is",
+        "condition=gte": "At least",
+        "condition=lte": "At most"
+      }
+    }
+  ],
+  "decoration_condition_routine_unknown": "unknown routine",
+  "decoration_condition_routine_value_label": "Value",
   "decoration_condition_scope_describe": [
     {
       "declarations": ["input base", "input quantifier", "input source", "input types", "input typed"],
@@ -1207,7 +1242,8 @@
         "type=created": "Created",
         "type=tasks": "Tasks",
         "type=note-size": "Note size",
-        "type=has-notelet": "Has notelet"
+        "type=has-notelet": "Has notelet",
+        "type=routine": "Routine"
       }
     }
   ],
@@ -1227,7 +1263,8 @@
         "type=created": "Check notes created in this period",
         "type=tasks": "Check tasks",
         "type=note-size": "Check note size",
-        "type=has-notelet": "Check if a notelet exists"
+        "type=has-notelet": "Check if a notelet exists",
+        "type=routine": "Check routine"
       }
     }
   ],
@@ -2616,6 +2653,29 @@
   "journal_rename_modal_title": "Rename {name}",
   "journal_routine_add": "Add routine",
   "journal_routine_delete": "Delete routine",
+  "journal_routine_create_decoration": "Create calendar decoration",
+  "journal_routine_delete_alters_decorations": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 decoration will stay, without this routine.",
+        "count=*": "{count} decorations will stay, without this routine."
+      }
+    }
+  ],
+  "journal_routine_delete_keeps_values": "Values already in your notes stay there.",
+  "journal_routine_delete_modal_title": "Delete routine {name}",
+  "journal_routine_delete_removes_decorations": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 decoration will be removed:",
+        "count=*": "{count} decorations will be removed:"
+      }
+    }
+  ],
   "journal_routine_edit": "Edit routine",
   "journal_routine_kind": "Kind",
   "journal_routine_kind_option": [

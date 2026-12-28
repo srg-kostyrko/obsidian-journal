@@ -1162,6 +1162,41 @@
   "decoration_condition_property_condition_label": "조건",
   "decoration_condition_property_describe": "속성 {name} {op} {value}",
   "decoration_condition_property_value_label": "값",
+  "decoration_condition_routine_describe": [
+    {
+      "declarations": ["input condition", "input name", "input value"],
+      "selectors": ["condition"],
+      "match": {
+        "condition=recorded": "{name} 기록됨",
+        "condition=not-recorded": "{name} 기록되지 않음",
+        "condition=done": "{name} 완료",
+        "condition=missed": "{name} 놓침",
+        "condition=eq": "{name} 값이 {value}",
+        "condition=gte": "{name} 값이 {value} 이상",
+        "condition=lte": "{name} 값이 {value} 이하"
+      }
+    }
+  ],
+  "decoration_condition_routine_label": "루틴",
+  "decoration_condition_routine_missing": "이 루틴은 더 이상 존재하지 않습니다.",
+  "decoration_condition_routine_never": "루틴이 지금 기록하는 값과 절대 일치할 수 없습니다.",
+  "decoration_condition_routine_op_option": [
+    {
+      "declarations": ["input condition"],
+      "selectors": ["condition"],
+      "match": {
+        "condition=recorded": "기록됨",
+        "condition=not-recorded": "기록되지 않음",
+        "condition=done": "완료",
+        "condition=missed": "놓침",
+        "condition=eq": "같음",
+        "condition=gte": "이상",
+        "condition=lte": "이하"
+      }
+    }
+  ],
+  "decoration_condition_routine_unknown": "알 수 없는 루틴",
+  "decoration_condition_routine_value_label": "값",
   "decoration_condition_scope_describe": [
     {
       "declarations": ["input base", "input quantifier", "input source", "input types", "input typed"],
@@ -1271,7 +1306,8 @@
         "type=created": "생성됨",
         "type=tasks": "작업",
         "type=note-size": "노트 크기",
-        "type=has-notelet": "서브노트 있음"
+        "type=has-notelet": "서브노트 있음",
+        "type=routine": "루틴"
       }
     }
   ],
@@ -1291,7 +1327,8 @@
         "type=created": "이 기간에 생성된 노트 확인",
         "type=tasks": "작업 확인",
         "type=note-size": "노트 크기 확인",
-        "type=has-notelet": "서브노트 존재 여부 확인"
+        "type=has-notelet": "서브노트 존재 여부 확인",
+        "type=routine": "루틴 확인"
       }
     }
   ],
@@ -2598,6 +2635,29 @@
   "journal_rename_modal_title": "{name} 이름 변경",
   "journal_routine_add": "루틴 추가",
   "journal_routine_delete": "루틴 삭제",
+  "journal_routine_create_decoration": "캘린더 장식 만들기",
+  "journal_routine_delete_alters_decorations": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "장식 1개는 이 루틴 없이 유지됩니다.",
+        "count=*": "장식 {count}개는 이 루틴 없이 유지됩니다."
+      }
+    }
+  ],
+  "journal_routine_delete_keeps_values": "이미 노트에 있는 값은 그대로 남습니다.",
+  "journal_routine_delete_modal_title": "루틴 {name} 삭제",
+  "journal_routine_delete_removes_decorations": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "장식 1개가 제거됩니다:",
+        "count=*": "장식 {count}개가 제거됩니다:"
+      }
+    }
+  ],
   "journal_routine_edit": "루틴 편집",
   "journal_routine_kind": "종류",
   "journal_routine_kind_option": [

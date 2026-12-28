@@ -1017,6 +1017,41 @@
   "decoration_condition_property_condition_label": "条件",
   "decoration_condition_property_describe": "プロパティ {name} {value} {op}",
   "decoration_condition_property_value_label": "値",
+  "decoration_condition_routine_describe": [
+    {
+      "declarations": ["input condition", "input name", "input value"],
+      "selectors": ["condition"],
+      "match": {
+        "condition=recorded": "{name}が記録されている",
+        "condition=not-recorded": "{name}が記録されていない",
+        "condition=done": "{name}が完了",
+        "condition=missed": "{name}が未実施",
+        "condition=eq": "{name}が{value}",
+        "condition=gte": "{name}が{value}以上",
+        "condition=lte": "{name}が{value}以下"
+      }
+    }
+  ],
+  "decoration_condition_routine_label": "ルーティン",
+  "decoration_condition_routine_missing": "このルーティンはもう存在しません。",
+  "decoration_condition_routine_never": "ルーティンが現在記録する値と一致することはありません。",
+  "decoration_condition_routine_op_option": [
+    {
+      "declarations": ["input condition"],
+      "selectors": ["condition"],
+      "match": {
+        "condition=recorded": "記録あり",
+        "condition=not-recorded": "記録なし",
+        "condition=done": "完了",
+        "condition=missed": "未実施",
+        "condition=eq": "等しい",
+        "condition=gte": "以上",
+        "condition=lte": "以下"
+      }
+    }
+  ],
+  "decoration_condition_routine_unknown": "不明なルーティン",
+  "decoration_condition_routine_value_label": "値",
   "decoration_condition_scope_describe": [
     {
       "declarations": ["input base", "input quantifier", "input source", "input types", "input typed"],
@@ -1126,7 +1161,8 @@
         "type=created": "作成あり",
         "type=tasks": "タスク",
         "type=note-size": "ノートのサイズ",
-        "type=has-notelet": "サブノートあり"
+        "type=has-notelet": "サブノートあり",
+        "type=routine": "ルーティン"
       }
     }
   ],
@@ -1146,7 +1182,8 @@
         "type=created": "この期間に作成されたノートを確認",
         "type=tasks": "タスクを確認",
         "type=note-size": "ノートのサイズを確認",
-        "type=has-notelet": "サブノートの有無を確認"
+        "type=has-notelet": "サブノートの有無を確認",
+        "type=routine": "ルーティンを確認"
       }
     }
   ],
@@ -2456,6 +2493,29 @@
   "journal_rename_modal_title": "{name}の名前を変更",
   "journal_routine_add": "ルーティンを追加",
   "journal_routine_delete": "ルーティンを削除",
+  "journal_routine_create_decoration": "カレンダーの装飾を作成",
+  "journal_routine_delete_alters_decorations": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1件の装飾は、このルーティンを除いて残ります。",
+        "count=*": "{count}件の装飾は、このルーティンを除いて残ります。"
+      }
+    }
+  ],
+  "journal_routine_delete_keeps_values": "ノートにすでにある値はそのまま残ります。",
+  "journal_routine_delete_modal_title": "ルーティン {name} を削除",
+  "journal_routine_delete_removes_decorations": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1件の装飾が削除されます:",
+        "count=*": "{count}件の装飾が削除されます:"
+      }
+    }
+  ],
   "journal_routine_edit": "ルーティンを編集",
   "journal_routine_kind": "種類",
   "journal_routine_kind_option": [

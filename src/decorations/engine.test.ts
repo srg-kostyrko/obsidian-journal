@@ -12,6 +12,7 @@ import { FakeCreationDateIndex } from "@/journals/creation-dates/testing";
 import { FakeLinkReferenceIndex } from "@/journals/link-references/testing";
 import { journalsCoreModule } from "@/journals/module";
 import type { TypeId } from "@/journals/notelets/config";
+import { buildRating } from "@/journals/routines/testing";
 import { customJournal, fixedJournal, noMove } from "@/journals/testing";
 import { shelvesCoreModule } from "@/shelves/module";
 import { TaskIndex } from "@/tasks";
@@ -515,6 +516,7 @@ describe("DecorationEngine", () => {
         buildCondition("has-note"),
         buildCondition("note-size", { condition: "gt", value: 100 }),
         buildCondition("has-notelet", { typeIds: ["nt_a"] }),
+        buildCondition("routine", { routineId: "mood-id" }),
         buildCondition("tasks", { status: "open", source: "note" }),
         buildCondition("tasks", { status: "open", source: "notelets" }),
       ])("reads $type from the interval on its second day", async (condition) => {
@@ -524,9 +526,9 @@ describe("DecorationEngine", () => {
           styles: [buildStyle("background")],
         });
         const { harness, size } = await buildHarness({
-          sprint: customJournal("sprint", "week", 2, anchor, { decorations: [decoration] }),
+          sprint: customJournal("sprint", "week", 2, anchor, { decorations: [decoration], routines: [buildRating()] }),
         });
-        harness.host.putFile(path, "", { tags: ["work"], ready: true });
+        harness.host.putFile(path, "", { tags: ["work"], ready: true, mood: 4 });
         const index = harness.resolve(JournalsIndex);
         index.register({ journalName: "sprint", anchor, path });
         index.register({
@@ -1441,6 +1443,41 @@ describe("DecorationEngine", () => {
     it("ignores a blank name", async () => {
       const cell = (await namesFor([everyDay({ name: " ".repeat(3) })])) as { names: string[] };
       expect(cell.names).toEqual([]);
+    });
+  });
+
+  describe("routine conditions", () => {
+    const atLeastFour: JournalDecoration = buildDecoration({
+      conditions: [{ type: "routine", routineId: "mood-id", condition: "gte", value: 4 }],
+      styles: [buildStyle("background")],
+    });
+
+    async function decoratedDays(routines: JournalConfig["routines"]): Promise<string[]> {
+      const { harness } = await buildHarness({
+        daily: fixedJournal("daily", { type: "day" }, { decorations: [atLeastFour], routines }),
+      });
+      const index = harness.resolve(JournalsIndex);
+      for (const [anchor, mood] of [
+        ["2026-05-25", 4],
+        ["2026-05-26", 3],
+      ] as const) {
+        const path = `${anchor}.md` as VaultPath;
+        harness.host.putFile(path, "", { mood });
+        index.register({ journalName: "daily", anchor: anchor as AnchorString, path });
+      }
+      const periods = ["2026-05-25", "2026-05-26", "2026-05-27"].map((day) => DayPeriod.containing(date(day)));
+      const result = harness
+        .resolve(DecorationEngine)
+        .evaluateRange(periods, [{ kind: "journal", journalName: "daily", index: 0, decoration: atLeastFour }]);
+      return [...result.keys()];
+    }
+
+    it("matches a routine condition against the journal's own routine", async () => {
+      expect(await decoratedDays([buildRating()])).toEqual(["day:2026-05-25"]);
+    });
+
+    it("does not match a routine the journal no longer has", async () => {
+      expect(await decoratedDays([])).toEqual([]);
     });
   });
 });

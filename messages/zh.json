@@ -1017,6 +1017,41 @@
   "decoration_condition_property_condition_label": "条件",
   "decoration_condition_property_describe": "属性 {name} {op} {value}",
   "decoration_condition_property_value_label": "值",
+  "decoration_condition_routine_describe": [
+    {
+      "declarations": ["input condition", "input name", "input value"],
+      "selectors": ["condition"],
+      "match": {
+        "condition=recorded": "{name}已记录",
+        "condition=not-recorded": "{name}未记录",
+        "condition=done": "{name}已完成",
+        "condition=missed": "{name}已错过",
+        "condition=eq": "{name}为 {value}",
+        "condition=gte": "{name}至少为 {value}",
+        "condition=lte": "{name}至多为 {value}"
+      }
+    }
+  ],
+  "decoration_condition_routine_label": "追踪项",
+  "decoration_condition_routine_missing": "此追踪项已不存在。",
+  "decoration_condition_routine_never": "这永远不会与该追踪项现在记录的值匹配。",
+  "decoration_condition_routine_op_option": [
+    {
+      "declarations": ["input condition"],
+      "selectors": ["condition"],
+      "match": {
+        "condition=recorded": "已记录",
+        "condition=not-recorded": "未记录",
+        "condition=done": "已完成",
+        "condition=missed": "已错过",
+        "condition=eq": "等于",
+        "condition=gte": "至少",
+        "condition=lte": "至多"
+      }
+    }
+  ],
+  "decoration_condition_routine_unknown": "未知追踪项",
+  "decoration_condition_routine_value_label": "值",
   "decoration_condition_scope_describe": [
     {
       "declarations": ["input base", "input quantifier", "input source", "input types", "input typed"],
@@ -1126,7 +1161,8 @@
         "type=created": "已创建",
         "type=tasks": "任务",
         "type=note-size": "笔记大小",
-        "type=has-notelet": "有子笔记"
+        "type=has-notelet": "有子笔记",
+        "type=routine": "追踪项"
       }
     }
   ],
@@ -1146,7 +1182,8 @@
         "type=created": "检查此期间内创建的笔记",
         "type=tasks": "检查任务",
         "type=note-size": "检查笔记大小",
-        "type=has-notelet": "检查是否存在子笔记"
+        "type=has-notelet": "检查是否存在子笔记",
+        "type=routine": "检查追踪项"
       }
     }
   ],
@@ -2450,6 +2487,29 @@
   "journal_rename_modal_title": "重命名{name}",
   "journal_routine_add": "添加追踪项",
   "journal_routine_delete": "删除追踪项",
+  "journal_routine_create_decoration": "创建日历装饰",
+  "journal_routine_delete_alters_decorations": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 条装饰将保留，但不再使用此追踪项。",
+        "count=*": "{count} 条装饰将保留，但不再使用此追踪项。"
+      }
+    }
+  ],
+  "journal_routine_delete_keeps_values": "笔记中已有的值会保留。",
+  "journal_routine_delete_modal_title": "删除追踪项 {name}",
+  "journal_routine_delete_removes_decorations": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "将移除 1 条装饰：",
+        "count=*": "将移除 {count} 条装饰："
+      }
+    }
+  ],
   "journal_routine_edit": "编辑追踪项",
   "journal_routine_kind": "种类",
   "journal_routine_kind_option": [

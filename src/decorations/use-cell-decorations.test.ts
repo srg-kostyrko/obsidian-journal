@@ -18,6 +18,7 @@ import { FakeCreationDateIndex } from "@/journals/creation-dates/testing";
 import { FakeLinkReferenceIndex } from "@/journals/link-references/testing";
 import { journalsCoreModule } from "@/journals/module";
 import type { TypeId } from "@/journals/notelets/config";
+import { buildRating } from "@/journals/routines/testing";
 import { customJournal, fixedJournal } from "@/journals/testing";
 import { shelvesCoreModule } from "@/shelves/module";
 import { buildShelf } from "@/shelves/testing";
@@ -1566,6 +1567,29 @@ describe("useCellDecorations", () => {
 
       expect(padding.value).toBe("max(1.6em + 3px, 2px) max(1.6em + 3px, 2px)");
     });
+  });
+});
+
+describe("routine settings", () => {
+  it("repaints when the routine's scale changes", async () => {
+    const recorded = buildDecoration({
+      conditions: [buildCondition("routine", { routineId: "mood-id" })],
+      styles: [buildStyle("background")],
+    });
+    const { harness } = await buildHarnessFrom({
+      daily: fixedJournal("daily", { type: "day" }, { decorations: [recorded], routines: [buildRating()] }),
+    });
+    const path = "2026-05-25.md" as VaultPath;
+    harness.host.putFile(path, "", { mood: 7 });
+    harness.resolve(JournalsIndex).register({ journalName: "daily", anchor: "2026-05-25" as AnchorString, path });
+    const period = DayPeriod.containing(date("2026-05-25"));
+    const cells = mountCells(harness, [period], ["daily"]);
+    expect(cells.get(key(period))?.value.styles).toEqual([]);
+
+    harness.resolve(JournalsRepository).update("daily", { routines: [buildRating({ end: 10 })] });
+    await nextTick();
+
+    expect(cells.get(key(period))?.value.styles).toEqual([buildStyle("background")]);
   });
 });
 

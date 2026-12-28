@@ -1162,6 +1162,41 @@
   "decoration_condition_property_condition_label": "Bedingung",
   "decoration_condition_property_describe": "Eigenschaft {name} {op} {value}",
   "decoration_condition_property_value_label": "Wert",
+  "decoration_condition_routine_describe": [
+    {
+      "declarations": ["input condition", "input name", "input value"],
+      "selectors": ["condition"],
+      "match": {
+        "condition=recorded": "{name} ist erfasst",
+        "condition=not-recorded": "{name} ist nicht erfasst",
+        "condition=done": "{name} ist erledigt",
+        "condition=missed": "{name} ist verpasst",
+        "condition=eq": "{name} ist {value}",
+        "condition=gte": "{name} ist mindestens {value}",
+        "condition=lte": "{name} ist höchstens {value}"
+      }
+    }
+  ],
+  "decoration_condition_routine_label": "Routine",
+  "decoration_condition_routine_missing": "Diese Routine existiert nicht mehr.",
+  "decoration_condition_routine_never": "Das kann nie zu dem passen, was die Routine jetzt erfasst.",
+  "decoration_condition_routine_op_option": [
+    {
+      "declarations": ["input condition"],
+      "selectors": ["condition"],
+      "match": {
+        "condition=recorded": "Erfasst",
+        "condition=not-recorded": "Nicht erfasst",
+        "condition=done": "Erledigt",
+        "condition=missed": "Verpasst",
+        "condition=eq": "Ist",
+        "condition=gte": "Mindestens",
+        "condition=lte": "Höchstens"
+      }
+    }
+  ],
+  "decoration_condition_routine_unknown": "unbekannte Routine",
+  "decoration_condition_routine_value_label": "Wert",
   "decoration_condition_scope_describe": [
     {
       "declarations": ["input base", "input quantifier", "input source", "input types", "input typed"],
@@ -1271,7 +1306,8 @@
         "type=created": "Erstellt",
         "type=tasks": "Aufgaben",
         "type=note-size": "Notizgröße",
-        "type=has-notelet": "Kurznotiz vorhanden"
+        "type=has-notelet": "Kurznotiz vorhanden",
+        "type=routine": "Routine"
       }
     }
   ],
@@ -1291,7 +1327,8 @@
         "type=created": "In diesem Zeitraum erstellte Notizen prüfen",
         "type=tasks": "Aufgaben prüfen",
         "type=note-size": "Notizgröße prüfen",
-        "type=has-notelet": "Prüfen, ob eine Kurznotiz existiert"
+        "type=has-notelet": "Prüfen, ob eine Kurznotiz existiert",
+        "type=routine": "Routine prüfen"
       }
     }
   ],
@@ -2614,6 +2651,29 @@
   "journal_rename_modal_title": "{name} umbenennen",
   "journal_routine_add": "Routine hinzufügen",
   "journal_routine_delete": "Routine löschen",
+  "journal_routine_create_decoration": "Kalenderdekoration erstellen",
+  "journal_routine_delete_alters_decorations": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 Dekoration bleibt ohne diese Routine erhalten.",
+        "count=*": "{count} Dekorationen bleiben ohne diese Routine erhalten."
+      }
+    }
+  ],
+  "journal_routine_delete_keeps_values": "Werte, die bereits in deinen Notizen stehen, bleiben dort.",
+  "journal_routine_delete_modal_title": "Routine {name} löschen",
+  "journal_routine_delete_removes_decorations": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 Dekoration wird entfernt:",
+        "count=*": "{count} Dekorationen werden entfernt:"
+      }
+    }
+  ],
   "journal_routine_edit": "Routine bearbeiten",
   "journal_routine_kind": "Art",
   "journal_routine_kind_option": [

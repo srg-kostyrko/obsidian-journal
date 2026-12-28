@@ -250,3 +250,37 @@ describe("decoration name", () => {
     expect(decorationName({})).toBeUndefined();
   });
 });
+
+describe("routine condition schema", () => {
+  it.each([
+    { type: "routine", routineId: "r1", condition: "recorded" },
+    { type: "routine", routineId: "r1", condition: "not-recorded" },
+    { type: "routine", routineId: "r1", condition: "done" },
+    { type: "routine", routineId: "r1", condition: "missed" },
+    { type: "routine", routineId: "r1", condition: "gte", value: 4 },
+  ])("parses $condition", (condition) => {
+    expect(v.parse(decorationConditionSchema, condition)).toEqual(condition);
+  });
+
+  it.each([
+    ["an empty routine id", { type: "routine", routineId: "", condition: "recorded" }],
+    ["a comparison without a value", { type: "routine", routineId: "r1", condition: "gte" }],
+  ])("rejects %s", (_label, condition) => {
+    expect(v.safeParse(decorationConditionSchema, condition).success).toBe(false);
+  });
+
+  it("is not a calendar condition", () => {
+    const condition = { type: "routine", routineId: "r1", condition: "recorded" };
+    expect(v.safeParse(calendarConditionSchema, condition).success).toBe(false);
+  });
+
+  it("costs its whole decoration when broken, keeping the sibling", () => {
+    const hasNote = { type: "has-note", presence: "exists" };
+    const keep = { mode: "and", conditions: [hasNote], styles: [] };
+    const broken = { mode: "and", conditions: [hasNote, { type: "routine", routineId: "r1" }], styles: [] };
+
+    const result = repairValue(v.array(decorationSchema), [broken, keep], defaultsFrom({}));
+
+    expect(result).toMatchObject({ value: [keep] });
+  });
+});

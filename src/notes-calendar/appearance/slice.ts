@@ -1,6 +1,6 @@
 import * as v from "valibot";
 
-import { colorSchema, type ColorSettings } from "@/decorations";
+import { colorSchema, type ColorSettings } from "@/decorations/config";
 import { defineSlice } from "@/settings";
 
 const weightSchema = v.picklist(["normal", "semibold", "bold"]);

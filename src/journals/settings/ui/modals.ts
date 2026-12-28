@@ -7,6 +7,7 @@ import CloneJournalModal from "./CloneJournalModal.vue";
 import CodeBlockReferenceModal from "./CodeBlockReferenceModal.vue";
 import DeleteJournalModal from "./DeleteJournalModal.vue";
 import DeleteNoteletTypeModal from "./DeleteNoteletTypeModal.vue";
+import DeleteRoutineModal from "./DeleteRoutineModal.vue";
 import EditFrontmatterFieldModal from "./EditFrontmatterFieldModal.vue";
 import EditNoteletCounterKeyModal from "./EditNoteletCounterKeyModal.vue";
 import EditNumberingDigitModal from "./EditNumberingDigitModal.vue";
@@ -85,6 +86,12 @@ export const editRoutineModal = defineModal<Routine>()({
   component: EditRoutineModal,
   title: ({ routineId }: { journalName: string; routineId?: RoutineId }) =>
     m.journal_routine_modal_title({ mode: routineId === undefined ? "add" : "edit" }),
+});
+
+export const deleteRoutineModal = defineModal<{ confirmed: true }>()({
+  component: DeleteRoutineModal,
+  title: ({ routineName }: { journalName: string; routineId: RoutineId; routineName: string }) =>
+    m.journal_routine_delete_modal_title({ name: routineName }),
 });
 
 export const renameJournalModal = defineModal<{ newName: string }>()({

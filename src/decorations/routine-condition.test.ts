@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+
+import type { NoteMetadata } from "@/infrastructure/host";
+import { buildCheck, buildNumber, buildRating } from "@/journals/routines/testing";
+
+import { checkRoutine, routineConditionFits } from "./routine-condition";
+
+import type { JournalDecorationRoutineCondition } from "./config";
+
+const mood = buildRating();
+const gym = buildCheck();
+const water = buildNumber();
+
+type State = "recorded" | "not-recorded" | "done" | "missed";
+type Comparison = "eq" | "gte" | "lte";
+
+const state = (condition: State): JournalDecorationRoutineCondition => ({ type: "routine", routineId: "r", condition });
+const compare = (condition: Comparison, value: number): JournalDecorationRoutineCondition => ({
+  type: "routine",
+  routineId: "r",
+  condition,
+  value,
+});
+const note = (properties: Record<string, unknown>): NoteMetadata => ({ title: "t", tags: [], properties });
+
+describe("checkRoutine", () => {
+  it.each([
+    [mood, { mood: 4 }, state("recorded"), true],
+    [mood, { mood: 4 }, compare("gte", 4), true],
+    [mood, { mood: 4 }, compare("lte", 4), true],
+    [mood, { mood: 4 }, compare("eq", 4), true],
+    [mood, { mood: 4 }, state("not-recorded"), false],
+    [mood, { mood: 4 }, compare("gte", 5), false],
+    [mood, { mood: 4 }, compare("lte", 3), false],
+    [mood, { mood: 4 }, compare("eq", 3), false],
+    [mood, { mood: 4 }, state("done"), false],
+    [gym, { gym: "done" }, state("done"), true],
+    [gym, { gym: "done" }, state("recorded"), true],
+    [gym, { gym: "done" }, state("missed"), false],
+    [gym, { gym: "missed" }, state("missed"), true],
+    [gym, { gym: "done" }, compare("eq", 1), false],
+    [water, { water: 0 }, state("recorded"), true],
+    [water, { water: 0 }, compare("eq", 0), true],
+  ])("reads $0.name in $1 against $2 as $3", (routine, properties, condition, expected) => {
+    expect(checkRoutine(condition, routine, note(properties))).toBe(expected);
+  });
+
+  it.each([[{}], [{ mood: null }], [{ mood: "" }]])(
+    "reads an absent or empty property in %o as not recorded",
+    (raw) => {
+      expect(checkRoutine(state("not-recorded"), mood, note(raw))).toBe(true);
+      expect(checkRoutine(state("recorded"), mood, note(raw))).toBe(false);
+    },
+  );
+
+  it.each([[9], ["4"]])("matches nothing for the unreadable value %o", (raw) => {
+    for (const condition of [state("recorded"), state("not-recorded"), compare("gte", 1)]) {
+      expect(checkRoutine(condition, mood, note({ mood: raw }))).toBe(false);
+    }
+  });
+
+  it("matches nothing without a note", () => {
+    expect(checkRoutine(state("recorded"), mood, null)).toBe(false);
+    expect(checkRoutine(state("not-recorded"), mood, null)).toBe(false);
+  });
+
+  it("matches nothing for a routine that no longer exists", () => {
+    expect(checkRoutine(state("recorded"), undefined, note({ mood: 4 }))).toBe(false);
+    expect(checkRoutine(state("not-recorded"), undefined, note({}))).toBe(false);
+  });
+});
+
+describe("routineConditionFits", () => {
+  it.each([
+    [mood, compare("eq", 6), false],
+    [mood, compare("eq", 0), false],
+    [mood, compare("gte", 6), false],
+    [mood, compare("lte", 0), false],
+    [mood, compare("eq", 2.5), false],
+    [mood, state("done"), false],
+    [mood, compare("eq", 5), true],
+    [mood, compare("gte", 0), true],
+    [gym, compare("eq", 1), false],
+    [gym, state("missed"), true],
+    [water, state("done"), false],
+    [water, compare("eq", 99), true],
+    [mood, state("recorded"), true],
+    [gym, state("not-recorded"), true],
+  ])("$0.name with $1 is $2", (routine, condition, expected) => {
+    expect(routineConditionFits(condition, routine)).toBe(expected);
+  });
+});

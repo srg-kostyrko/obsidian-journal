@@ -27,7 +27,7 @@ export function fixedWindow(kind: PeriodKind, reference: CalendarDate, direction
   return direction === "past" ? window(anchorPeriod, horizon - 1, 0) : window(anchorPeriod, 0, horizon - 1);
 }
 
-const NOTE_BASED: ReadonlySet<JournalDecorationCondition["type"]> = new Set(["title", "note-size"]);
+const NOTE_BASED: ReadonlySet<JournalDecorationCondition["type"]> = new Set(["title", "note-size", "routine"]);
 
 function isNoteBased(c: JournalDecorationCondition): boolean {
   // Notelets carry their own items, so only a question confined to the period note needs one.
