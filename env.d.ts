@@ -39,7 +39,7 @@ declare module "obsidian" {
   }
 
   export const __testing: {
-    readonly keymap: Keymap & { readonly active: Scope | undefined };
+    readonly keymap: Keymap & { readonly active: (Scope & { tabFocusContainerEl: HTMLElement | null }) | undefined };
     pressEscape(): void;
     readonly openModals: readonly Modal[];
     lastOpenModal(): Modal;

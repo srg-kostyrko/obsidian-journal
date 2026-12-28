@@ -221,6 +221,14 @@ describe("ModalService", () => {
       expect(obsidianTesting.openModals).toHaveLength(1);
     });
 
+    it("keeps Tab inside the modal while Escape is claimed", () => {
+      const { service } = build();
+      const { definition } = claimingDefinition();
+      void service.open(definition, undefined);
+
+      expect(obsidianTesting.keymap.active?.tabFocusContainerEl).toBe(obsidianTesting.lastOpenModal().containerEl);
+    });
+
     it("closes on Escape once the claim is released", async () => {
       const { service } = build();
       const { definition, claimed, escapes } = claimingDefinition();

@@ -55,6 +55,12 @@ async function pressRating(point: string): Promise<void> {
   await button.click();
 }
 
+const focusLeftModal = () =>
+  browser.execute((selector) => {
+    const focused = document.activeElement;
+    return focused !== null && focused !== document.body && focused.closest(selector) === null;
+  }, RECORD_MODAL);
+
 async function closeRecordModal(): Promise<void> {
   await browser.keys("Escape");
   await $(RECORD_MODAL).waitForExist({ reverse: true, timeoutMsg: "Escape did not close the record modal" });
@@ -88,6 +94,20 @@ describe("recording routines from outside the note", () => {
 
     await closeRecordModal();
     expect(await noteExists(`day/${escapedDay}.md`)).toBe(false);
+  });
+
+  // Obsidian pulls focus back only for the scope on top, which an open row replaces with its own.
+  it("keeps focus in the modal when Shift+Tab leaves an open row", async () => {
+    await openFromCell(escapedDay);
+    await openMoodRow();
+    await browser.execute((selector) => document.querySelector<HTMLElement>(`${selector} button`)?.focus(), CONTROL);
+
+    await browser.keys(["Shift", "Tab"]);
+    await waitForState(focusLeftModal, (left) => !left, "Shift+Tab moved focus behind the modal");
+
+    await browser.keys("Escape");
+    await $(CONTROL).waitForExist({ reverse: true, timeoutMsg: "Escape did not close the row Shift+Tab left" });
+    await closeRecordModal();
   });
 
   it("records into the open note by command", async () => {

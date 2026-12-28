@@ -9,6 +9,9 @@ import { ModalContextKey, ModalEscapeKey } from "./modal-context";
 import type { ModalApi, ModalDefinition } from "../types";
 import type { App } from "obsidian";
 
+// Undocumented, present from the 1.8.7 floor through 1.16.2.
+type FocusTrappingScope = Scope & { setTabFocusContainerEl?: (element: HTMLElement) => void };
+
 export type ModalOutcomeHandler<TResult> = (outcome: { kind: "submit"; value: TResult } | { kind: "cancel" }) => void;
 
 export class VueModalHost<TProps, TResult> extends Modal {
@@ -48,7 +51,10 @@ export class VueModalHost<TProps, TResult> extends Modal {
   // Obsidian's keymap captures keys on the window, before any listener inside the modal, and a scope
   // stops at its first match, so only a scope pushed on top can answer Escape ahead of the modal's own.
   #claimEscape(onEscape: () => void): () => void {
-    const scope = new Scope(this.scope);
+    const scope: FocusTrappingScope = new Scope(this.scope);
+    // The keymap reads the focus trap off the top scope alone, so without its own this one would let
+    // Tab walk out of the modal.
+    scope.setTabFocusContainerEl?.(this.containerEl);
     scope.register([], "Escape", () => {
       onEscape();
       return false;

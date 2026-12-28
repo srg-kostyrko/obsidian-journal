@@ -182,6 +182,8 @@ interface KeyRegistration {
 export class Scope {
   readonly #parent: Scope | undefined;
   readonly #keys: KeyRegistration[] = [];
+  // Read off the active scope alone, never its parent, when the keymap decides whether focus escaped.
+  tabFocusContainerEl: HTMLElement | null = null;
 
   constructor(parent?: Scope) {
     this.#parent = parent;
@@ -191,6 +193,10 @@ export class Scope {
     const registration = { key, func: function_ };
     this.#keys.push(registration);
     return registration;
+  }
+
+  setTabFocusContainerEl(element: HTMLElement): void {
+    this.tabFocusContainerEl = element;
   }
 
   unregister(registration: KeyRegistration): void {
@@ -230,6 +236,7 @@ const keymap = new FakeKeymap();
 export class Modal {
   readonly app: App;
   readonly scope = new Scope();
+  readonly containerEl: HTMLElement;
   readonly titleEl: HTMLElement;
   readonly modalEl: HTMLElement;
   readonly contentEl: HTMLElement;
@@ -237,10 +244,13 @@ export class Modal {
 
   constructor(app: App) {
     this.app = app;
+    this.containerEl = document.createElement("div");
     this.modalEl = document.createElement("div");
     this.titleEl = document.createElement("div");
     this.contentEl = document.createElement("div");
     this.modalEl.append(this.titleEl, this.contentEl);
+    this.containerEl.append(this.modalEl);
+    this.scope.setTabFocusContainerEl(this.containerEl);
     this.scope.register([], "Escape", () => this.close());
   }
 
@@ -249,7 +259,7 @@ export class Modal {
     this.#opened = true;
     openModals.push(this);
     keymap.pushScope(this.scope);
-    document.body.append(this.modalEl);
+    document.body.append(this.containerEl);
     this.onOpen();
   }
 
@@ -260,7 +270,7 @@ export class Modal {
     if (index !== -1) openModals.splice(index, 1);
     keymap.popScope(this.scope);
     this.onClose();
-    this.modalEl.remove();
+    this.containerEl.remove();
   }
 
   onOpen(): void {}
