@@ -6,15 +6,16 @@ Everything Journals does from the command palette — opening today's note, step
 zooming between period lengths — is a command. Some come built in; the rest you create, aimed at the
 journals you want, and bind to hotkeys or the ribbon.
 
-| You want to…                                   | Go to                                         |
-| ---------------------------------------------- | --------------------------------------------- |
-| Open the next or previous note                 | [Built-in commands](#built-in-commands)       |
-| Move between daily, weekly and monthly notes   | [Zoom](#zoom)                                 |
-| Add a command for a journal, a shelf or a type | [Commands you create](#commands-you-create)   |
-| Change which note a command opens              | [A command's settings](#a-command-s-settings) |
-| Open a note from outside Obsidian              | [Links](/reference/links)                     |
-| Carry unfinished tasks into today's note       | [Tasks](/tasks#rolling-tasks-forward)         |
-| Move one task to another period's note         | [Tasks](/tasks#moving-one-task)               |
+| You want to…                                   | Go to                                           |
+| ---------------------------------------------- | ----------------------------------------------- |
+| Open the next or previous note                 | [Built-in commands](#built-in-commands)         |
+| Move between daily, weekly and monthly notes   | [Zoom](#zoom)                                   |
+| Add a command for a journal, a shelf or a type | [Commands you create](#commands-you-create)     |
+| Change which note a command opens              | [A command's settings](#a-command-s-settings)   |
+| Open a note from outside Obsidian              | [Links](/reference/links)                       |
+| Carry unfinished tasks into today's note       | [Tasks](/tasks#rolling-tasks-forward)           |
+| Move one task to another period's note         | [Tasks](/tasks#moving-one-task)                 |
+| Record a mood, a habit or a number             | [Routines](/routines#recording-from-a-calendar) |
 
 ## Built-in commands
 
@@ -29,6 +30,7 @@ journals you want, and bind to hotkeys or the ribbon.
 | **Roll over unfinished tasks**             | Rolls the open note's journal's unfinished tasks into today's note, copying or moving them; asks for a journal when the open note is not a journal note. See [Tasks](/tasks#rolling-tasks-forward).                |
 | **Move task to the containing period**     | Copies or moves the task at the cursor into the note of a longer period containing the open note's date, from a journal on the same shelf, or any journal when it is on none. See [Tasks](/tasks#moving-one-task). |
 | **Move task to a period's note**           | Copies or moves the task at the cursor into the period's note, or a notelet, for a journal and date you pick. See [Tasks](/tasks#moving-one-task).                                                                 |
+| **Record routines**                        | Opens the routines of the open note's period, or of today when the open note has none to record. See [Routines](/routines#recording-from-a-calendar).                                                              |
 
 The palette lists a command only where it can do something — **Open next note** only while a journal
 note is open, for example. A hotkey or ribbon button runs it anyway and shows a notice saying why nothing happened. The two

@@ -6,6 +6,7 @@ import { nextTick } from "vue";
 import type { AnchorString } from "@/calendar";
 import { initLocale, m } from "@/i18n";
 import { NoteMetadataService, NotesService, type VaultPath } from "@/infrastructure/host";
+import { ModalEscapeKey } from "@/infrastructure/host/modals/internal/modal-context";
 import { FakeNoteMetadataService, FakeNotesService } from "@/infrastructure/host/testing";
 import { AsyncResult, Ok, type Result } from "@/infrastructure/result";
 import { EnsureJournalEntryFlow } from "@/journals/flows/ensure-journal-entry.flow";
@@ -60,6 +61,7 @@ async function mount(
     layout?: "rows" | "inline";
     readonly?: boolean;
     missingFile?: boolean;
+    claimEscape?: (onEscape: () => void) => () => void;
   } = {},
 ): Promise<Setup> {
   const notes = new FakeNotesService();
@@ -74,6 +76,7 @@ async function mount(
   if (options.missingFile !== true) notes.seed(PATH, "", properties);
   metadata.setMetadata(PATH, { title: "2026-08-01", tags: [], properties });
   harness.render(RoutineRows, {
+    global: { provide: options.claimEscape ? { [ModalEscapeKey as symbol]: options.claimEscape } : {} },
     props: {
       target: { journalName: "Daily", anchor: ANCHOR, path: PATH },
       entries: options.entries ?? [
@@ -546,6 +549,31 @@ describe("RoutineRows", () => {
       } finally {
         vi.useRealTimers();
       }
+    });
+  });
+
+  describe("inside a modal", () => {
+    it("closes an open row on a claimed Escape", async () => {
+      const claims: (() => void)[] = [];
+      const { notes } = await mount(
+        { mood: 2 },
+        {
+          claimEscape: (onEscape) => {
+            claims.push(onEscape);
+            return () => void claims.splice(claims.indexOf(onEscape), 1);
+          },
+        },
+      );
+      expect(claims).toHaveLength(0);
+      await fireEvent.click(toggle("Mood"));
+      expect(claims).toHaveLength(1);
+
+      claims[0]?.();
+      await settle();
+
+      expect(screen.queryByRole("button", { name: "Good" })).toBeNull();
+      expect(claims).toHaveLength(0);
+      expect(notes.frontmatterOf(PATH)?.mood).toBe(2);
     });
   });
 

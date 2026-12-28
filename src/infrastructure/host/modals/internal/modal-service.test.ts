@@ -2,7 +2,7 @@ import userEvent from "@testing-library/user-event";
 import { screen } from "@testing-library/vue";
 import { __testing as obsidianTesting } from "obsidian";
 import { beforeEach, describe, expect, it } from "vitest";
-import { defineComponent, h } from "vue";
+import { defineComponent, h, nextTick, ref } from "vue";
 
 import { Container } from "@/infrastructure/di";
 import { expectErr, expectOk } from "@/infrastructure/result/testing";
@@ -12,6 +12,7 @@ import { InternalObsidianAppToken, InternalPluginToken } from "../../internal/to
 import { defineModal } from "../define-modal";
 import { ModalCancelled } from "../errors";
 import { useModal } from "../use-modal";
+import { useModalEscape } from "../use-modal-escape";
 
 import { ModalService } from "./modal-service";
 
@@ -105,6 +106,20 @@ const submitThenCancelDefinition = defineModal<string>()({
   title: ({ value }: { value: string }) => `Submit ${value} then cancel`,
 });
 
+function claimingDefinition(claimed = ref(true)) {
+  const escapes: string[] = [];
+  const component = defineComponent({
+    setup() {
+      useModalEscape(
+        () => claimed.value,
+        () => escapes.push("escape"),
+      );
+      return renderEmpty;
+    },
+  });
+  return { definition: defineModal()({ component, title: () => "Claiming" }), claimed, escapes };
+}
+
 describe("ModalService", () => {
   beforeEach(() => {
     obsidianTesting.reset();
@@ -191,6 +206,68 @@ describe("ModalService", () => {
       expect(obsidianTesting.lastOpenModal().modalEl.classList.contains("mod-test")).toBe(true);
       await userEvent.click(screen.getByTestId("no"));
       await pending;
+    });
+  });
+
+  describe("Escape claimed by the content", () => {
+    it("gives Escape to content that claims it", () => {
+      const { service } = build();
+      const { definition, escapes } = claimingDefinition();
+      void service.open(definition, undefined);
+
+      obsidianTesting.pressEscape();
+
+      expect(escapes).toEqual(["escape"]);
+      expect(obsidianTesting.openModals).toHaveLength(1);
+    });
+
+    it("keeps Tab inside the modal while Escape is claimed", () => {
+      const { service } = build();
+      const { definition } = claimingDefinition();
+      void service.open(definition, undefined);
+
+      expect(obsidianTesting.keymap.active?.tabFocusContainerEl).toBe(obsidianTesting.lastOpenModal().containerEl);
+    });
+
+    it("closes on Escape once the claim is released", async () => {
+      const { service } = build();
+      const { definition, claimed, escapes } = claimingDefinition();
+      void service.open(definition, undefined);
+
+      claimed.value = false;
+      await nextTick();
+      obsidianTesting.pressEscape();
+
+      expect(escapes).toEqual([]);
+      expect(obsidianTesting.openModals).toHaveLength(0);
+    });
+
+    it("releases a claim when the modal closes", () => {
+      const { service } = build();
+      const { definition, escapes } = claimingDefinition();
+      void service.open(definition, undefined);
+      obsidianTesting.lastOpenModal().close();
+
+      void service.open(buttonDefinition, undefined);
+      obsidianTesting.pressEscape();
+
+      expect(escapes).toEqual([]);
+      expect(obsidianTesting.openModals).toHaveLength(0);
+      expect(obsidianTesting.keymap.active).toBeUndefined();
+    });
+
+    it("leaves Escape to a modal opened on top", () => {
+      const { service } = build();
+      const { definition, escapes } = claimingDefinition();
+      void service.open(definition, undefined);
+      void service.open(buttonDefinition, undefined);
+
+      obsidianTesting.pressEscape();
+      expect(escapes).toEqual([]);
+      expect(obsidianTesting.openModals).toHaveLength(1);
+
+      obsidianTesting.pressEscape();
+      expect(escapes).toEqual(["escape"]);
     });
   });
 });

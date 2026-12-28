@@ -10,6 +10,7 @@ import { defineOpenMode, WorkspaceService } from "@/infrastructure/host";
 import type { VaultPath } from "@/infrastructure/host";
 import { OpenDateFlow } from "@/journals";
 import { JournalsIndex } from "@/journals/journals-index";
+import { RoutineRecorder } from "@/journals/routines/routine-recorder";
 import { ActiveEntryViewModel } from "@/notes-calendar/active-entry";
 import { useShelfScope } from "@/notes-calendar/use-shelf-scope";
 import UiButton from "@/ui/UiButton.vue";
@@ -40,6 +41,7 @@ const flows = useService(Flows);
 const activeVM = useService(ActiveEntryViewModel);
 const workspace = useService(WorkspaceService);
 const index = useService(JournalsIndex);
+const recorder = useService(RoutineRecorder);
 const scope = useShelfScope(() => context.shelf.value);
 
 const badges = computed<readonly Badge[]>(() => {
@@ -91,7 +93,10 @@ function pathsFor(badge: Badge): readonly VaultPath[] {
 // The badges mirror the in-grid header cells: right-click reaches the note's file
 // menu and Ctrl/Cmd hover previews it.
 function openContextMenu(badge: Badge, event: MouseEvent): void {
-  workspace.openPathsMenu(pathsFor(badge), event, decorationItems({ kind: "fixed", period: badge.period }));
+  workspace.openPathsMenu(pathsFor(badge), event, [
+    ...recorder.menuItems(badge.period.anchor, badge.journals),
+    ...decorationItems({ kind: "fixed", period: badge.period }),
+  ]);
 }
 
 const hover = useModifierHoverPreview();

@@ -58,7 +58,9 @@ Each segment has:
   journal uses the decorations of the note it opens. A segment with no link, or linking to its own
   period unshifted, uses the decorations of every journal of this journal's length on the same shelf.
 
-Clicking a segment opens its note, creating it if it does not exist.
+Clicking a segment opens its note, creating it if it does not exist. When the journal it links to has
+[routines](/routines), right-clicking it offers **Record…** for that period. See
+[Recording from a calendar](/routines#recording-from-a-calendar).
 
 Examples: [Week and month lines in a daily note](#week-and-month-lines-in-a-daily-note),
 [Month and year on one line](#month-and-year-on-one-line).

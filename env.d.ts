@@ -11,7 +11,7 @@ declare module "@vue/reactivity" {
 // Augment the obsidian module to expose the __testing registry used in unit tests.
 // The implementation lives in src/infrastructure/host/obsidian.testing.ts, aliased onto the bare
 // `obsidian` specifier by vitest.config.mts.
-import type { AbstractInputSuggest, IconName, Modal, PluginSettingTab, SuggestModal } from "obsidian";
+import type { AbstractInputSuggest, IconName, Keymap, Modal, PluginSettingTab, Scope, SuggestModal } from "obsidian";
 
 declare module "obsidian" {
   // `Plugin.addRibbonIcon` has no counterpart for mid-lifetime removal, so the
@@ -39,6 +39,8 @@ declare module "obsidian" {
   }
 
   export const __testing: {
+    readonly keymap: Keymap & { readonly active: (Scope & { tabFocusContainerEl: HTMLElement | null }) | undefined };
+    pressEscape(): void;
     readonly openModals: readonly Modal[];
     lastOpenModal(): Modal;
     readonly openSuggestModals: readonly SuggestModal<unknown>[];

@@ -8,11 +8,14 @@ import type { AnchorString } from "@/calendar/types";
 import { decorationsModule } from "@/decorations/module";
 import { decorationsSettingsCoreModule } from "@/decorations/settings/module";
 import { buildCondition, buildDecoration, buildStyle } from "@/decorations/testing";
+import { m } from "@/i18n";
 import { Flows } from "@/infrastructure/flows";
 import type { VaultPath } from "@/infrastructure/host";
 import { AsyncResult } from "@/infrastructure/result";
 import { JournalsIndex, OpenDateFlow, type JournalConfig } from "@/journals";
 import { journalsCoreModule } from "@/journals/module";
+import type { Routine, RoutineId } from "@/journals/routines/config";
+import type { RecordableRoutines } from "@/journals/routines/routine-recorder";
 import { fixedJournal } from "@/journals/testing";
 import { notesCalendarModule } from "@/notes-calendar/module";
 import { shelvesCoreModule } from "@/shelves/module";
@@ -123,6 +126,26 @@ describe("PeriodButtonsItem", () => {
       await fireEvent.contextMenu(container.querySelector("[data-period='month']")!);
 
       expect(obsidianTesting.lastOpenMenu().items).toHaveLength(1);
+    });
+
+    it("offers Record… for the button's own period", async () => {
+      const mood: Routine = { id: "r_mood" as RoutineId, name: "Mood", frontmatterKey: "mood", kind: "check" };
+      const { harness, container } = await mountItem(
+        {
+          daily: fixedJournal("daily", { type: "day" }, { routines: [mood] }),
+          monthly: fixedJournal("monthly", { type: "month" }, { routines: [mood] }),
+        },
+        { week: false, month: true, quarter: false, year: false },
+        { refDate: ref("2026-05-15" as AnchorString) },
+      );
+
+      await fireEvent.contextMenu(container.querySelector("[data-period='month']")!);
+
+      const menu = obsidianTesting.lastOpenMenu();
+      expect(menu.items.map((item) => item.title)).toEqual([m.routine_record_menu_item()]);
+      await menu.pick(0);
+      const { entries } = harness.modals.lastOpen<{ entries: readonly RecordableRoutines[] }, never>().props;
+      expect(entries.map((entry) => entry.target)).toEqual([{ journalName: "monthly", anchor: "2026-05-01" }]);
     });
 
     it("contributes no item to the context menu of an undecorated period", async () => {

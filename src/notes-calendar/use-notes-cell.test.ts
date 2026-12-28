@@ -2,15 +2,19 @@ import { __testing } from "obsidian";
 import { beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { defineComponent, shallowRef } from "vue";
 
-import { DayPeriod, type AnchorString } from "@/calendar";
+import { DayPeriod, periodOfKind, type AnchorString } from "@/calendar";
 import { date } from "@/calendar/testing";
 import type { CellDecorationRef } from "@/decorations";
 import { cellKey } from "@/decorations/engine";
 import { buildStyle, cellState } from "@/decorations/testing";
+import { m } from "@/i18n";
 import { Flows } from "@/infrastructure/flows";
 import type { VaultPath } from "@/infrastructure/host";
 import { JournalsIndex, OpenDateFlow } from "@/journals";
 import { journalsCoreModule } from "@/journals/module";
+import type { Routine, RoutineId } from "@/journals/routines/config";
+import type { RecordableRoutines } from "@/journals/routines/routine-recorder";
+import type { RoutineTarget } from "@/journals/routines/values";
 import { fixedJournal } from "@/journals/testing";
 import { testContainer, type TestHarness } from "@/testing";
 
@@ -67,6 +71,26 @@ function resolveApi(
 // extra item, whereas a shown menu carrying no items would be a bug a `?? []` fallback would hide.
 function menuItemTitles(): readonly string[] | undefined {
   return __testing.openMenus.at(-1)?.items.map((item) => item.title);
+}
+
+const mood: Routine = { id: "r_mood" as RoutineId, name: "Mood", frontmatterKey: "mood", kind: "check" };
+
+async function bootWithRoutines(): Promise<TestHarness> {
+  return testContainer({
+    modules: MODULES,
+    data: {
+      journals: {
+        daily: fixedJournal("daily", { type: "day" }, { routines: [mood] }),
+        weekly: fixedJournal("weekly", { type: "week" }, { routines: [mood] }),
+      },
+    },
+  });
+}
+
+function recordedTargets(harness: TestHarness): readonly RoutineTarget[] {
+  return harness.modals
+    .lastOpen<{ entries: readonly RecordableRoutines[] }, never>()
+    .props.entries.map((entry) => entry.target);
 }
 
 function hoverPreviewPaths(harness: TestHarness): readonly string[] {
@@ -352,6 +376,43 @@ describe("useNotesCell", () => {
       const api = resolveApi(harness, () => ["daily"], decorations);
 
       api.openContextMenu(may25, new MouseEvent("contextmenu"));
+
+      expect(menuItemTitles()).toBeUndefined();
+    });
+  });
+
+  describe("Record… in the context menu", () => {
+    it("records for the day of a cell with no note", async () => {
+      const harness = await bootWithRoutines();
+      resolveApi(harness, () => ["daily"]).openContextMenu(may25, new MouseEvent("contextmenu"));
+
+      expect(menuItemTitles()).toEqual([m.routine_record_menu_item()]);
+      await __testing.lastOpenMenu().pick(0);
+      expect(recordedTargets(harness)).toEqual([{ journalName: "daily", anchor: "2026-05-25" }]);
+    });
+
+    it("records for the week of a week cell, not for its days", async () => {
+      const harness = await bootWithRoutines();
+      const week = periodOfKind("week", date("2026-05-27"));
+      resolveApi(harness, () => ["weekly"]).openContextMenu(week, new MouseEvent("contextmenu"));
+
+      await __testing.lastOpenMenu().pick(0);
+      expect(recordedTargets(harness)).toEqual([{ journalName: "weekly", anchor: week.anchor.toAnchor() }]);
+    });
+
+    it("precedes the explain item on a decorated cell", async () => {
+      const harness = await bootWithRoutines();
+      const decorations: ReadonlyMap<string, CellDecorationRef> = new Map([
+        [cellKey(may25.kind, may25.anchor.toAnchor()), shallowRef(cellState([buildStyle("background")]))],
+      ]);
+      resolveApi(harness, () => ["daily"], decorations).openContextMenu(may25, new MouseEvent("contextmenu"));
+
+      expect(menuItemTitles()).toEqual([m.routine_record_menu_item(), m.decoration_explain_menu_item()]);
+    });
+
+    it("is absent from a cell that opens no journal", async () => {
+      const harness = await bootWithRoutines();
+      resolveApi(harness, () => []).openContextMenu(may25, new MouseEvent("contextmenu"));
 
       expect(menuItemTitles()).toBeUndefined();
     });
