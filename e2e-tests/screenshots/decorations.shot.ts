@@ -1,10 +1,19 @@
 import { $, $$, browser } from "@wdio/globals";
 
+import { m } from "../../src/i18n/paraglide/messages.js";
 import { decorationBackgroundHex, note } from "../journeys/decorations.js";
 import { calendar, MONTH_VIEW, openSeededCalendarView } from "../journeys/view.js";
 import { reloadObsidianOn } from "../support/clock.js";
-import { getSettings } from "../support/plugin-data.js";
-import { closeSettings, expandSection, openSettings } from "../support/settings.js";
+import { getSettings, waitForSettings } from "../support/plugin-data.js";
+import {
+  clickDialogButton,
+  clickIcon,
+  closeSettings,
+  expandSection,
+  openSettings,
+  waitForDialogClosed,
+  waitForModalOpen,
+} from "../support/settings.js";
 import { contentOf, seedNote } from "../support/vault.js";
 import { waitForState } from "../support/wait.js";
 
@@ -26,6 +35,14 @@ function words(n: number): string {
 // here (Node-side) rather than inside browser.execute.
 function monthCellSelector(anchor: string): string {
   return `${MONTH_VIEW} .notes-month-view__day[data-anchor="${anchor}"]`;
+}
+
+// As the page computes it: a blend is `oklab(…)`, which decorationBackgroundHex cannot parse.
+function cellBackground(anchor: string): Promise<string | null> {
+  return browser.execute((sel: string) => {
+    const cell = document.querySelector(`${sel} .cell-decoration`);
+    return cell === null ? null : getComputedStyle(cell).backgroundColor;
+  }, monthCellSelector(anchor));
 }
 
 function markCount(cellSelector: string, place: string): Promise<number> {
@@ -229,6 +246,54 @@ describe("decorations examples", () => {
       const outcome = { path, content, registeredWidget };
 
       await recordOutcome("decorations-checkbox-ui-add", outcome);
+    });
+  });
+
+  describe("mood ramp (#644)", () => {
+    before(async () => {
+      await reloadObsidianOn(TODAY, {
+        vault: "./e2e-tests/fixtures/e2e-docs-decorations-rating",
+        plugins: ["journals"],
+      });
+    });
+
+    it("colors the days by their rating with the decoration the routine's row makes", async () => {
+      // Made by the button rather than kept in the fixture, so the image shows the shipped colors.
+      await openSettings();
+      await clickIcon(m.journal_dashboard_edit({ name: "daily" }));
+      await expandSection(m.journal_routine_section_title());
+      await clickIcon(m.journal_routine_create_decoration());
+      await waitForModalOpen();
+      await clickDialogButton(m.common_action_create());
+      await waitForDialogClosed();
+      await waitForSettings(
+        (settings) => settings.journals?.daily?.decorations?.length === 1,
+        "the decoration made from the routine was not saved",
+      );
+      await closeSettings();
+      await openSeededCalendarView();
+
+      // The 7th has a note and no rating; the days from the 13th on have no note.
+      const ratings = [3, 4, 2, 1, 3, 5, undefined, 4, 5, 2, 3, 1];
+      for (const [index, mood] of ratings.entries()) {
+        const day = `2026-09-${String(index + 1).padStart(2, "0")}`;
+        await seedNote(`${day}.md`, note("daily", day, "", mood === undefined ? [] : [`mood: ${mood}`]));
+      }
+
+      const unrated = await cellBackground("2026-09-07");
+      await waitForState(
+        () => cellBackground("2026-09-12"),
+        (color) => color !== unrated,
+        "waited for the last rated day to be colored",
+      );
+      await captureThemed(MONTH_VIEW, "decorations-rating");
+      await recordOutcome("decorations-rating", {
+        ratings,
+        lowest: await cellBackground("2026-09-04"),
+        middle: await cellBackground("2026-09-01"),
+        highest: await cellBackground("2026-09-06"),
+        unrated: await cellBackground("2026-09-07"),
+      });
     });
   });
 
