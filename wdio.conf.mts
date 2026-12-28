@@ -343,7 +343,9 @@ async function captureFailure(fullTitle: string, title: string): Promise<void> {
 // editing this file: PR gate -> "latest/latest"; nightly -> the floor + mismatch
 // combos (see docs/e2e-testing-strategy.md). `earliest` resolves manifest.minAppVersion.
 const versionSpec = env.OBSIDIAN_VERSIONS ?? "latest/latest";
-const versions = await parseObsidianVersions(versionSpec);
+// Without cacheDir the launcher looks in ~/.obsidian-cache, which CI never restores, so one failed
+// download of the version list kills the leg instead of falling back to the cached copy.
+const versions = await parseObsidianVersions(versionSpec, { cacheDir: CACHE_DIR });
 
 // Workers per run, each one a full Obsidian boot. Two, settled by measurement rather than by core
 // count: across 13 runs the gate leg's median fell from 596s to 475s, and 16 runs at this value
