@@ -13,6 +13,7 @@ import {
   decorationSchema,
   filterConditionSchema,
 } from "./config";
+import { buildStyle } from "./testing";
 
 // Interval offsets are 1-based in both directions (1 = first day, -1 = last day), so a
 // stored 0 could never match anything. It is coerced rather than rejected, since existing
@@ -318,5 +319,11 @@ describe("ramp color", () => {
   ])("costs only its own style when it lost %s", (_label, broken) => {
     const result = repairValue(v.array(decorationSchema), [decoration(broken)], defaultsFrom({}));
     expect(result?.value[0]?.styles).toEqual([{ type: "color", color: plain }]);
+  });
+
+  it("leaves a mark in the default color when its ramp cannot be read, as any broken color does", () => {
+    const mark = { ...buildStyle("shape"), color: { ...ramp, routineId: "" } };
+    const result = repairValue(v.array(decorationSchema), [{ ...decoration(plain), styles: [mark] }], defaultsFrom({}));
+    expect(result?.value[0]?.styles).toEqual([{ ...mark, color: { type: "theme", name: "text-accent" } }]);
   });
 });

@@ -424,7 +424,7 @@ It is offered in a journal's own decorations once the journal has a **Rating**
 - **Add middle color** puts a third color halfway along the scale, so the lower half blends from
   **Lowest** to **Middle** and the upper half from **Middle** to **Highest**.
 - A period with no note, no value, or a value outside the scale gets nothing from that style. The
-  decoration's other styles are drawn as usual.
+  decoration's other styles are drawn as usual, and so are the other sides of a border colored per side.
 - The color is only what a match looks like. The decoration's conditions still decide which periods
   it applies to.
 
@@ -445,7 +445,8 @@ thing — a birthday, a release, a deadline — so its mark says what it is:
 - **Calendars.** Point at a decorated day and the tooltip reads the date followed by the names of
   every named decoration on it: "May 12, 2026 · Release day". A screen reader hears the same. A
   decoration counts whether or not its marks made it into the cell — behind another decoration's
-  background, or past the [marks shown per position](#marks-shown-per-position).
+  background, or past the [marks shown per position](#marks-shown-per-position) — but not where a
+  [rating color](#ramp) leaves it nothing to draw.
 - **Navigation blocks.** A segment with **Add decorations** on shows the names as its tooltip; with
   **Decorate whole block** on, every segment carries the block's names too.
 - **Settings and the breakdown.** The name heads the decoration's row, and **Explain decorations**
@@ -480,7 +481,8 @@ Example: [A shelf color and a crowded cell](#a-shelf-color-and-a-crowded-cell).
 - **Match badge.** Each decoration in a settings list says how often it matched recently: "Matched 3
   of the last 90 days", or "Matched nothing in the last 26 weeks". The window is 90 days, 26 weeks,
   12 months, 8 quarters, 5 years or 20 intervals, counted back from today — or forward, for a journal
-  that has not started. A note-size decoration shows no count — working it out would mean reading every
+  that has not started. A period where a [rating color](#ramp) leaves the decoration nothing to draw is
+  not counted. A note-size decoration shows no count — working it out would mean reading every
   note in the window — but still says "No notes yet" when the window holds no notes at all.
 - **Explain decorations.** Right-click a decorated cell — in a calendar, a navigation block, or a
   toolbar's period buttons — and choose **Explain decorations**. The **Decoration breakdown** lists,

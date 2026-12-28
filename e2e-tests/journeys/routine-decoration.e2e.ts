@@ -176,6 +176,8 @@ describe("routine decoration", () => {
     await closeSettings();
 
     await calendar.cell(doneDay).$(DOT).waitForExist({ reverse: true, timeoutMsg: "the done day stayed marked" });
-    expect(await paintedRed(dayAnchor(15))).not.toBe(255);
+    await browser.waitUntil(async () => (await paintedRed(dayAnchor(15))) === null, {
+      timeoutMsg: "the highest rated day stayed colored",
+    });
   });
 });
