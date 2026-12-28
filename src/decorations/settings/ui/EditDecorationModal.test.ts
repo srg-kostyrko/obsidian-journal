@@ -7,7 +7,7 @@ import { m } from "@/i18n";
 import type { TypeId } from "@/journals";
 import { journalsCoreModule } from "@/journals/module";
 import type { Routine } from "@/journals/routines/config";
-import { buildRating } from "@/journals/routines/testing";
+import { buildNumber, buildRating } from "@/journals/routines/testing";
 import { buildNoteletType, fixedJournal } from "@/journals/testing";
 import { calendarAppearanceCoreModule } from "@/notes-calendar/appearance/module";
 import { testContainer } from "@/testing";
@@ -104,6 +104,30 @@ describe("EditDecorationModal", () => {
             conditions: [
               { type: "has-note", presence: "exists" },
               { type: "routine", routineId: "mood-id", condition: "recorded" },
+            ],
+          }) as unknown,
+        });
+      });
+    });
+
+    it("submits a decimal value for a number routine", async () => {
+      const { submit } = await mountInJournal([buildNumber()]);
+      await addRoutine();
+      await userEvent.selectOptions(
+        screen.getByRole("combobox", { name: m.decoration_condition_op_label() }),
+        m.decoration_condition_routine_op_option({ condition: "gte" }),
+      );
+      const value = screen.getByRole("spinbutton", { name: m.decoration_condition_routine_value_label() });
+      await userEvent.clear(value);
+      await userEvent.type(value, "7.5");
+      await userEvent.click(screen.getByText(m.common_action_submit()));
+
+      await waitFor(() => {
+        expect(submit).toHaveBeenCalledWith({
+          decoration: expect.objectContaining({
+            conditions: [
+              { type: "has-note", presence: "exists" },
+              { type: "routine", routineId: "water-id", condition: "gte", value: 7.5 },
             ],
           }) as unknown,
         });

@@ -158,7 +158,8 @@ Obsidian, if the warning is not what you meant.
 [decoration](/decorations) already filled in: named after the routine, with a small circle on each
 period where a check is done or a number is recorded. Change what you like and choose **Create**;
 closing the dialog adds nothing. The decoration is an ordinary one, listed under **Journal
-decorations**, and later changes to the routine's name do not rename it.
+decorations**, and later changes to the routine's name do not rename it. On a custom interval journal it marks the interval in
+interval lists and navigation blocks, not a day in a calendar; see [Routine](/decorations#routine).
 
 A **Rating** has no such button. Add a decoration yourself with a
 [routine condition](/decorations#routine), such as Mood **At least** `4`.

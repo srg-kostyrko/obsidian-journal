@@ -134,7 +134,7 @@ if (condition.value.routineId === "" && first !== undefined) {
           </option>
         </UiDropdown>
         <template v-else>
-          <UiNumberInput v-model="draft" :aria-label="m.decoration_condition_routine_value_label()" />
+          <UiNumberInput v-model="draft" step="any" :aria-label="m.decoration_condition_routine_value_label()" />
           <span v-if="routine?.kind === 'number' && routine.unit !== ''">{{ routine.unit }}</span>
         </template>
       </template>

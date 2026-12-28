@@ -150,7 +150,7 @@ routine's kind:
 The condition follows the routine, not its property name, so renaming the routine or its property keeps the
 decoration working. A comparison the routine can no longer answer, such as a rating point outside a scale you
 narrowed, never matches, and the editor says so. [Deleting the routine](/routines#deleting-a-routine)
-removes the condition.
+removes the condition, and the whole decoration when it needs all its conditions or has no other.
 
 On a custom interval journal the note is the interval's, so the decoration is drawn on the interval in
 interval lists and navigation blocks. To mark a day in a calendar's grid, add an
@@ -369,8 +369,8 @@ from the start matches the interval's first day, and day 3 from the end matches 
 day. A decoration with an offset condition appears on day cells in calendars; the interval's other
 decorations mark the interval in interval lists.
 
-With **Decorate when all conditions are fulfilled**, the offset chooses the day to decorate. Title, tag, property, note-presence
-and note-size conditions read the containing interval's note; notelet and task conditions read that
+With **Decorate when all conditions are fulfilled**, the offset chooses the day to decorate. Title, tag, property, routine,
+note-presence and note-size conditions read the containing interval's note; notelet and task conditions read that
 interval's notelets and tasks. They work on any offset day, including when the interval's end has
 been changed.
 
