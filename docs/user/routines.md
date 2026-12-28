@@ -86,10 +86,13 @@ Right-click a period and choose **Record…** to open its routines in a dialog, 
 note. The item is on:
 
 - the cells of a calendar, in a [view](/views) or a [timeline block](/reference/code-blocks), week
-  numbers and month, quarter and year headings included;
+  numbers and month, quarter and year headings included, except days outside the month that do not
+  open a note;
 - a toolbar's [period buttons](/views#toolbar);
-- the segments of a [navigation block](/navigation-blocks) and the rows of a
-  [custom intervals list](/views#custom-intervals), for the period the segment links to.
+- the segments of a [navigation block](/navigation-blocks), and of the rows in a
+  [custom intervals list](/views#custom-intervals), that link to a period. In a default interval row
+  that is the line with the journal's name and number; the line with its dates links nowhere, so it
+  has no **Record…**.
 
 **Record…** covers the journals the cell opens. A day cell offers the routines of your daily journals
 and a week number those of your weekly ones, so a weekly routine is not recorded from a day. When
