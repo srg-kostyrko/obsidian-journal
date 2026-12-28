@@ -24,6 +24,7 @@ import UiIconButton from "@/ui/UiIconButton.vue";
 import UiIconedRow from "@/ui/UiIconedRow.vue";
 import UiSettingRow from "@/ui/UiSettingRow.vue";
 
+import { previewStyle } from "../../ramp";
 import { decorationBreakdownModal } from "../../ui/modals";
 import { DeleteDecorationFlow } from "../flows/delete-decoration.flow";
 import { EditDecorationFlow } from "../flows/edit-decoration.flow";
@@ -137,7 +138,9 @@ function remove(index: number): void {
       <template #description>
         <div v-if="decorationName(decoration)" class="row-name">{{ decorationName(decoration) }}</div>
         <div class="row-preview">
-          <DecorationPreview :styles="decoration.styles">{{ previewDay }}</DecorationPreview>
+          <DecorationPreview :styles="decoration.styles.map((style) => previewStyle(style))">
+            {{ previewDay }}
+          </DecorationPreview>
         </div>
         <div class="row-clauses">
           <span>{{ m.decoration_describe_when() }}</span>

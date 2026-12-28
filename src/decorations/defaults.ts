@@ -5,20 +5,39 @@ import {
   accentInk,
   defaultBorderSide,
   type JournalDecoration,
+  type ColorSettings,
   type JournalDecorationCondition,
-  type JournalDecorationStyle,
+  type RampColor,
+  type DrawableStyle,
 } from "./config";
 import { DATE_CONDITION_ANY } from "./date-condition";
+
+export type RampRole = "fill" | "ink";
+
+const themeColor = (name: string): ColorSettings => ({ type: "theme", name });
+
+// One hue rather than red to green: a low rating is not an error.
+const RAMP_COLORS = {
+  fill: { lowest: "background-modifier-border", middle: "background-secondary", highest: "interactive-accent" },
+  ink: { lowest: "text-faint", middle: "text-muted", highest: "text-accent" },
+} as const satisfies Record<RampRole, Record<"lowest" | "middle" | "highest", string>>;
+
+export function defaultRamp(role: RampRole, routineId: string): RampColor {
+  const { lowest, highest } = RAMP_COLORS[role];
+  return { type: "ramp", routineId, lowest: themeColor(lowest), middle: null, highest: themeColor(highest) };
+}
+
+export function defaultRampMiddle(role: RampRole): ColorSettings {
+  return themeColor(RAMP_COLORS[role].middle);
+}
 
 export function defaultDecoration(): JournalDecoration {
   return { mode: "and", conditions: [], styles: [] };
 }
 
-export function defaultStyle<T extends JournalDecorationStyle["type"]>(
-  type: T,
-): Extract<JournalDecorationStyle, { type: T }>;
-export function defaultStyle(type: JournalDecorationStyle["type"]): JournalDecorationStyle {
-  return match<JournalDecorationStyle["type"], JournalDecorationStyle>(type)
+export function defaultStyle<T extends DrawableStyle["type"]>(type: T): Extract<DrawableStyle, { type: T }>;
+export function defaultStyle(type: DrawableStyle["type"]): DrawableStyle {
+  return match<DrawableStyle["type"], DrawableStyle>(type)
     .with("background", () => ({ type: "background", color: accentFill() }))
     .with("color", () => ({ type: "color", color: accentInk() }))
     .with("border", () => ({

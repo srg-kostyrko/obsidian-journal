@@ -1145,6 +1145,13 @@
   "decoration_condition_tasks_describe_narrowed": "{base}，{conditions}",
   "decoration_condition_title_describe": "标题 {op} {value}",
   "decoration_condition_title_value_label": "标题值",
+  "decoration_color_ramp_highest": "最高（{point}）",
+  "decoration_color_ramp_kind": "按追踪项",
+  "decoration_color_ramp_lowest": "最低（{point}）",
+  "decoration_color_ramp_middle": "中间",
+  "decoration_color_ramp_middle_add": "添加中间颜色",
+  "decoration_color_ramp_middle_remove": "移除中间颜色",
+  "decoration_color_ramp_missing": "此追踪项已不存在或不是评分。",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],

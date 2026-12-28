@@ -1302,6 +1302,13 @@
   "decoration_condition_tasks_describe_narrowed": "{base}, {conditions}",
   "decoration_condition_title_describe": "título {op} {value}",
   "decoration_condition_title_value_label": "Valor do título",
+  "decoration_color_ramp_highest": "Mais alto ({point})",
+  "decoration_color_ramp_kind": "Conforme a rotina",
+  "decoration_color_ramp_lowest": "Mais baixo ({point})",
+  "decoration_color_ramp_middle": "Intermediário",
+  "decoration_color_ramp_middle_add": "Adicionar cor intermediária",
+  "decoration_color_ramp_middle_remove": "Remover cor intermediária",
+  "decoration_color_ramp_missing": "Esta rotina não existe mais ou não é uma avaliação.",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],

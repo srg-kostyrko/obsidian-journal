@@ -1290,6 +1290,13 @@
   "decoration_condition_tasks_describe_narrowed": "{base}, {conditions}",
   "decoration_condition_title_describe": "Titel {op} {value}",
   "decoration_condition_title_value_label": "Titelwert",
+  "decoration_color_ramp_highest": "Höchster Wert ({point})",
+  "decoration_color_ramp_kind": "Nach Routine",
+  "decoration_color_ramp_lowest": "Niedrigster Wert ({point})",
+  "decoration_color_ramp_middle": "Mitte",
+  "decoration_color_ramp_middle_add": "Mittlere Farbe hinzufügen",
+  "decoration_color_ramp_middle_remove": "Mittlere Farbe entfernen",
+  "decoration_color_ramp_missing": "Diese Routine existiert nicht mehr oder ist keine Bewertung.",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],

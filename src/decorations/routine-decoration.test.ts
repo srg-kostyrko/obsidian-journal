@@ -1,11 +1,11 @@
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 
-import { buildCheck, buildNumber } from "@/journals/routines/testing";
+import { buildCheck, buildNumber, buildRating } from "@/journals/routines/testing";
 
 import { decorationSchema } from "./config";
 import { decorationForRoutine } from "./routine-decoration";
-import { buildStyle } from "./testing";
+import { buildRamp, buildStyle } from "./testing";
 
 describe("decorationForRoutine", () => {
   it("marks a check's done days with a dot in the success color", () => {
@@ -26,8 +26,28 @@ describe("decorationForRoutine", () => {
     });
   });
 
-  it.each([buildCheck(), buildNumber()])("builds a decoration the schema stores as is for a $kind", (routine) => {
-    const decoration = decorationForRoutine(routine);
-    expect(v.parse(decorationSchema, decoration)).toEqual(decoration);
+  it("colors a rating's days by where the value falls on its scale", () => {
+    expect(decorationForRoutine(buildRating())).toEqual({
+      name: "Mood",
+      mode: "and",
+      conditions: [{ type: "routine", routineId: "mood-id", condition: "recorded" }],
+      styles: [
+        {
+          type: "background",
+          color: buildRamp({
+            lowest: { type: "theme", name: "background-modifier-border" },
+            highest: { type: "theme", name: "interactive-accent" },
+          }),
+        },
+      ],
+    });
   });
+
+  it.each([buildCheck(), buildNumber(), buildRating()])(
+    "builds a decoration the schema stores as is for a $kind",
+    (routine) => {
+      const decoration = decorationForRoutine(routine);
+      expect(v.parse(decorationSchema, decoration)).toEqual(decoration);
+    },
+  );
 });

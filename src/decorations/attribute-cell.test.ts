@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import { attributeCell } from "./attribute-cell";
 import { buildStyle } from "./testing";
 
-import type { JournalDecorationStyle } from "./config";
+import type { DrawableStyle } from "./config";
 import type { Contribution } from "./engine";
 
-function contribution(style: JournalDecorationStyle, journalName: string, index = 0): Contribution {
+function contribution(style: DrawableStyle, journalName: string, index = 0): Contribution {
   return { source: { owner: { kind: "journal", journalName }, index }, style };
 }
 

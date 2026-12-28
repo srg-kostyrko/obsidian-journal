@@ -30,6 +30,12 @@ function mountDefault(initial: ColorSettings | null, withDefault = true) {
   return render(UiColorSettingsPicker, { props: { modelValue: initial, role: "text", default: withDefault } });
 }
 
+function mountExtra(active: boolean) {
+  return render(UiColorSettingsPicker, {
+    props: { modelValue: { type: "custom", color: "#ff0000" }, role: "text", extraKind: { label: "More", active } },
+  });
+}
+
 describe("UiColorSettingsPicker", () => {
   describe("kind selection", () => {
     it("emits a transparent value when switched to transparent", async () => {
@@ -48,6 +54,23 @@ describe("UiColorSettingsPicker", () => {
       const { emitted } = mount({ type: "transparent" });
       await userEvent.selectOptions(screen.getByRole("combobox"), "custom");
       expect(lastEmitted(emitted)).toEqual({ type: "custom", color: "#000000" });
+    });
+  });
+
+  describe("extra kind", () => {
+    it("reports the choice instead of writing a color", async () => {
+      const { emitted } = mountExtra(false);
+      await userEvent.selectOptions(screen.getByRole("combobox"), "More");
+      expect(emitted("chooseExtra")).toHaveLength(1);
+      expect(emitted("update:modelValue")).toBeUndefined();
+    });
+
+    it("shows no color controls while active, and writes the next kind chosen", async () => {
+      const { emitted } = mountExtra(true);
+      expect(screen.getByRole<HTMLSelectElement>("combobox").selectedOptions[0].text).toBe("More");
+      expect(document.querySelector('input[type="color"]')).toBeNull();
+      await userEvent.selectOptions(screen.getByRole("combobox"), "transparent");
+      expect(lastEmitted(emitted)).toEqual({ type: "transparent" });
     });
   });
 

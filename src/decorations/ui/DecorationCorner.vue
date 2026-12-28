@@ -3,9 +3,9 @@ import { computed } from "vue";
 
 import { colorToString } from "./color";
 
-import type { JournalDecorationCorner } from "../config";
+import type { DrawableStyleOf } from "../config";
 
-const props = defineProps<{ decoration: JournalDecorationCorner }>();
+const props = defineProps<{ decoration: DrawableStyleOf<"corner"> }>();
 
 const color = computed(() => colorToString(props.decoration.color));
 </script>

@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CalendarDate } from "@/calendar";
+import { CalendarDate, type AnchorString } from "@/calendar";
 import type { VaultPath } from "@/infrastructure/host";
 import { JournalsIndex } from "@/journals";
 import type { JournalConfig } from "@/journals/config";
 import { journalsCoreModule } from "@/journals/module";
+import { buildRating } from "@/journals/routines/testing";
 import { customJournal, fixedJournal } from "@/journals/testing";
 import { shelvesCoreModule } from "@/shelves/module";
 import { tasksCoreModule } from "@/tasks/module";
@@ -15,7 +16,7 @@ import { DecorationMatchService } from "./match-service";
 import { CUSTOM_MATCH_HORIZON } from "./match-window";
 import { decorationsModule } from "./module";
 import { decorationsSettingsCoreModule } from "./settings/module";
-import { buildCalendarDecoration, buildCondition, buildDecoration, buildStyle } from "./testing";
+import { buildCalendarDecoration, buildCondition, buildDecoration, buildRamp, buildStyle } from "./testing";
 
 import type { JournalDecoration } from "./config";
 import type { MatchBadge } from "./match-service";
@@ -66,6 +67,28 @@ afterEach(() => {
 
 describe("DecorationMatchService", () => {
   describe("counting", () => {
+    it("leaves out the days a ramp has no value to draw", async () => {
+      const decoration = buildDecoration({
+        conditions: [buildCondition("has-note")],
+        styles: [{ ...buildStyle("background"), color: buildRamp() }],
+      });
+      const harness = await buildHarness({
+        daily: fixedJournal("daily", { type: "day" }, { decorations: [decoration], routines: [buildRating()] }),
+      });
+      for (const [day, properties] of [
+        ["2026-05-20", { mood: 5 }],
+        ["2026-05-21", {}],
+      ] as const) {
+        const path = `${day}.md` as VaultPath;
+        harness.host.putFile(path, "", properties);
+        harness.resolve(JournalsIndex).register({ journalName: "daily", anchor: day as AnchorString, path });
+      }
+
+      const badge = harness.resolve(DecorationMatchService).describe({ kind: "journal", journalName: "daily" }, 0);
+
+      expect(expectMatched(badge).matched).toBe(1);
+    });
+
     it("counts the periods a decoration matched", async () => {
       // A weekday-only decoration matches on schedule rather than every period, so a broken
       // implementation that reports total instead of the real match count (or matches every

@@ -1290,6 +1290,13 @@
   "decoration_condition_tasks_describe_narrowed": "{base}, {conditions}",
   "decoration_condition_title_describe": "título {op} {value}",
   "decoration_condition_title_value_label": "Valor del título",
+  "decoration_color_ramp_highest": "Más alto ({point})",
+  "decoration_color_ramp_kind": "Según rutina",
+  "decoration_color_ramp_lowest": "Más bajo ({point})",
+  "decoration_color_ramp_middle": "Intermedio",
+  "decoration_color_ramp_middle_add": "Añadir color intermedio",
+  "decoration_color_ramp_middle_remove": "Quitar color intermedio",
+  "decoration_color_ramp_missing": "Esta rutina ya no existe o no es una valoración.",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],

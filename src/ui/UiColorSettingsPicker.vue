@@ -13,13 +13,17 @@ const {
   unchanged = false,
   default: withDefault = false,
   defaultColor = "",
+  extraKind = undefined,
 } = defineProps<{
   role: ThemeColorFieldRole;
   unchanged?: boolean;
   default?: boolean;
   /** The CSS color Default resolves to, shown as a swatch while Default is chosen; empty shows none. */
   defaultColor?: string;
+  /** A kind the caller stores itself; while it is active the model is not shown. */
+  extraKind?: { label: string; active: boolean };
 }>();
+const emit = defineEmits<{ chooseExtra: [] }>();
 // The literal mirrors UNCHANGED in notes-calendar/appearance; src/ui cannot import from there.
 const model = defineModel<M>({ required: true });
 
@@ -33,13 +37,18 @@ function write(next: ColorSettings | "unchanged" | null) {
 const groups = computed(() => themeColorGroupsFor(role));
 const offered = computed(() => new Set(groups.value.flatMap((group) => group.names)));
 
-const kind = computed<ColorSettings["type"] | "unchanged" | "default">({
+const kind = computed<ColorSettings["type"] | "unchanged" | "default" | "extra">({
   get: () => {
+    if (extraKind?.active) return "extra";
     if (model.value === null) return "default";
     return model.value === "unchanged" ? "unchanged" : model.value.type;
   },
   set: (next) => {
     switch (next) {
+      case "extra": {
+        emit("chooseExtra");
+        break;
+      }
       case "unchanged": {
         write("unchanged");
         break;
@@ -90,6 +99,7 @@ const customColor = computed<string>({
       <option value="transparent">{{ m.ui_color_kind_label({ kind: "transparent" }) }}</option>
       <option value="theme">{{ m.ui_color_kind_label({ kind: "theme" }) }}</option>
       <option value="custom">{{ m.ui_color_kind_label({ kind: "custom" }) }}</option>
+      <option v-if="extraKind" value="extra">{{ extraKind.label }}</option>
     </UiDropdown>
     <template v-if="kind === 'theme'">
       <UiDropdown

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { dropRoutine } from "./routine-cascade";
-import { buildCondition, buildDecoration, buildStyle } from "./testing";
+import { buildCondition, buildDecoration, buildRamp, buildStyle } from "./testing";
 
 const styles = [buildStyle("background")];
 const onRoutine = (routineId: string) => buildCondition("routine", { routineId });
@@ -47,5 +47,44 @@ describe("dropRoutine", () => {
 
     expect(result.decorations).toBe(decorations);
     expect(result).toMatchObject({ removed: [], altered: 0, changed: false });
+  });
+
+  describe("ramps", () => {
+    const ramped = (routineId: string) => ({ ...buildStyle("background"), color: buildRamp({ routineId }) });
+    const icon = buildStyle("icon");
+    const conditions = [hasNote];
+
+    it("takes the style a ramp on the routine colored", () => {
+      const decoration = buildDecoration({ conditions, styles: [ramped("gone"), icon] });
+      expect(dropRoutine([decoration], "gone")).toEqual({
+        decorations: [{ ...decoration, styles: [icon] }],
+        removed: [],
+        altered: 1,
+        changed: true,
+      });
+    });
+
+    it("hides only the border side it colored", () => {
+      const border = buildStyle("border", { border: "different" });
+      const top = { ...border.top, color: buildRamp({ routineId: "gone" }) };
+      const decoration = buildDecoration({ conditions, styles: [{ ...border, top }] });
+
+      const [style] = dropRoutine([decoration], "gone").decorations[0].styles;
+
+      expect(style).toEqual({ ...border, top: { ...border.top, show: false } });
+    });
+
+    it("removes a decoration left with nothing to paint", () => {
+      const decoration = buildDecoration({ conditions, styles: [ramped("gone")] });
+      expect(dropRoutine([decoration], "gone")).toMatchObject({ decorations: [], removed: [decoration], altered: 0 });
+    });
+
+    it("leaves other ramps, and a decoration that never painted anything, alone", () => {
+      const decorations = [
+        buildDecoration({ conditions, styles: [ramped("stays")] }),
+        buildDecoration({ conditions, styles: [] }),
+      ];
+      expect(dropRoutine(decorations, "gone").decorations).toBe(decorations);
+    });
   });
 });

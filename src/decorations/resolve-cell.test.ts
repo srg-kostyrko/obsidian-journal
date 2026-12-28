@@ -4,7 +4,7 @@ import { declaredProperties, formatPadding, mergePadding, resolveCell, type Reso
 import { buildStyle } from "./testing";
 import { colorToString } from "./ui/color";
 
-import type { JournalDecorationStyle } from "./config";
+import type { DrawableStyle } from "./config";
 
 describe("resolveCell", () => {
   describe("background", () => {
@@ -235,7 +235,7 @@ describe("declaredProperties", () => {
     return corner ? colorToString(corner.color) : "none";
   }
 
-  const cases: { name: string; style: JournalDecorationStyle }[] = [
+  const cases: { name: string; style: DrawableStyle }[] = [
     { name: "a background style", style: buildStyle("background", { color: { type: "custom", color: "#123456" } }) },
     { name: "a color style", style: buildStyle("color", { color: { type: "custom", color: "#654321" } }) },
     {

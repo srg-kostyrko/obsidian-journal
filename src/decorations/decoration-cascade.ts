@@ -11,10 +11,14 @@ export interface CascadeResult {
 
 export type Outcome = { kind: "keep"; condition: JournalDecorationCondition } | { kind: "dead" };
 
-/** Rewrites conditions across decorations without ever widening what a rule matches. */
-export function cascadeConditions(
+/**
+ * Rewrites decorations around something that is going away, without ever widening what a rule
+ * matches. `restyle` returns the list it was given when none of its styles change.
+ */
+export function cascadeDecorations(
   decorations: readonly JournalDecoration[],
   remap: (condition: JournalDecorationCondition) => Outcome,
+  restyle: (styles: JournalDecoration["styles"]) => JournalDecoration["styles"] = (styles) => styles,
 ): CascadeResult {
   const kept: JournalDecoration[] = [];
   const removed: JournalDecoration[] = [];
@@ -23,13 +27,15 @@ export function cascadeConditions(
     const outcomes = decoration.conditions.map((condition) => remap(condition));
     const dead = outcomes.some((outcome) => outcome.kind === "dead");
     const conditions = outcomes.flatMap((outcome) => (outcome.kind === "keep" ? [outcome.condition] : []));
-    const touched = dead || conditions.some((condition, i) => condition !== decoration.conditions[i]);
+    const styles = restyle(decoration.styles);
+    const restyled = styles !== decoration.styles;
+    const touched = dead || restyled || conditions.some((condition, i) => condition !== decoration.conditions[i]);
     if (!touched) {
       kept.push(decoration);
-    } else if (dead && (decoration.mode === "and" || conditions.length === 0)) {
+    } else if ((dead && (decoration.mode === "and" || conditions.length === 0)) || (restyled && styles.length === 0)) {
       removed.push(decoration);
     } else {
-      kept.push({ ...decoration, conditions });
+      kept.push({ ...decoration, conditions, styles });
       altered += 1;
     }
   }

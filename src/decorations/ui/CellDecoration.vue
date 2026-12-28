@@ -16,13 +16,13 @@ import {
 import CellMarks from "./CellMarks.vue";
 import DecorationCorner from "./DecorationCorner.vue";
 
-import type { JournalDecorationStyle } from "../config";
+import type { DrawableStyle } from "../config";
 
 const props = defineProps<{ period: Period; scope?: CellDecorationScope }>();
 const cells = inject(props.scope?.map ?? CellDecorationMapKey, null);
 const sharedPadding = inject(props.scope?.padding ?? CellPaddingKey, null);
 
-const styles = computed<readonly JournalDecorationStyle[]>(
+const styles = computed<readonly DrawableStyle[]>(
   () => cells?.get(cellKey(props.period.kind, props.period.anchor.toAnchor()))?.value.styles ?? [],
 );
 

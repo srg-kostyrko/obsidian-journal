@@ -1324,6 +1324,13 @@
   "decoration_condition_tasks_describe_narrowed": "{base}, {conditions}",
   "decoration_condition_title_describe": "заголовок {op} {value}",
   "decoration_condition_title_value_label": "Значение заголовка",
+  "decoration_color_ramp_highest": "Наибольшее ({point})",
+  "decoration_color_ramp_kind": "По трекеру",
+  "decoration_color_ramp_lowest": "Наименьшее ({point})",
+  "decoration_color_ramp_middle": "Середина",
+  "decoration_color_ramp_middle_add": "Добавить средний цвет",
+  "decoration_color_ramp_middle_remove": "Убрать средний цвет",
+  "decoration_color_ramp_missing": "Этот трекер больше не существует или не является оценкой.",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],

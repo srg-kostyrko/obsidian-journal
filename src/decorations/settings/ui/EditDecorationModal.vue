@@ -115,7 +115,7 @@ const onSubmit = handleSubmit((decoration) => {
         </div>
       </div>
       <div class="pane-canvas">
-        <DecorationCanvas name="styles" :styles="values.styles" />
+        <DecorationCanvas name="styles" :styles="values.styles" :journal-name="journalName" />
       </div>
     </div>
 

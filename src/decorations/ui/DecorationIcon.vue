@@ -5,9 +5,9 @@ import UiIcon from "@/ui/UiIcon.vue";
 
 import { colorToString } from "./color";
 
-import type { JournalDecorationIcon } from "../config";
+import type { DrawableStyleOf } from "../config";
 
-const props = defineProps<{ decoration: JournalDecorationIcon }>();
+const props = defineProps<{ decoration: DrawableStyleOf<"icon"> }>();
 
 const color = computed(() => colorToString(props.decoration.color));
 const size = computed(() => `${props.decoration.size}em`);

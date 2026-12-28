@@ -5,6 +5,7 @@ import { JournalsRepository } from "@/journals";
 
 import { DecorationsStore } from "./decorations-store";
 import { gatherBindings } from "./gather-bindings";
+import { previewStyle } from "./ramp";
 import { resolveCell, type PaddingExtents } from "./resolve-cell";
 
 import type { JournalDecorationBinding } from "./engine";
@@ -32,6 +33,7 @@ export function useCellPadding(options: CellPaddingOptions): ComputedRef<Padding
       includeCalendar: calendar !== undefined,
       filter: options.filter,
     });
-    return resolveCell(bindings.flatMap((binding) => binding.decoration.styles)).padding;
+    return resolveCell(bindings.flatMap((binding) => binding.decoration.styles.map((style) => previewStyle(style))))
+      .padding;
   });
 }

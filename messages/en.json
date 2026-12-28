@@ -1226,6 +1226,13 @@
   "decoration_condition_tasks_describe_narrowed": "{base}, {conditions}",
   "decoration_condition_title_describe": "title {op} {value}",
   "decoration_condition_title_value_label": "Title value",
+  "decoration_color_ramp_highest": "Highest ({point})",
+  "decoration_color_ramp_kind": "By routine",
+  "decoration_color_ramp_lowest": "Lowest ({point})",
+  "decoration_color_ramp_middle": "Middle",
+  "decoration_color_ramp_middle_add": "Add middle color",
+  "decoration_color_ramp_middle_remove": "Remove middle color",
+  "decoration_color_ramp_missing": "This routine no longer exists or is not a rating.",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],

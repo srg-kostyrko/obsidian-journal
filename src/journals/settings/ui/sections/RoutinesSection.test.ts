@@ -110,14 +110,14 @@ describe("RoutinesSection", () => {
     expect(invoke).toHaveBeenCalledWith(DeleteRoutineFlow, { journalName: "daily", routineId: slept.id });
   });
 
-  it("opens a filled-in decoration for a routine that is not a rating", async () => {
+  it("opens a filled-in decoration for the routine on the clicked row", async () => {
     const harness = await mountWith([mood, slept]);
     const invoke = vi.spyOn(harness.resolve(Flows), "invoke").mockReturnValue(AsyncResult.ok(undefined));
     await userEvent.click(screen.getByText(m.journal_routine_section_title()));
 
     const buttons = screen.getAllByLabelText(m.journal_routine_create_decoration());
-    expect(buttons).toHaveLength(1);
-    await userEvent.click(buttons[0]);
+    expect(buttons).toHaveLength(2);
+    await userEvent.click(buttons[1]);
 
     expect(invoke).toHaveBeenCalledWith(EditDecorationFlow, {
       owner: { kind: "journal", journalName: "daily" },

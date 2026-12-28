@@ -16,6 +16,21 @@ export const colorSchema = v.variant("type", [
 ]);
 export type ColorSettings = v.InferOutput<typeof colorSchema>;
 
+// The routine id is opaque for the same reason as in the routine condition below. The scale is
+// never copied here: a ramp follows whatever the routine's is now.
+const rampColorSchema = v.object({
+  type: discriminant("ramp"),
+  routineId: v.pipe(v.string(), v.minLength(1), climb("a ramp is about one routine")),
+  lowest: v.pipe(colorSchema, climb("a color is its value")),
+  middle: v.optional(v.pipe(v.nullable(colorSchema), climb("a color is its value")), null),
+  highest: v.pipe(colorSchema, climb("a color is its value")),
+});
+export type RampColor = v.InferOutput<typeof rampColorSchema>;
+
+/** What a decoration's style can be colored with. Everything else colored in settings takes `colorSchema`. */
+export const decorationColorSchema = v.variant("type", [...colorSchema.options, rampColorSchema]);
+export type DecorationColor = v.InferOutput<typeof decorationColorSchema>;
+
 // Every slot arrives visible. Under the last-wins cascade a transparent value is a declaration
 // that cancels a broader scope's, not an absence, so an invisible default silently switches off
 // a vault-wide rule. Theme variables rather than hex so a decoration follows the user's theme.
@@ -25,14 +40,19 @@ export const accentInk = (): ColorSettings => ({ type: "theme", name: "text-acce
 export const borderSideSchema = v.object({
   show: v.optional(v.boolean(), false),
   width: v.optional(v.pipe(v.number(), v.minValue(0)), 1),
-  color: v.optional(colorSchema, accentInk),
+  color: v.optional(decorationColorSchema, accentInk),
   style: v.optional(v.string(), "solid"),
 });
 export type BorderSide = v.InferOutput<typeof borderSideSchema>;
 
-export const defaultBorderSide = (): BorderSide => ({ show: true, width: 1, color: accentInk(), style: "solid" });
+export const defaultBorderSide = (): Drawable<BorderSide> => ({
+  show: true,
+  width: 1,
+  color: accentInk(),
+  style: "solid",
+});
 
-const onlyItsColor = v.pipe(colorSchema, climb("a background or color style is only its color"));
+const onlyItsColor = v.pipe(decorationColorSchema, climb("a background or color style is only its color"));
 const backgroundStyle = v.object({ type: discriminant("background"), color: onlyItsColor });
 const colorStyle = v.object({ type: discriminant("color"), color: onlyItsColor });
 
@@ -67,7 +87,7 @@ const shapeStyle = v.object({
     ]),
     "circle",
   ),
-  color: v.optional(colorSchema, accentInk),
+  color: v.optional(decorationColorSchema, accentInk),
   placement_x: v.optional(placementX, "center"),
   placement_y: v.optional(placementY, "bottom"),
 });
@@ -78,7 +98,7 @@ const cornerStyle = v.object({
     v.union([v.literal("top-left"), v.literal("top-right"), v.literal("bottom-left"), v.literal("bottom-right")]),
     "top-left",
   ),
-  color: v.optional(colorSchema, accentInk),
+  color: v.optional(decorationColorSchema, accentInk),
 });
 
 const iconStyle = v.object({
@@ -86,7 +106,7 @@ const iconStyle = v.object({
   icon: v.optional(v.string(), "star"),
   placement_x: v.optional(placementX, "center"),
   placement_y: v.optional(placementY, "top"),
-  color: v.optional(colorSchema, accentInk),
+  color: v.optional(decorationColorSchema, accentInk),
   size: v.optional(v.pipe(v.number(), v.minValue(0)), 0.5),
 });
 
@@ -99,6 +119,18 @@ export const decorationStyleSchema = v.variant("type", [
   iconStyle,
 ]);
 export type JournalDecorationStyle = v.InferOutput<typeof decorationStyleSchema>;
+
+type Drawable<T> = {
+  [K in keyof T]: T[K] extends DecorationColor
+    ? ColorSettings
+    : T[K] extends { color: DecorationColor }
+      ? Drawable<T[K]>
+      : T[K];
+};
+/** A style with every ramp resolved, which is all that anything painting a cell accepts. */
+export type DrawableStyle = Drawable<JournalDecorationStyle>;
+export type DrawableBorderSide = Drawable<BorderSide>;
+export type DrawableStyleOf<K extends DrawableStyle["type"]> = Extract<DrawableStyle, { type: K }>;
 
 export type JournalDecorationBackground = v.InferOutput<typeof backgroundStyle>;
 export type JournalDecorationColor = v.InferOutput<typeof colorStyle>;

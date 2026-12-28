@@ -11,6 +11,7 @@ import UiIconButton from "@/ui/UiIconButton.vue";
 import UiSettingRow from "@/ui/UiSettingRow.vue";
 
 import { defaultStyle } from "../../defaults";
+import { previewStyle } from "../../ramp";
 import { STYLE_SLOT_KEYS } from "../../style-slots";
 import DecorationPreview from "../../ui/DecorationPreview.vue";
 
@@ -31,7 +32,7 @@ import type { JournalDecorationCorner, JournalDecorationShape, JournalDecoration
 import type { BorderSideName, Placement } from "../../resolve-cell";
 import type { StyleSlotKey } from "../../style-slots";
 
-const props = defineProps<{ name: string; styles: readonly JournalDecorationStyle[] }>();
+const props = defineProps<{ name: string; styles: readonly JournalDecorationStyle[]; journalName?: string }>();
 
 const slots = useStyleSlots(props.name, () => props.styles);
 // An existing decoration opens on what it actually declares — the first occupied slot in strip
@@ -69,6 +70,7 @@ const slotIndexOfActive = computed(() => props.styles.findLastIndex((s) => s.typ
 const activeName = computed(() => `${props.name}.${slotIndexOfActive.value}`);
 const isOccupied = computed(() => slotIndexOfActive.value !== -1);
 
+const previewStyles = computed(() => props.styles.map((style) => previewStyle(style)));
 const border = computed(() => slots.get("border"));
 
 // activeSide is UI-only state — it does not come from the stored border, so nothing else keeps
@@ -188,7 +190,7 @@ function removeActive(): void {
 
     <div class="stage">
       <div ref="cell" class="cell" :style="cellStyle">
-        <DecorationPreview :styles="styles">{{ previewDay }}</DecorationPreview>
+        <DecorationPreview :styles="previewStyles">{{ previewDay }}</DecorationPreview>
         <CanvasRegionWhole
           v-if="activeLayer === 'background' || activeLayer === 'color'"
           :label="wholeRegionLabel"
@@ -218,12 +220,12 @@ function removeActive(): void {
       :aria-label="m.decoration_style_type_label({ type: activeLayer })"
     >
       <template v-if="isOccupied">
-        <StyleBackground v-if="activeLayer === 'background'" :name="activeName" />
-        <StyleColor v-else-if="activeLayer === 'color'" :name="activeName" />
-        <StyleShape v-else-if="activeLayer === 'shape'" :name="activeName" />
-        <StyleIcon v-else-if="activeLayer === 'icon'" :name="activeName" />
-        <StyleCorner v-else-if="activeLayer === 'corner'" :name="activeName" />
-        <StyleBorder v-else :name="activeName" :side="activeSide" />
+        <StyleBackground v-if="activeLayer === 'background'" :name="activeName" :journal-name="journalName" />
+        <StyleColor v-else-if="activeLayer === 'color'" :name="activeName" :journal-name="journalName" />
+        <StyleShape v-else-if="activeLayer === 'shape'" :name="activeName" :journal-name="journalName" />
+        <StyleIcon v-else-if="activeLayer === 'icon'" :name="activeName" :journal-name="journalName" />
+        <StyleCorner v-else-if="activeLayer === 'corner'" :name="activeName" :journal-name="journalName" />
+        <StyleBorder v-else :name="activeName" :journal-name="journalName" :side="activeSide" />
         <UiSettingRow controls-only>
           <UiIconButton
             :icon="icons.action.delete"

@@ -7,9 +7,9 @@ import { formatPadding, resolveCell } from "../resolve-cell";
 import CellMarks from "./CellMarks.vue";
 import DecorationCorner from "./DecorationCorner.vue";
 
-import type { JournalDecorationStyle } from "../config";
+import type { DrawableStyle } from "../config";
 
-const props = defineProps<{ styles: readonly JournalDecorationStyle[]; limit?: number }>();
+const props = defineProps<{ styles: readonly DrawableStyle[]; limit?: number }>();
 
 const cell = computed(() => resolveCell(props.styles));
 // Named separately so the style block's v-bind() targets stay stable across re-resolves:
