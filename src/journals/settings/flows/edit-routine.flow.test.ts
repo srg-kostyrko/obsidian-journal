@@ -33,6 +33,13 @@ describe("EditRoutineFlow", () => {
   const routinesOf = (journalName: string): readonly Routine[] =>
     harness.resolve(JournalsRepository).get(journalName).getOrUndefined()?.routines ?? [];
 
+  const submitMood = async (routine: Routine, whileOpen?: () => void): Promise<void> => {
+    const promise = harness.resolve(Flows).invoke(EditRoutineFlow, { journalName: "daily", routineId: mood.id });
+    whileOpen?.();
+    harness.modals.lastOpen<unknown, Routine>().submit(routine);
+    await promise;
+  };
+
   beforeEach(async () => {
     harness = await testContainer({
       modules: [journalsCoreModule, journalsSettingsCoreModule],
@@ -77,24 +84,56 @@ describe("EditRoutineFlow", () => {
     expect(result.isErr()).toBe(true);
   });
 
-  it("writes no note when the property name changes", async () => {
+  describe("with a recorded value", () => {
     const path = "2026-06-01.md" as VaultPath;
-    harness.host.putFile(path, "content", { journal: "daily", "journal-date": "2026-06-01", mood: 3 });
-    harness.resolve(JournalsIndex).register({ journalName: "daily", anchor: anchor("2026-06-01"), path });
-    const writes = [
-      vi.spyOn(harness.host.app.vault, "process"),
-      vi.spyOn(harness.host.app.vault, "modify"),
-      vi.spyOn(harness.host.app.fileManager, "processFrontMatter"),
-    ];
-    const promise = harness.resolve(Flows).invoke(EditRoutineFlow, { journalName: "daily", routineId: mood.id });
-    harness.modals.lastOpen<unknown, Routine>().submit({ ...mood, frontmatterKey: "feeling" });
-    await promise;
+    const claim = { journal: "daily", "journal-date": "2026-06-01" };
 
-    for (const write of writes) expect(write).not.toHaveBeenCalled();
-    expect(harness.host.files.get(path)?.frontmatter).toEqual({
-      journal: "daily",
-      "journal-date": "2026-06-01",
-      mood: 3,
+    const record = (values: Record<string, unknown>): void => {
+      harness.host.putFile(path, "content", { ...claim, ...values });
+      harness.resolve(JournalsIndex).register({ journalName: "daily", anchor: anchor("2026-06-01"), path });
+    };
+
+    it("moves the value when the property name changes", async () => {
+      record({ mood: 3 });
+
+      await submitMood({ ...mood, frontmatterKey: "feeling" });
+
+      expect(harness.host.files.get(path)?.frontmatter).toEqual({ ...claim, feeling: 3 });
+      expect(routinesOf("daily")).toEqual([{ ...mood, frontmatterKey: "feeling", formerKeys: ["mood"] }, slept]);
+    });
+
+    it("returns the value when the property is renamed back", async () => {
+      record({ mood: 3 });
+
+      await submitMood({ ...mood, frontmatterKey: "feeling" });
+      await submitMood(mood);
+
+      expect(harness.host.files.get(path)?.frontmatter).toEqual({ ...claim, mood: 3 });
+    });
+
+    it("moves from the property the routine has when the modal closes", async () => {
+      record({ energy: 3 });
+
+      await submitMood({ ...mood, frontmatterKey: "feeling" }, () => {
+        harness
+          .resolve(JournalsRepository)
+          .update("daily", { routines: [{ ...mood, frontmatterKey: "energy" }, slept] });
+      });
+
+      expect(harness.host.files.get(path)?.frontmatter).toEqual({ ...claim, feeling: 3 });
+    });
+
+    it("writes no note when only the display name changes", async () => {
+      record({ mood: 3 });
+      const writes = [
+        vi.spyOn(harness.host.app.vault, "process"),
+        vi.spyOn(harness.host.app.vault, "modify"),
+        vi.spyOn(harness.host.app.fileManager, "processFrontMatter"),
+      ];
+
+      await submitMood({ ...mood, name: "Feeling" });
+
+      for (const write of writes) expect(write).not.toHaveBeenCalled();
     });
   });
 

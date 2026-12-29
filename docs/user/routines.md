@@ -48,10 +48,12 @@ The block has two options:
   every routine of the journal, in the order of the journal's settings. A property name listed twice
   is shown once.
 
-`routines` is matched by property name, not by routine name. A name that matches no routine of the
-journal appears as "Unknown routine: " followed by that name, so a block that still names a property
-you renamed shows it instead of silently dropping it. A journal with no routines shows a note saying
-so, unless the block names properties, which are then listed as unknown.
+`routines` is matched by property name, not by routine name. A block that names a property you have
+since [renamed](#editing-a-routine) still shows its routine and records under the new property,
+unless another routine now uses the old name: then the block shows that one. A name that leads
+to none of the journal's routines, such as a deleted one's, appears as "Unknown routine: " followed by
+that name. A journal with no routines shows a note saying so, unless the block names properties, which
+are then listed as unknown.
 
 The block needs a note that a journal manages. In any other note, in a [notelet](/notelets) and in a
 template file, it reads "Note is not connected to a journal" and records nothing.
@@ -169,12 +171,16 @@ To mark only some ratings, use a [routine condition](/decorations#routine) such 
 
 **Edit routine** on a routine's row opens the same settings.
 
-Notes are never rewritten by an edit:
-
-- **Changing the property name** does not move values already in notes. They stay under the old
-  property name.
+- **Changing the property name** moves the values already recorded to the new property, in every
+  period note of the journal. [Blocks](#recording-a-routine) that name the old property keep working,
+  and their text is not changed. A note that already has a value under the new property
+  keeps both properties as they are, and the routine shows the new one's value. [Notelets](/notelets) are not touched.
 - **Changing the kind or the scale** leaves every value already in a note as it was. Narrow a scale
   that has labels and the labels for points now outside it are kept: widen it back and they return.
+
+Two places keep the old property name until you change them yourself: a template that has the property
+among its own properties goes on adding it to new notes, and a
+[Frontmatter property](/decorations#frontmatter-property) decoration condition goes on checking it.
 
 ## Deleting a routine
 

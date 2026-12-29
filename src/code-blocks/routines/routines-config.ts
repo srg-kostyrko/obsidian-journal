@@ -18,13 +18,16 @@ export const routinesBlockKeys = Object.keys(routinesEntries);
 
 export type RoutinesFenceConfig = v.InferOutput<typeof routinesBlockSchema>;
 
-// A stale name stays in the list as an unknown entry: #645 lists fences naming a renamed key
-// rather than rewriting them, so silently skipping one would hide the very thing it reports.
+// An unmatched name stays in the list as an unknown entry, so a typo or a deleted routine shows
+// instead of being silently skipped.
 export function resolveRoutineEntries(routines: readonly Routine[], keys: readonly string[]): RoutineRowEntry[] {
   if (keys.length === 0) return routines.map((routine) => ({ kind: "routine", routine }));
-  const byKey = new Map(routines.map((routine) => [routine.frontmatterKey, routine]));
-  return [...new Set(keys)].map((key) => {
-    const routine = byKey.get(key);
-    return routine === undefined ? { kind: "unknown", key } : { kind: "routine", routine };
-  });
+  const byKey = new Map([
+    ...routines.flatMap((routine) => (routine.formerKeys ?? []).map((key) => [key, routine] as const)),
+    ...routines.map((routine) => [routine.frontmatterKey, routine] as const),
+  ]);
+  const matches = new Map(keys.map((key) => [byKey.get(key) ?? key, key]));
+  return [...matches].map(([match, key]) =>
+    typeof match === "string" ? { kind: "unknown", key } : { kind: "routine", routine: match },
+  );
 }

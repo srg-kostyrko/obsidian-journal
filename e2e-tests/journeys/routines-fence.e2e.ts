@@ -2,6 +2,15 @@ import { $, $$, browser, expect } from "@wdio/globals";
 
 import { m } from "../../src/i18n/paraglide/messages.js";
 import { FixtureFileMissingError, PointerBlockedError } from "../support/errors.js";
+import {
+  clickIcon,
+  closeSettings,
+  expandSection,
+  openSettings,
+  setModalRowText,
+  submitOverlaidModal,
+  waitForModalOpen,
+} from "../support/settings.js";
 import { closeAllLeaves, seedNote, todayAnchor, waitForFrontmatter } from "../support/vault.js";
 import { waitForState } from "../support/wait.js";
 
@@ -199,6 +208,53 @@ describe("journal-routines fence", () => {
         expect(overlap.measured).toBe(true);
         expect(overlap.overlaps).toBe(false);
       }
+    });
+  });
+
+  // Last in the file: it renames the fixture's own routine.
+  describe("after the routine's property is renamed", () => {
+    const anchor = "2026-03-05";
+    const note = `day/${anchor}.md`;
+
+    after(closeSettings);
+
+    it("moves the value and keeps the old fence working", async () => {
+      await closeAllLeaves();
+      await seedNote(
+        note,
+        `---\njournal: daily\njournal-date: ${anchor}\nmood: 4\n---\n\`\`\`journal-routines\nroutines: [mood]\n\`\`\`\n`,
+      );
+      await waitForFrontmatter(note, (fm) => fm.mood === 4, "the seeded mood was never indexed");
+
+      await openSettings();
+      await clickIcon(m.journal_dashboard_edit({ name: "daily" }));
+      await expandSection(m.journal_routine_section_title());
+      await clickIcon(m.journal_routine_edit());
+      await waitForModalOpen();
+      await setModalRowText(m.journal_routine_property(), "feeling");
+      await submitOverlaidModal();
+      await waitForFrontmatter(
+        note,
+        (fm) => fm.feeling === 4 && !("mood" in fm),
+        "the recorded mood never moved to feeling",
+      );
+      await closeSettings();
+
+      await openInReadingMode(note);
+      await waitForState(
+        summaryTexts,
+        (texts) => texts.length === 1 && texts[0] === "Mood 4",
+        "a fence naming the old property should show Mood 4",
+      );
+      await $(`${BLOCK} .journal-routine-row__label`).click();
+      const two = $(CONTROL).$("button=2");
+      await two.waitForClickable();
+      await two.click();
+      await waitForFrontmatter(
+        note,
+        (fm) => fm.feeling === 2 && !("mood" in fm),
+        "recording from the old fence never reached feeling",
+      );
     });
   });
 });
