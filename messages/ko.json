@@ -2578,6 +2578,67 @@
   "journal_prompt_add": "질문 추가",
   "journal_prompt_autocreate_conflict": "이 저널은 노트를 자동으로 생성하므로 노트 이름에 들어가는 질문에 아무도 답할 수 없습니다. 둘 중 하나를 끄세요.",
   "journal_prompt_autocreate_required_warning": "필수 질문은 노트가 자동으로 생성될 때는 표시되지 않습니다.",
+  "journal_prompt_convert_action": "루틴으로 변환",
+  "journal_prompt_convert_modal_title": "루틴으로 변환",
+  "journal_prompt_convert_submit": "변환",
+  "journal_prompt_convert_answers": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "노트 1개의 답변이 숫자로 바뀝니다.",
+        "count=*": "노트 {count}개의 답변이 숫자로 바뀝니다."
+      }
+    }
+  ],
+  "journal_prompt_convert_unmatched": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "노트 1개의 답변이 어떤 선택지와도 일치하지 않습니다. 그대로 남습니다:",
+        "count=*": "노트 {count}개의 답변이 어떤 선택지와도 일치하지 않습니다. 그대로 남습니다:"
+      }
+    }
+  ],
+  "journal_prompt_convert_unmatched_item": [
+    {
+      "declarations": ["input count", "input text"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "{text} (노트 1개)",
+        "count=*": "{text} (노트 {count}개)"
+      }
+    }
+  ],
+  "journal_prompt_convert_decorations": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "장식 1개가 이제 루틴을 확인합니다.",
+        "count=*": "장식 {count}개가 이제 루틴을 확인합니다."
+      }
+    }
+  ],
+  "journal_prompt_convert_attention": "변환한 뒤 다음 장식을 확인해야 합니다:",
+  "journal_prompt_convert_template_warning": "{variable}을(를) 사용하는 템플릿은 새 노트에 이를 일반 텍스트로 표시합니다.",
+  "journal_prompt_convert_blocked_no_property": "이 질문은 변환할 수 없습니다. 답변이 속성에 저장되지 않습니다.",
+  "journal_prompt_convert_blocked_in_path": "이 질문은 변환할 수 없습니다. 답변이 노트 이름이나 폴더에 사용됩니다.",
+  "journal_prompt_convert_blocked_property_taken": "이 질문은 변환할 수 없습니다. 이 저널의 다른 필드가 \"{property}\" 속성을 사용합니다.",
+  "journal_prompt_convert_indexing": "노트를 아직 색인하는 중입니다. 잠시 후 다시 시도하세요.",
+  "journal_prompt_convert_unmapped": "모든 선택지에 점수를 선택하세요.",
+  "journal_prompt_convert_failed": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "노트 1개의 답변을 변환하지 못했습니다. 이전 텍스트가 그대로 남습니다.",
+        "count=*": "노트 {count}개의 답변을 변환하지 못했습니다. 이전 텍스트가 그대로 남습니다."
+      }
+    }
+  ],
+  "journal_prompt_convert_changed": "대화상자가 열려 있는 동안 질문이 변경되었습니다. 변환된 내용이 없습니다.",
   "journal_prompt_date_format_label": "날짜 형식",
   "journal_prompt_delete": "질문 삭제",
   "journal_prompt_edit": "질문 편집",

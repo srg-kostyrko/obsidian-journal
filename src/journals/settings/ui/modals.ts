@@ -5,6 +5,7 @@ import AddJournalModal from "./AddJournalModal.vue";
 import AddNoteletTypeModal from "./AddNoteletTypeModal.vue";
 import CloneJournalModal from "./CloneJournalModal.vue";
 import CodeBlockReferenceModal from "./CodeBlockReferenceModal.vue";
+import ConvertPromptModal from "./ConvertPromptModal.vue";
 import DeleteJournalModal from "./DeleteJournalModal.vue";
 import DeleteNoteletTypeModal from "./DeleteNoteletTypeModal.vue";
 import DeleteRoutineModal from "./DeleteRoutineModal.vue";
@@ -21,6 +22,7 @@ import VariableReferenceModal from "./VariableReferenceModal.vue";
 import type { JournalWrite, NumberingReset } from "../../config";
 import type { Prompt, PromptKind } from "../../prompts/config";
 import type { Routine, RoutineId } from "../../routines/config";
+import type { ConversionDraft } from "../../routines/from-prompt";
 import type { VariableModalContext } from "./variable-context";
 
 export const addJournalModal = defineModal<{ name: string; write: JournalWrite }>()({
@@ -80,6 +82,11 @@ export const editPromptModal = defineModal<Prompt>()({
   component: EditPromptModal,
   title: ({ promptIndex }: { journalName: string; typeId?: string; promptIndex?: number }) =>
     m.journal_prompt_modal_title({ mode: promptIndex === undefined ? "add" : "edit" }),
+});
+
+export const convertPromptModal = defineModal<ConversionDraft>()({
+  component: ConvertPromptModal,
+  title: (_: { journalName: string; variable: string }) => m.journal_prompt_convert_modal_title(),
 });
 
 export const editRoutineModal = defineModal<Routine>()({

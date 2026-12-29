@@ -2599,6 +2599,67 @@
   "journal_prompt_add": "Add question",
   "journal_prompt_autocreate_conflict": "This journal creates notes automatically, so nobody can answer a question that goes into the note name. Turn one of them off.",
   "journal_prompt_autocreate_required_warning": "A required question is never asked when notes are created automatically.",
+  "journal_prompt_convert_action": "Convert to routine",
+  "journal_prompt_convert_modal_title": "Convert to routine",
+  "journal_prompt_convert_submit": "Convert",
+  "journal_prompt_convert_answers": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "The answer in 1 note will become a number.",
+        "count=*": "Answers in {count} notes will become numbers."
+      }
+    }
+  ],
+  "journal_prompt_convert_unmatched": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 note has an answer that matches no choice. It stays as it is:",
+        "count=*": "{count} notes have an answer that matches no choice. They stay as they are:"
+      }
+    }
+  ],
+  "journal_prompt_convert_unmatched_item": [
+    {
+      "declarations": ["input count", "input text"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "{text} (1 note)",
+        "count=*": "{text} ({count} notes)"
+      }
+    }
+  ],
+  "journal_prompt_convert_decorations": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 decoration will check the routine instead.",
+        "count=*": "{count} decorations will check the routine instead."
+      }
+    }
+  ],
+  "journal_prompt_convert_attention": "These decorations need your attention after converting:",
+  "journal_prompt_convert_template_warning": "Templates that use {variable} will show it as plain text in new notes.",
+  "journal_prompt_convert_blocked_no_property": "This question can't be converted: its answers aren't saved to a property.",
+  "journal_prompt_convert_blocked_in_path": "This question can't be converted: its answer is part of the note name or folder.",
+  "journal_prompt_convert_blocked_property_taken": "This question can't be converted: another field of this journal uses the property \"{property}\".",
+  "journal_prompt_convert_indexing": "Notes are still being indexed. Try again in a moment.",
+  "journal_prompt_convert_unmapped": "Choose a point for every choice.",
+  "journal_prompt_convert_failed": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "Couldn't convert the answer in 1 note. It keeps its old text.",
+        "count=*": "Couldn't convert the answer in {count} notes. They keep their old text."
+      }
+    }
+  ],
+  "journal_prompt_convert_changed": "The question changed while the dialog was open. Nothing was converted.",
   "journal_prompt_date_format_label": "Date format",
   "journal_prompt_delete": "Delete question",
   "journal_prompt_edit": "Edit question",

@@ -68,6 +68,14 @@ export function ratingPoints(routine: Pick<RatingRoutine, "start" | "end">): num
   return Array.from({ length: routine.end - routine.start + 1 }, (_, index) => routine.start + index);
 }
 
+/** The scale a form's two ends describe, if a rating can use it. */
+export function scaleOf(entered: { start: unknown; end: unknown }): { start: number; end: number } | undefined {
+  const { start, end } = entered;
+  if (typeof start !== "number" || typeof end !== "number") return undefined;
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end)) return undefined;
+  return end > start && end - start + 1 <= MAX_RATING_POINTS ? { start, end } : undefined;
+}
+
 export function newRoutineId(): RoutineId {
   return nanoid<RoutineId>();
 }

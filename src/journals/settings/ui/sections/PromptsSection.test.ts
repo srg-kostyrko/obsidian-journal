@@ -13,6 +13,7 @@ import type { Prompt } from "@/journals/prompts/config";
 import { buildNoteletType, fixedJournal } from "@/journals/testing";
 import { testContainer, type TestHarness } from "@/testing";
 
+import { ConvertPromptFlow } from "../../flows/convert-prompt.flow";
 import { EditPromptFlow } from "../../flows/edit-prompt.flow";
 
 import PromptsSection from "./PromptsSection.vue";
@@ -288,6 +289,54 @@ describe("PromptsSection", () => {
       await userEvent.click(screen.getByText(m.journal_prompt_section_title()));
 
       expect(await screen.findByText("Journal question?")).toBeTruthy();
+    });
+  });
+
+  describe("converting to a routine", () => {
+    const choice: Prompt = {
+      ...moodPrompt,
+      variable: "energy",
+      frontmatterKey: "energy",
+      type: "select",
+      options: [{ label: "High", value: "high" }],
+    };
+
+    async function open(typeId?: TypeId) {
+      const id = "nt_1" as TypeId;
+      const harness = await testContainer({
+        modules: [journalsCoreModule],
+        data: {
+          journals: {
+            daily: fixedJournal(
+              "daily",
+              { type: "day" },
+              {
+                prompts: [moodPrompt, choice],
+                notelets: { [id]: buildNoteletType({ id, prompts: [choice] }) },
+              },
+            ),
+          },
+        },
+      });
+      harness.render(PromptsSection, { props: { journalName: "daily", typeId } });
+      await userEvent.click(screen.getByText(m.journal_prompt_section_title()));
+      return harness;
+    }
+
+    it("is offered on the choice question only, and names it by its variable", async () => {
+      const harness = await open();
+      const invoke = vi.spyOn(harness.resolve(Flows), "invoke").mockReturnValue(AsyncResult.ok(undefined));
+
+      await userEvent.click(screen.getByLabelText(m.journal_prompt_convert_action()));
+
+      expect(invoke).toHaveBeenCalledWith(ConvertPromptFlow, { journalName: "daily", variable: "energy" });
+    });
+
+    it("is not offered on a notelet type's question", async () => {
+      await open("nt_1" as TypeId);
+
+      expect(screen.getByText("energy")).toBeTruthy();
+      expect(screen.queryByLabelText(m.journal_prompt_convert_action())).toBeNull();
     });
   });
 });

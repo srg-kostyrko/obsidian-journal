@@ -2674,6 +2674,77 @@
   "journal_prompt_add": "Добавить вопрос",
   "journal_prompt_autocreate_conflict": "Этот журнал создаёт заметки автоматически, поэтому никто не сможет ответить на вопрос, который входит в название заметки. Отключите что-то одно.",
   "journal_prompt_autocreate_required_warning": "Обязательный вопрос никогда не задаётся при автоматическом создании заметок.",
+  "journal_prompt_convert_action": "Преобразовать в трекер",
+  "journal_prompt_convert_modal_title": "Преобразовать в трекер",
+  "journal_prompt_convert_submit": "Преобразовать",
+  "journal_prompt_convert_answers": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Ответ в {count} заметке станет числом.",
+        "countPlural=few": "Ответы в {count} заметках станут числами.",
+        "countPlural=many": "Ответы в {count} заметках станут числами.",
+        "countPlural=*": "Ответы в {count} заметки станут числами."
+      }
+    }
+  ],
+  "journal_prompt_convert_unmatched": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "В {count} заметке ответ не совпадает ни с одним вариантом. Он останется без изменений:",
+        "countPlural=few": "В {count} заметках ответ не совпадает ни с одним вариантом. Он останется без изменений:",
+        "countPlural=many": "В {count} заметках ответ не совпадает ни с одним вариантом. Он останется без изменений:",
+        "countPlural=*": "В {count} заметки ответ не совпадает ни с одним вариантом. Он останется без изменений:"
+      }
+    }
+  ],
+  "journal_prompt_convert_unmatched_item": [
+    {
+      "declarations": ["input count", "input text", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{text} ({count} заметка)",
+        "countPlural=few": "{text} ({count} заметки)",
+        "countPlural=many": "{text} ({count} заметок)",
+        "countPlural=*": "{text} ({count} заметки)"
+      }
+    }
+  ],
+  "journal_prompt_convert_decorations": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} оформление будет проверять трекер.",
+        "countPlural=few": "{count} оформления будут проверять трекер.",
+        "countPlural=many": "{count} оформлений будут проверять трекер.",
+        "countPlural=*": "{count} оформления будут проверять трекер."
+      }
+    }
+  ],
+  "journal_prompt_convert_attention": "Эти оформления нужно будет поправить после преобразования:",
+  "journal_prompt_convert_template_warning": "Шаблоны, в которых есть {variable}, будут выводить это в новых заметках как обычный текст.",
+  "journal_prompt_convert_blocked_no_property": "Этот вопрос нельзя преобразовать: его ответы не сохраняются в свойство.",
+  "journal_prompt_convert_blocked_in_path": "Этот вопрос нельзя преобразовать: его ответ входит в название заметки или папку.",
+  "journal_prompt_convert_blocked_property_taken": "Этот вопрос нельзя преобразовать: свойство «{property}» использует другое поле этого журнала.",
+  "journal_prompt_convert_indexing": "Заметки ещё индексируются. Повторите попытку чуть позже.",
+  "journal_prompt_convert_unmapped": "Выберите балл для каждого варианта.",
+  "journal_prompt_convert_failed": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Не удалось преобразовать ответ в {count} заметке. Там останется прежний текст.",
+        "countPlural=few": "Не удалось преобразовать ответы в {count} заметках. Там останется прежний текст.",
+        "countPlural=many": "Не удалось преобразовать ответы в {count} заметках. Там останется прежний текст.",
+        "countPlural=*": "Не удалось преобразовать ответы в {count} заметки. Там останется прежний текст."
+      }
+    }
+  ],
+  "journal_prompt_convert_changed": "Вопрос изменился, пока диалог был открыт. Ничего не преобразовано.",
   "journal_prompt_date_format_label": "Формат даты",
   "journal_prompt_delete": "Удалить вопрос",
   "journal_prompt_edit": "Изменить вопрос",
