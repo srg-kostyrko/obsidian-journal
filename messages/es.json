@@ -1170,7 +1170,8 @@
         "condition=recorded": "{name} está registrado",
         "condition=not-recorded": "{name} no está registrado",
         "condition=done": "{name} está hecho",
-        "condition=missed": "{name} está omitido",
+        "condition=missed": "{name}: no hecho",
+        "condition=skipped": "{name}: omitido",
         "condition=eq": "{name} es {value}",
         "condition=gte": "{name} es como mínimo {value}",
         "condition=lte": "{name} es como máximo {value}"
@@ -1188,7 +1189,8 @@
         "condition=recorded": "Registrado",
         "condition=not-recorded": "No registrado",
         "condition=done": "Hecho",
-        "condition=missed": "Omitido",
+        "condition=missed": "No hecho",
+        "condition=skipped": "Omitido",
         "condition=eq": "Es",
         "condition=gte": "Como mínimo",
         "condition=lte": "Como máximo"
@@ -2741,7 +2743,22 @@
       }
     }
   ],
+  "journal_routine_days": "Días",
+  "journal_routine_days_required": "Elige al menos un día.",
   "journal_routine_edit": "Editar rutina",
+  "journal_routine_expected": "Frecuencia esperada",
+  "journal_routine_expected_option": [
+    {
+      "declarations": ["input expected"],
+      "selectors": ["expected"],
+      "match": {
+        "expected=none": "Ninguna",
+        "expected=week": "Veces por semana",
+        "expected=month": "Veces al mes",
+        "expected=weekdays": "En días concretos"
+      }
+    }
+  ],
   "journal_routine_kind": "Tipo",
   "journal_routine_kind_option": [
     {
@@ -2767,21 +2784,36 @@
   "journal_routine_section_description": "Las rutinas son valores que registras sobre un periodo una vez que existe su nota, como una valoración del ánimo o una marca de hecho. El diálogo de creación de notas nunca las pregunta.",
   "journal_routine_section_empty": "Aún no hay rutinas.",
   "journal_routine_section_title": "Rutinas",
+  "journal_routine_times": "Veces",
+  "journal_routine_times_invalid": "Introduce un número entero del 1 al {max}.",
   "journal_routine_type_conflict": "Obsidian ya trata «{property}» como {type}, lo que no coincide con lo que registra esta rutina.",
   "journal_routine_unit": "Unidad",
   "routine_row_check_done": "Hecho",
-  "routine_row_check_missed": "Omitido",
+  "routine_row_check_missed": "No hecho",
+  "routine_row_check_skipped": "Omitido",
   "routine_row_check_value": [
     {
       "declarations": ["input value"],
       "selectors": ["value"],
-      "match": { "value=done": "Hecho", "value=missed": "Omitido" }
+      "match": { "value=done": "Hecho", "value=missed": "No hecho", "value=skipped": "Omitido" }
     }
   ],
   "routine_row_clear": "Borrar",
   "routine_row_empty": "(vacío)",
   "routine_row_invalid": "Este valor queda fuera de lo que registra la rutina.",
   "routine_row_number_label": "Valor de {name}",
+  "routine_row_progress": [
+    {
+      "declarations": ["input period", "input state", "input done", "input target"],
+      "selectors": ["period", "state"],
+      "match": {
+        "period=week,state=count": "Semana: {done} de {target}",
+        "period=month,state=count": "Mes: {done} de {target}",
+        "period=week,state=excused": "Semana: omitido",
+        "period=month,state=excused": "Mes: omitido"
+      }
+    }
+  ],
   "routine_row_set": "Definir",
   "routine_row_unknown": "Rutina desconocida: {key}",
   "routine_row_write_failed": "No se pudo guardar {name}.",

@@ -55,7 +55,13 @@ describe("CloneJournalFlow", () => {
         end: 5,
         labels: { "1": "Low" },
       },
-      { id: "r-gym" as RoutineId, name: "Gym", frontmatterKey: "gym", kind: "check" },
+      {
+        id: "r-gym" as RoutineId,
+        name: "Gym",
+        frontmatterKey: "gym",
+        kind: "check",
+        cadence: { type: "weekdays", weekdays: [1, 3] },
+      },
     ];
     const withRoutines = { ...daily(), routines };
     const local = await testContainer({

@@ -158,6 +158,10 @@ Grammatical gender, where it decides agreement: `Journal` n. / `Notiz` f. / `Reg
   routine, and naming routines "habits" would leave it no word. The English word stays
   **routine** rather than tracker, which reads in Obsidian as the `obsidian-tracker` plugin.
   All eleven picks are agent choices, not native-verified.
+- **`skipped` and `missed`** (a check routine's values). Skipped is a day excused on purpose;
+  missed is a day the thing was not done. A locale must not use one word for both: es, it, ru
+  and uk say "not done" for missed (No hecho, Non fatto, Не сделано, Не зроблено), because
+  their natural word for skipped had been taken by it. Agent choices, not native-verified.
 
 ## Literal tokens
 

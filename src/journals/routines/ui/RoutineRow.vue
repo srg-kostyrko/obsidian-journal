@@ -6,12 +6,15 @@ import { useModalEscape } from "@/infrastructure/host/modals";
 
 import { ratingPoints } from "../config";
 
+import type { CadenceVerdict } from "../cadence";
 import type { Routine } from "../config";
 import type { RecordableValue, RoutineValue } from "../values";
 
-const { routine, value, open, readonly } = defineProps<{
+const { routine, value, verdict, offersSkip, open, readonly } = defineProps<{
   routine: Routine;
   value: RoutineValue;
+  verdict: CadenceVerdict | undefined;
+  offersSkip: boolean;
   open: boolean;
   readonly: boolean;
 }>();
@@ -66,6 +69,17 @@ const display = computed<string | null>(() => {
   if (routine.kind === "rating") return labelOf(stored);
   return routine.kind === "number" && routine.unit !== "" ? `${String(stored)} ${routine.unit}` : String(stored);
 });
+
+const progress = computed<string | null>(() =>
+  verdict === undefined
+    ? null
+    : m.routine_row_progress({
+        period: verdict.period,
+        state: verdict.excused ? "excused" : "count",
+        done: String(verdict.done),
+        target: String(verdict.target),
+      }),
+);
 
 // Described rather than labelled: an aria-label on the value would replace the raw text in the
 // button's accessible name, and the raw text is the only thing that says what is stored.
@@ -168,6 +182,7 @@ useModalEscape(() => open, onEscape);
           display
         }}</span>
         <span v-else class="journal-routine-row__placeholder">{{ m.routine_row_set() }}</span>
+        <span v-if="progress !== null" class="journal-routine-row__progress">{{ progress }}</span>
         <span v-if="invalid" :id="invalidId" class="journal-routine-row__hint" aria-hidden="true">
           {{ m.routine_row_invalid() }}
         </span>
@@ -193,6 +208,14 @@ useModalEscape(() => open, onEscape);
           </button>
           <button type="button" :aria-pressed="isCurrent('missed')" @click="pick('missed')">
             {{ m.routine_row_check_missed() }}
+          </button>
+          <button
+            v-if="offersSkip || isCurrent('skipped')"
+            type="button"
+            :aria-pressed="isCurrent('skipped')"
+            @click="pick('skipped')"
+          >
+            {{ m.routine_row_check_skipped() }}
           </button>
         </template>
         <template v-else>
@@ -221,6 +244,7 @@ useModalEscape(() => open, onEscape);
           {{ m.routine_row_clear() }}
         </button>
       </div>
+      <span v-if="progress !== null" class="journal-routine-row__progress">{{ progress }}</span>
     </template>
   </div>
 </template>
@@ -254,6 +278,10 @@ useModalEscape(() => open, onEscape);
 }
 .journal-routine-row__label {
   color: var(--text-muted);
+}
+.journal-routine-row__progress {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
 }
 .journal-routine-row__placeholder {
   color: var(--text-faint);

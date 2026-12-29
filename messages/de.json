@@ -1171,6 +1171,7 @@
         "condition=not-recorded": "{name} ist nicht erfasst",
         "condition=done": "{name} ist erledigt",
         "condition=missed": "{name} ist verpasst",
+        "condition=skipped": "{name} ist ausgelassen",
         "condition=eq": "{name} ist {value}",
         "condition=gte": "{name} ist mindestens {value}",
         "condition=lte": "{name} ist höchstens {value}"
@@ -1189,6 +1190,7 @@
         "condition=not-recorded": "Nicht erfasst",
         "condition=done": "Erledigt",
         "condition=missed": "Verpasst",
+        "condition=skipped": "Ausgelassen",
         "condition=eq": "Ist",
         "condition=gte": "Mindestens",
         "condition=lte": "Höchstens"
@@ -2754,7 +2756,22 @@
       }
     }
   ],
+  "journal_routine_days": "Tage",
+  "journal_routine_days_required": "Wähle mindestens einen Tag.",
   "journal_routine_edit": "Routine bearbeiten",
+  "journal_routine_expected": "Erwartet",
+  "journal_routine_expected_option": [
+    {
+      "declarations": ["input expected"],
+      "selectors": ["expected"],
+      "match": {
+        "expected=none": "Keine Erwartung",
+        "expected=week": "Mal pro Woche",
+        "expected=month": "Mal pro Monat",
+        "expected=weekdays": "An bestimmten Tagen"
+      }
+    }
+  ],
   "journal_routine_kind": "Art",
   "journal_routine_kind_option": [
     {
@@ -2780,21 +2797,36 @@
   "journal_routine_section_description": "Routinen sind Werte, die du zu einem Zeitraum festhältst, sobald seine Notiz existiert, etwa eine Stimmungsbewertung oder ein Erledigt-Häkchen. Der Dialog zum Erstellen einer Notiz fragt sie nie ab.",
   "journal_routine_section_empty": "Noch keine Routinen.",
   "journal_routine_section_title": "Routinen",
+  "journal_routine_times": "Anzahl",
+  "journal_routine_times_invalid": "Gib eine ganze Zahl von 1 bis {max} ein.",
   "journal_routine_type_conflict": "Obsidian behandelt „{property}“ bereits als {type}, was nicht zu den Werten dieser Routine passt.",
   "journal_routine_unit": "Einheit",
   "routine_row_check_done": "Erledigt",
   "routine_row_check_missed": "Verpasst",
+  "routine_row_check_skipped": "Ausgelassen",
   "routine_row_check_value": [
     {
       "declarations": ["input value"],
       "selectors": ["value"],
-      "match": { "value=done": "Erledigt", "value=missed": "Verpasst" }
+      "match": { "value=done": "Erledigt", "value=missed": "Verpasst", "value=skipped": "Ausgelassen" }
     }
   ],
   "routine_row_clear": "Löschen",
   "routine_row_empty": "(leer)",
   "routine_row_invalid": "Dieser Wert liegt außerhalb dessen, was die Routine erfasst.",
   "routine_row_number_label": "Wert von {name}",
+  "routine_row_progress": [
+    {
+      "declarations": ["input period", "input state", "input done", "input target"],
+      "selectors": ["period", "state"],
+      "match": {
+        "period=week,state=count": "Woche: {done} von {target}",
+        "period=month,state=count": "Monat: {done} von {target}",
+        "period=week,state=excused": "Woche: ausgelassen",
+        "period=month,state=excused": "Monat: ausgelassen"
+      }
+    }
+  ],
   "routine_row_set": "Festlegen",
   "routine_row_unknown": "Unbekannte Routine: {key}",
   "routine_row_write_failed": "{name} konnte nicht gespeichert werden.",

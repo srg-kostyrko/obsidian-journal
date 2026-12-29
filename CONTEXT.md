@@ -183,6 +183,13 @@ numbering, the journal's own fields, notelet types' questions and counters, and 
 default counter key a new notelet type takes), because clearing a note deletes notelet
 keys and routine values are the user's to keep.
 
+**cadence** (of a routine) — how often a check routine on a daily journal is meant to be
+done: N times a week or month, or on certain weekdays. Not the journal's own cadence above,
+which is how often it produces an entry. A period's **verdict** (days done against the goal)
+is always computed from the day notes, never stored. `skipped` is a day excused on purpose:
+it is never done, and a period whose every counted day is skipped is **excused**, neither met
+nor missed.
+
 **notelet / notelet type** — a **notelet** is an additional note a journal keeps
 for one of its periods, _alongside_ that period's own note: a meeting note on a
 day, a retro on a sprint. Every notelet belongs to a **notelet type**, and a

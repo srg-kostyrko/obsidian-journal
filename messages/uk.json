@@ -1057,7 +1057,8 @@
         "condition=recorded": "{name}: значення записано",
         "condition=not-recorded": "{name}: значення не записано",
         "condition=done": "{name}: зроблено",
-        "condition=missed": "{name}: пропущено",
+        "condition=missed": "{name}: не зроблено",
+        "condition=skipped": "{name}: пропущено",
         "condition=eq": "{name}: {value}",
         "condition=gte": "{name}: не менше {value}",
         "condition=lte": "{name}: не більше {value}"
@@ -1075,7 +1076,8 @@
         "condition=recorded": "Записано",
         "condition=not-recorded": "Не записано",
         "condition=done": "Зроблено",
-        "condition=missed": "Пропущено",
+        "condition=missed": "Не зроблено",
+        "condition=skipped": "Пропущено",
         "condition=eq": "Дорівнює",
         "condition=gte": "Не менше",
         "condition=lte": "Не більше"
@@ -2695,7 +2697,22 @@
       }
     }
   ],
+  "journal_routine_days": "Дні",
+  "journal_routine_days_required": "Виберіть принаймні один день.",
   "journal_routine_edit": "Змінити трекер",
+  "journal_routine_expected": "Очікувана частота",
+  "journal_routine_expected_option": [
+    {
+      "declarations": ["input expected"],
+      "selectors": ["expected"],
+      "match": {
+        "expected=none": "Не задано",
+        "expected=week": "Разів на тиждень",
+        "expected=month": "Разів на місяць",
+        "expected=weekdays": "У певні дні"
+      }
+    }
+  ],
   "journal_routine_kind": "Тип",
   "journal_routine_kind_option": [
     {
@@ -2721,21 +2738,36 @@
   "journal_routine_section_description": "Трекери — це значення, які ви записуєте про період після того, як його нотатку вже створено, наприклад оцінка настрою або позначка про виконання. Діалог створення нотатки їх ніколи не запитує.",
   "journal_routine_section_empty": "Трекерів поки немає.",
   "journal_routine_section_title": "Трекери",
+  "journal_routine_times": "Кількість разів",
+  "journal_routine_times_invalid": "Введіть ціле число від 1 до {max}.",
   "journal_routine_type_conflict": "Obsidian уже вважає «{property}» типом {type}, а цей трекер записує інші значення.",
   "journal_routine_unit": "Одиниця",
   "routine_row_check_done": "Зроблено",
-  "routine_row_check_missed": "Пропущено",
+  "routine_row_check_missed": "Не зроблено",
+  "routine_row_check_skipped": "Пропущено",
   "routine_row_check_value": [
     {
       "declarations": ["input value"],
       "selectors": ["value"],
-      "match": { "value=done": "Зроблено", "value=missed": "Пропущено" }
+      "match": { "value=done": "Зроблено", "value=missed": "Не зроблено", "value=skipped": "Пропущено" }
     }
   ],
   "routine_row_clear": "Очистити",
   "routine_row_empty": "(порожньо)",
   "routine_row_invalid": "Це значення виходить за межі того, що записує трекер.",
   "routine_row_number_label": "Значення трекера {name}",
+  "routine_row_progress": [
+    {
+      "declarations": ["input period", "input state", "input done", "input target"],
+      "selectors": ["period", "state"],
+      "match": {
+        "period=week,state=count": "Тиждень: {done} з {target}",
+        "period=month,state=count": "Місяць: {done} з {target}",
+        "period=week,state=excused": "Тиждень: пропущено",
+        "period=month,state=excused": "Місяць: пропущено"
+      }
+    }
+  ],
   "routine_row_set": "Задати",
   "routine_row_unknown": "Невідомий трекер: {key}",
   "routine_row_write_failed": "Не вдалося зберегти {name}.",

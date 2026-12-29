@@ -1204,7 +1204,8 @@
         "condition=recorded": "{name}: значение записано",
         "condition=not-recorded": "{name}: значение не записано",
         "condition=done": "{name}: сделано",
-        "condition=missed": "{name}: пропущено",
+        "condition=missed": "{name}: не сделано",
+        "condition=skipped": "{name}: пропущено",
         "condition=eq": "{name}: {value}",
         "condition=gte": "{name}: не меньше {value}",
         "condition=lte": "{name}: не больше {value}"
@@ -1222,7 +1223,8 @@
         "condition=recorded": "Записано",
         "condition=not-recorded": "Не записано",
         "condition=done": "Сделано",
-        "condition=missed": "Пропущено",
+        "condition=missed": "Не сделано",
+        "condition=skipped": "Пропущено",
         "condition=eq": "Равно",
         "condition=gte": "Не меньше",
         "condition=lte": "Не больше"
@@ -2850,7 +2852,22 @@
       }
     }
   ],
+  "journal_routine_days": "Дни",
+  "journal_routine_days_required": "Выберите хотя бы один день.",
   "journal_routine_edit": "Изменить трекер",
+  "journal_routine_expected": "Ожидаемая частота",
+  "journal_routine_expected_option": [
+    {
+      "declarations": ["input expected"],
+      "selectors": ["expected"],
+      "match": {
+        "expected=none": "Не задана",
+        "expected=week": "Раз в неделю",
+        "expected=month": "Раз в месяц",
+        "expected=weekdays": "По определённым дням"
+      }
+    }
+  ],
   "journal_routine_kind": "Тип",
   "journal_routine_kind_option": [
     {
@@ -2876,21 +2893,36 @@
   "journal_routine_section_description": "Трекеры — это значения, которые вы записываете о периоде после того, как его заметка уже создана, например оценка настроения или отметка о выполнении. Диалог создания заметки их никогда не запрашивает.",
   "journal_routine_section_empty": "Трекеров пока нет.",
   "journal_routine_section_title": "Трекеры",
+  "journal_routine_times": "Количество раз",
+  "journal_routine_times_invalid": "Введите целое число от 1 до {max}.",
   "journal_routine_type_conflict": "Obsidian уже считает «{property}» типом {type}, а этот трекер записывает другие значения.",
   "journal_routine_unit": "Единица",
   "routine_row_check_done": "Сделано",
-  "routine_row_check_missed": "Пропущено",
+  "routine_row_check_missed": "Не сделано",
+  "routine_row_check_skipped": "Пропущено",
   "routine_row_check_value": [
     {
       "declarations": ["input value"],
       "selectors": ["value"],
-      "match": { "value=done": "Сделано", "value=missed": "Пропущено" }
+      "match": { "value=done": "Сделано", "value=missed": "Не сделано", "value=skipped": "Пропущено" }
     }
   ],
   "routine_row_clear": "Очистить",
   "routine_row_empty": "(пусто)",
   "routine_row_invalid": "Это значение выходит за пределы того, что записывает трекер.",
   "routine_row_number_label": "Значение трекера {name}",
+  "routine_row_progress": [
+    {
+      "declarations": ["input period", "input state", "input done", "input target"],
+      "selectors": ["period", "state"],
+      "match": {
+        "period=week,state=count": "Неделя: {done} из {target}",
+        "period=month,state=count": "Месяц: {done} из {target}",
+        "period=week,state=excused": "Неделя: пропущено",
+        "period=month,state=excused": "Месяц: пропущено"
+      }
+    }
+  ],
   "routine_row_set": "Задать",
   "routine_row_unknown": "Неизвестный трекер: {key}",
   "routine_row_write_failed": "Не удалось сохранить {name}.",

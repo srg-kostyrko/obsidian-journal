@@ -30,7 +30,7 @@ const routines = computed(() =>
 const routine = computed(() => routines.value.find((candidate) => candidate.id === condition.value.routineId));
 
 const STATES: readonly Op[] = ["recorded", "not-recorded"];
-const ANSWERS: readonly Op[] = ["done", "missed"];
+const ANSWERS: readonly Op[] = ["done", "missed", "skipped"];
 const COMPARISONS: readonly Comparison[] = ["eq", "gte", "lte"];
 const isComparison = (candidate: Op): candidate is Comparison => (COMPARISONS as readonly Op[]).includes(candidate);
 

@@ -11,7 +11,7 @@ const mood = buildRating();
 const gym = buildCheck();
 const water = buildNumber();
 
-type State = "recorded" | "not-recorded" | "done" | "missed";
+type State = "recorded" | "not-recorded" | "done" | "missed" | "skipped";
 type Comparison = "eq" | "gte" | "lte";
 
 const state = (condition: State): JournalDecorationRoutineCondition => ({ type: "routine", routineId: "r", condition });
@@ -38,6 +38,13 @@ describe("checkRoutine", () => {
     [gym, { gym: "done" }, state("recorded"), true],
     [gym, { gym: "done" }, state("missed"), false],
     [gym, { gym: "missed" }, state("missed"), true],
+    [gym, { gym: "skipped" }, state("skipped"), true],
+    [gym, { gym: "skipped" }, state("recorded"), true],
+    [gym, { gym: "skipped" }, state("not-recorded"), false],
+    [gym, { gym: "skipped" }, state("done"), false],
+    [gym, { gym: "skipped" }, state("missed"), false],
+    [gym, { gym: "missed" }, state("skipped"), false],
+    [gym, {}, state("skipped"), false],
     [gym, { gym: "done" }, compare("eq", 1), false],
     [water, { water: 0 }, state("recorded"), true],
     [water, { water: 0 }, compare("eq", 0), true],
@@ -82,6 +89,9 @@ describe("routineConditionFits", () => {
     [mood, compare("gte", 0), true],
     [gym, compare("eq", 1), false],
     [gym, state("missed"), true],
+    [gym, state("skipped"), true],
+    [mood, state("skipped"), false],
+    [water, state("skipped"), false],
     [water, state("done"), false],
     [water, compare("eq", 99), true],
     [mood, state("recorded"), true],

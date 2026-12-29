@@ -1026,6 +1026,7 @@
         "condition=not-recorded": "{name}未记录",
         "condition=done": "{name}已完成",
         "condition=missed": "{name}已错过",
+        "condition=skipped": "{name}已跳过",
         "condition=eq": "{name}为 {value}",
         "condition=gte": "{name}至少为 {value}",
         "condition=lte": "{name}至多为 {value}"
@@ -1044,6 +1045,7 @@
         "condition=not-recorded": "未记录",
         "condition=done": "已完成",
         "condition=missed": "已错过",
+        "condition=skipped": "已跳过",
         "condition=eq": "等于",
         "condition=gte": "至少",
         "condition=lte": "至多"
@@ -2590,7 +2592,22 @@
       }
     }
   ],
+  "journal_routine_days": "星期",
+  "journal_routine_days_required": "请至少选择一个星期几。",
   "journal_routine_edit": "编辑追踪项",
+  "journal_routine_expected": "预期频率",
+  "journal_routine_expected_option": [
+    {
+      "declarations": ["input expected"],
+      "selectors": ["expected"],
+      "match": {
+        "expected=none": "无",
+        "expected=week": "每周次数",
+        "expected=month": "每月次数",
+        "expected=weekdays": "特定星期几"
+      }
+    }
+  ],
   "journal_routine_kind": "种类",
   "journal_routine_kind_option": [
     {
@@ -2616,21 +2633,36 @@
   "journal_routine_section_description": "追踪项是在某个时段的笔记创建之后，针对该时段记录的值，例如心情评分或完成打勾。创建笔记的对话框从不询问这些内容。",
   "journal_routine_section_empty": "还没有追踪项。",
   "journal_routine_section_title": "追踪项",
+  "journal_routine_times": "次数",
+  "journal_routine_times_invalid": "请输入 1 到 {max} 之间的整数。",
   "journal_routine_type_conflict": "Obsidian 已将“{property}”视为{type}，与此追踪项记录的值不符。",
   "journal_routine_unit": "单位",
   "routine_row_check_done": "已完成",
   "routine_row_check_missed": "已错过",
+  "routine_row_check_skipped": "已跳过",
   "routine_row_check_value": [
     {
       "declarations": ["input value"],
       "selectors": ["value"],
-      "match": { "value=done": "已完成", "value=missed": "已错过" }
+      "match": { "value=done": "已完成", "value=missed": "已错过", "value=skipped": "已跳过" }
     }
   ],
   "routine_row_clear": "清除",
   "routine_row_empty": "（空）",
   "routine_row_invalid": "此值超出了该追踪项记录的范围。",
   "routine_row_number_label": "{name}的值",
+  "routine_row_progress": [
+    {
+      "declarations": ["input period", "input state", "input done", "input target"],
+      "selectors": ["period", "state"],
+      "match": {
+        "period=week,state=count": "周：{done}/{target}",
+        "period=month,state=count": "月：{done}/{target}",
+        "period=week,state=excused": "周：已跳过",
+        "period=month,state=excused": "月：已跳过"
+      }
+    }
+  ],
   "routine_row_set": "设置",
   "routine_row_unknown": "未知追踪项：{key}",
   "routine_row_write_failed": "无法保存{name}。",

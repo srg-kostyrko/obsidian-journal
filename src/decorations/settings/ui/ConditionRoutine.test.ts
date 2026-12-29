@@ -63,7 +63,7 @@ describe("ConditionRoutine", () => {
   });
 
   it.each([
-    ["gym-id", ["recorded", "not-recorded", "done", "missed"]],
+    ["gym-id", ["recorded", "not-recorded", "done", "missed", "skipped"]],
     ["mood-id", ["recorded", "not-recorded", "eq", "gte", "lte"]],
     ["water-id", ["recorded", "not-recorded", "eq", "gte", "lte"]],
   ] as const)("offers the comparisons %s can answer", async (routineId, expected) => {
