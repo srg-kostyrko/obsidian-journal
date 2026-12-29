@@ -138,10 +138,12 @@ routine's kind:
 | Kind           | Comparisons                                                       |
 | -------------- | ----------------------------------------------------------------- |
 | Rating, number | **Recorded**, **Not recorded**, **Is**, **At least**, **At most** |
-| Check          | **Recorded**, **Not recorded**, **Done**, **Missed**              |
+| Check          | **Recorded**, **Not recorded**, **Done**, **Missed**, **Skipped** |
 
 - For a rating you pick a point of its scale, shown with its label if it has one. For a number you type the
   value, and the routine's unit stands beside it.
+- **Recorded** matches any answer to a check, a [skipped](/routines#how-often-you-expect-a-check) day
+  included.
 - **Not recorded** needs the note: it matches a period whose note lacks the property or has it empty, and
   never a period with no note. To mark those, use [**Check if note exists**](#has-note) set to **Missing**.
 - A value that is not what the routine records — a text under a number, a number outside a rating's scale —

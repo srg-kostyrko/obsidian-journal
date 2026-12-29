@@ -29,7 +29,8 @@ to open its control:
 
 - A **Rating** shows one button per point of the scale, labelled with the point's label if it has
   one and with its number otherwise.
-- A **Check** shows **Done** and **Missed**.
+- A **Check** shows **Done** and **Missed**, and **Skipped** too when it has an
+  [expectation](#how-often-you-expect-a-check).
 - A **Number** shows a field, followed by the unit if the routine has one. Press Enter to save
   the number, or move focus away from the field after changing it. Where the keyboard offers only a
   comma, `7,5` is read as 7.5; a comma next to a point (`1,000.5`) or two commas are not numbers.
@@ -59,8 +60,8 @@ The block needs a note that a journal manages. In any other note, in a [notelet]
 template file, it reads "Note is not connected to a journal" and records nothing.
 
 A value that is not what the routine records is shown as it is, in red, rather than hidden: a
-number outside a rating's scale, a text under a **Number**, or anything other than `done` or
-`missed` under a **Check**. Nothing is converted, so a stored `"4"` under a rating stays text. The
+number outside a rating's scale, a text under a **Number**, or anything other than `done`,
+`missed` or `skipped` under a **Check**. Nothing is converted, so a stored `"4"` under a rating stays text. The
 control still opens, and choosing a value or **Clear** replaces it.
 
 The note's properties are the only place a value lives, so several blocks, in one note or in
@@ -129,7 +130,8 @@ A **Rating** routine also has:
 
 A **Number** routine also has a **Unit**, such as `h` or `km`. Leave it empty for none.
 
-A **Check** routine has no settings of its own.
+A **Check** routine on a daily journal also has **Expected**: how often you mean to do it. See
+[How often you expect a check](#how-often-you-expect-a-check).
 
 A property name can't be one that another routine of the journal, one of its questions, one of its
 [numbering digits](/journals#sequential-numbers), a question or the number property of one of its
@@ -153,6 +155,42 @@ records numbers, so its property should be a number property; a **Check** routin
 text property. If Obsidian already treats the property name as some other type, the editor warns
 under **Property name**. The routine still saves — rename the property, or change its type in
 Obsidian, if the warning is not what you meant.
+
+## How often you expect a check {#how-often-you-expect-a-check}
+
+On a daily journal, a **Check** routine can say how often you mean to do it. Set **Expected** in the
+routine's settings to:
+
+- **No expectation** — the default. The routine only records.
+- **Times a week** — with **Times** from 1 to 7.
+- **Times a month** — with **Times** from 1 to 28, so that February can reach it.
+- **On certain days** — with the **Days** of the week it is due.
+
+Wherever the routine is recorded, its row then shows how the week or month is going, such as
+`Week: 2 of 3`. It is the week or month of the row's own day, so an older note shows its own. A week
+is the one your calendar shows, from the same first day.
+
+An expectation also adds **Skipped** beside **Done** and **Missed**, stored as `skipped`, for a day you
+excuse yourself from. A skipped day never counts as done. It lowers the goal only when the days left
+could no longer reach it:
+
+| Expected                     | The week so far                | The row shows   |
+| ---------------------------- | ------------------------------ | --------------- |
+| 3 times a week               | 2 done, 1 skipped              | `Week: 2 of 3`  |
+| 3 times a week               | 4 done                         | `Week: 4 of 3`  |
+| 7 times a week               | 5 done, 1 skipped, 1 missed    | `Week: 5 of 6`  |
+| On Monday, Wednesday, Friday | Monday done, Wednesday skipped | `Week: 1 of 2`  |
+| Any                          | every day that counts skipped  | `Week: skipped` |
+
+- A missed day, a day you recorded nothing on and a day with no note all count as not done.
+- **On certain days** looks only at the days it is due. What you record on the others is kept, and not
+  counted.
+- Days outside the journal's [timeline](/journals) are left out, like skipped ones.
+
+There is no limit on skipping and no switch to pause a routine: for a holiday, choose **Skipped** on
+each of its days. The count is worked out from your notes each time it is shown and is not saved
+anywhere. Going back to **No expectation** removes the count and the **Skipped** button, and the days
+you skipped still read **Skipped**.
 
 ## Converting a choice question {#converting-a-choice-question}
 
@@ -297,6 +335,24 @@ routines:
 
 In a new note both rows read **Set**. Selecting Mood and choosing `4` saves `mood: 4` in the note's
 frontmatter. Typing `7.5` into Sleep and pressing Enter saves `sleep-hours: 7.5`, shown as `7.5 h`.
+
+### Training three times a week
+
+On a daily journal, a **Check** routine named Gym on property `gym`, with **Expected** set to **Times a
+week** and **Times** to `3`. Tuesday's note has `gym: done`. In Wednesday's note, this block shows Gym
+with **Set** and `Week: 1 of 3`:
+
+````markdown
+```journal-routines
+routines: [gym]
+```
+````
+
+Choosing **Skipped** there saves `gym: skipped` and leaves the count at `Week: 1 of 3`. Changing
+Tuesday's note to `gym: missed` turns it to `Week: 0 of 3`.
+
+For something you want to avoid, name the routine after what you want to record as done, such as
+Stayed off social media.
 
 ### Turning a mood question into a rating
 
