@@ -31,6 +31,7 @@ import {
 import { journalsCoreModule } from "@/journals/module";
 import type { Routine, RoutineId } from "@/journals/routines/config";
 import type { RecordableRoutines } from "@/journals/routines/routine-recorder";
+import { buildCheck } from "@/journals/routines/testing";
 import type { RoutineTarget } from "@/journals/routines/values";
 import { buildNavSegment, customJournal, fixedJournal } from "@/journals/testing";
 import { scopedStyleRules } from "@/notes-calendar/testing";
@@ -1003,6 +1004,42 @@ describe("NavigationCodeBlock decorations", () => {
 
     const decorations = screen.getAllByTestId("cell-decoration");
     expect(decorations.length).toBe(3);
+  });
+
+  // The block evaluates every segment's journals over every segment's periods, so a daily journal's goal
+  // would reach the week segment beside it.
+  it("does not mark a week segment with a daily routine's goal", async () => {
+    const goal = buildDecoration({
+      mode: "or",
+      conditions: [
+        buildCondition("routine", { routineId: "gym-id", condition: "met" }),
+        buildCondition("routine", { routineId: "gym-id", condition: "done" }),
+      ],
+      styles: [buildStyle("corner", { placement: "top-left" })],
+    });
+    const { harness } = await renderNav("daily/2026-05-27.md", {
+      journals: {
+        daily: dailyWithNavBlock(
+          {
+            decorateWholeBlock: false,
+            lines: [
+              [buildNavSegment({ template: "day", link: "self", addDecorations: true })],
+              [buildNavSegment({ template: "week", link: "week", addDecorations: true })],
+            ],
+          },
+          { decorations: [goal], routines: [buildCheck({ cadence: { type: "times", per: "week", times: 1 } })] },
+        ),
+        weekly: fixedJournal("weekly", { type: "week" }),
+      },
+      entries: [journalEntry("daily", "2026-05-27", "daily/2026-05-27.md")],
+      fence: { adjacent: false },
+    });
+    harness.host.putFile("daily/2026-05-27.md", "", {});
+    harness.host.emitMetadata("daily/2026-05-27.md", { frontmatter: { gym: "done" } });
+    await nextTick();
+
+    const marked = [...document.querySelectorAll(".nav-row")].filter((row) => row.querySelector(".decoration-corner"));
+    expect(marked.map((row) => row.textContent?.trim())).toEqual(["day"]);
   });
 
   it("applies the journal's own decorations when the journal belongs to no shelf", async () => {

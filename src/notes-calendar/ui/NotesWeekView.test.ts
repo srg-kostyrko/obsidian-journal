@@ -16,6 +16,7 @@ import type { VaultPath } from "@/infrastructure/host";
 import type { JournalConfig } from "@/journals";
 import { JournalsIndex } from "@/journals";
 import { journalsCoreModule } from "@/journals/module";
+import { buildCheck } from "@/journals/routines/testing";
 import { customJournal, fixedJournal } from "@/journals/testing";
 import { shelvesCoreModule } from "@/shelves/module";
 import { tasksCoreModule } from "@/tasks/module";
@@ -706,5 +707,28 @@ describe("NotesWeekView bands", () => {
         "grid-template-columns": "subgrid",
       });
     }
+  });
+});
+
+describe("NotesWeekView routine goals", () => {
+  it("marks the week number when a routine's goal is met", async () => {
+    const goal = buildDecoration({
+      conditions: [buildCondition("routine", { routineId: "gym-id", condition: "met" })],
+      styles: [buildStyle("corner")],
+    });
+    const gym = buildCheck({ cadence: { type: "times", per: "week", times: 1 } });
+    const harness = await bootHarness({
+      daily: fixedJournal("daily", { type: "day" }, { decorations: [goal], routines: [gym] }),
+    });
+    const path = "daily/2026-05-27.md" as VaultPath;
+    harness.host.putFile(path, "", { gym: "done" });
+    harness.resolve(JournalsIndex).register({ journalName: "daily", anchor: anchor("2026-05-27"), path });
+
+    // The shared week predates the pinned grid, and a goal is counted over the grid's own week.
+    const pinned = WeekPeriod.containing(CalendarDate.fromAnchor(anchor("2026-05-27")));
+    const { container } = harness.render(NotesWeekView, { props: { shelf: null, week: pinned } });
+    await nextTick();
+
+    expect(container.querySelector('[role="rowheader"] .decoration-corner')).not.toBeNull();
   });
 });

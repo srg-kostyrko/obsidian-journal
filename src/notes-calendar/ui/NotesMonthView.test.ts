@@ -20,8 +20,10 @@ import { Flows } from "@/infrastructure/flows";
 import type { VaultPath } from "@/infrastructure/host";
 import { JournalsIndex, type JournalConfig } from "@/journals";
 import { journalsCoreModule } from "@/journals/module";
+import { buildCheck } from "@/journals/routines/testing";
 import { customJournal, fixedJournal } from "@/journals/testing";
 import { shelvesCoreModule } from "@/shelves/module";
+import { buildShelf } from "@/shelves/testing";
 import { tasksCoreModule } from "@/tasks/module";
 import { testContainer, type TestHarness } from "@/testing";
 
@@ -88,6 +90,25 @@ const texts = (header: Element | undefined) => ({
   wide: header?.querySelector(".notes-month-view__weekday-wide")?.textContent?.trim(),
   narrow: header?.querySelector(".notes-month-view__weekday-narrow")?.textContent?.trim(),
 });
+
+const weeklyGym = buildCheck({ cadence: { type: "times", per: "week", times: 3 } });
+const gymGoal = buildDecoration({
+  conditions: [buildCondition("routine", { routineId: "gym-id", condition: "partly-met" })],
+  styles: [buildStyle("corner")],
+});
+
+function recordGym(harness: TestHarness, journalName: string, days: readonly string[]): void {
+  for (const day of days) {
+    const path = `${journalName}/${day}.md` as VaultPath;
+    harness.host.putFile(path, "", { gym: "done" });
+    harness.resolve(JournalsIndex).register({ journalName, anchor: anchor(day), path });
+  }
+}
+
+const gymJournal = (name: string) =>
+  fixedJournal(name, { type: "day" }, { decorations: [gymGoal], routines: [weeklyGym] });
+const weekNumberBeside = (container: Element, day: string): Element | null | undefined =>
+  dayCell(container, day)?.closest('[role="row"]')?.querySelector('[data-testid="week-number-cell"]');
 
 describe("NotesMonthView", () => {
   it("does not bind appearance variables inline", async () => {
@@ -946,6 +967,43 @@ describe("NotesMonthView", () => {
 
       const cell = container.querySelector('.notes-month-view__day[data-anchor="2026-08-05"]');
       expect(cell?.querySelector(".decoration-corner")).toBeNull();
+    });
+  });
+
+  describe("routine goals", () => {
+    it.each(["2026-07-15", "2026-08-15"])(
+      "marks a week shared by two months in the month of %s, with its count",
+      async (inMonth) => {
+        const harness = await bootHarness({ daily: gymJournal("daily") });
+        recordGym(harness, "daily", ["2026-07-28", "2026-07-29"]);
+
+        const { container } = harness.render(NotesMonthView, {
+          props: { shelf: null, month: MonthPeriod.containing(CalendarDate.fromAnchor(anchor(inMonth))) },
+        });
+        await nextTick();
+
+        const week = weekNumberBeside(container, "2026-07-28");
+        expect(week?.querySelector(".decoration-corner")).not.toBeNull();
+        expect(week?.getAttribute("aria-label")).toContain("Gym: 2 of 3");
+      },
+    );
+
+    it("leaves out a journal the shown shelf does not hold", async () => {
+      const harness = await testContainer({
+        modules: MODULES,
+        data: {
+          journals: { mine: gymJournal("mine"), theirs: gymJournal("theirs") },
+          shelves: { work: buildShelf("work", { journals: ["mine"] }) },
+        },
+      });
+      recordGym(harness, "mine", ["2026-08-04"]);
+      recordGym(harness, "theirs", ["2026-08-11"]);
+
+      const { container } = harness.render(NotesMonthView, { props: { shelf: "work", month } });
+      await nextTick();
+
+      expect(weekNumberBeside(container, "2026-08-04")?.querySelector(".decoration-corner")).not.toBeNull();
+      expect(weekNumberBeside(container, "2026-08-11")?.querySelector(".decoration-corner")).toBeNull();
     });
   });
 

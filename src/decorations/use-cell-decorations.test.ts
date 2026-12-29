@@ -18,7 +18,7 @@ import { FakeCreationDateIndex } from "@/journals/creation-dates/testing";
 import { FakeLinkReferenceIndex } from "@/journals/link-references/testing";
 import { journalsCoreModule } from "@/journals/module";
 import type { TypeId } from "@/journals/notelets/config";
-import { buildRating } from "@/journals/routines/testing";
+import { buildCheck, buildRating } from "@/journals/routines/testing";
 import { customJournal, fixedJournal } from "@/journals/testing";
 import { shelvesCoreModule } from "@/shelves/module";
 import { buildShelf } from "@/shelves/testing";
@@ -1624,6 +1624,83 @@ describe("routine settings", () => {
     const padding = mountPadding(harness, [DayPeriod.containing(date("2026-05-25"))], ["daily"]);
 
     expect(padding.value).toBe(formatPadding(resolveCell([buildStyle("shape")]).padding));
+  });
+});
+
+const pathOf = (day: string): VaultPath => `Daily/${day}.md` as VaultPath;
+const goal = (condition: "met" | "partly-met", style: "background" | "corner") =>
+  buildDecoration({
+    conditions: [buildCondition("routine", { routineId: "gym-id", condition })],
+    styles: [buildStyle(style)],
+  });
+
+function recordGym(harness: TestHarness, day: string, gym: string): void {
+  harness.host.putFile(pathOf(day), "", { gym });
+  harness.resolve(JournalsIndex).register({ journalName: "daily", anchor: day as AnchorString, path: pathOf(day) });
+}
+
+describe("routine goals", () => {
+  const threeAWeek = buildCheck({ cadence: { type: "times", per: "week", times: 3 } });
+  const tuesday = "2026-05-26";
+  const wednesday = "2026-05-27";
+  const thursday = "2026-05-28";
+
+  // Only the week's own cell is on the surface, so every day inside it is off screen.
+  async function mountWeek(days: Record<string, string>) {
+    const { harness } = await buildHarnessFrom({
+      daily: fixedJournal(
+        "daily",
+        { type: "day" },
+        { decorations: [goal("met", "background"), goal("partly-met", "corner")], routines: [threeAWeek] },
+      ),
+    });
+    for (const [day, gym] of Object.entries(days)) recordGym(harness, day, gym);
+    const week = WeekPeriod.containing(date(wednesday));
+    const { captured } = mount(harness, () =>
+      useCellDecorations({ periods: () => [week], journalNames: () => ["daily"], goals: true }),
+    );
+    const styles = () => captured.value?.get(key(week))?.value.styles.map((style) => style.type);
+    return { harness, styles };
+  }
+
+  it("repaints the week when an off-screen day's note is edited", async () => {
+    const { harness, styles } = await mountWeek({ [tuesday]: "done", [wednesday]: "done", [thursday]: "missed" });
+    expect(styles()).toEqual(["corner"]);
+
+    harness.host.emitMetadata(pathOf(thursday), { frontmatter: { gym: "done" } });
+
+    expect(styles()).toEqual(["background"]);
+  });
+
+  it("repaints the week when an off-screen day gains and loses its note", async () => {
+    const { harness, styles } = await mountWeek({ [tuesday]: "done", [wednesday]: "done" });
+
+    recordGym(harness, thursday, "done");
+    expect(styles()).toEqual(["background"]);
+
+    harness.resolve(JournalsIndex).unregister(pathOf(thursday));
+    expect(styles()).toEqual(["corner"]);
+  });
+
+  it("follows edits to a note created while the week is shown", async () => {
+    const { harness, styles } = await mountWeek({ [tuesday]: "done", [wednesday]: "done" });
+    recordGym(harness, thursday, "done");
+
+    harness.host.emitMetadata(pathOf(thursday), { frontmatter: { gym: "missed" } });
+
+    expect(styles()).toEqual(["corner"]);
+  });
+
+  it("leaves the week once the routine is expected by the month", async () => {
+    const { harness, styles } = await mountWeek({ [tuesday]: "done" });
+    expect(styles()).toEqual(["corner"]);
+
+    harness
+      .resolve(JournalsRepository)
+      .update("daily", { routines: [buildCheck({ cadence: { type: "times", per: "month", times: 3 } })] });
+    await nextTick();
+
+    expect(styles()).toEqual([]);
   });
 });
 

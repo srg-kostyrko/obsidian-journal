@@ -66,6 +66,7 @@ const badges = computed<readonly Badge[]>(() => {
 const cells = useCellDecorations({
   periods: () => badges.value.map((badge) => badge.period),
   journalNames: () => scope.fixed.value,
+  goals: true,
 });
 const decorationItems = useDecorationMenuItems(cells, () => context.shelf.value);
 
