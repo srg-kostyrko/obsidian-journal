@@ -264,8 +264,8 @@ connected to a journal". A journal with no routines says so.
 | `layout`   | `rows`, `inline`                      | `rows`                       |
 | `routines` | a list of property names, or one name | every routine of the journal |
 
-A property name that matches no routine is listed as unknown rather than dropped, and one listed twice is
-shown once.
+A property name that leads to no routine is listed as unknown rather than dropped, and one listed twice is
+shown once. One you have since [renamed](/routines#editing-a-routine) still leads to its routine.
 
 ````markdown
 ```journal-routines

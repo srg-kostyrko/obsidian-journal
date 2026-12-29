@@ -50,9 +50,10 @@ The block has two options:
 
 `routines` is matched by property name, not by routine name. A block that names a property you have
 since [renamed](#editing-a-routine) still shows its routine and records under the new property,
-unless another routine now uses the old name: then the block shows that one. A name that no routine
-of the journal has or had appears as "Unknown routine: " followed by that name. A journal with no
-routines shows a note saying so, unless the block names properties, which are then listed as unknown.
+unless another routine now uses the old name: then the block shows that one. A name that leads
+to none of the journal's routines, such as a deleted one's, appears as "Unknown routine: " followed by
+that name. A journal with no routines shows a note saying so, unless the block names properties, which
+are then listed as unknown.
 
 The block needs a note that a journal manages. In any other note, in a [notelet](/notelets) and in a
 template file, it reads "Note is not connected to a journal" and records nothing.
@@ -172,8 +173,8 @@ To mark only some ratings, use a [routine condition](/decorations#routine) such 
 
 - **Changing the property name** moves the values already recorded to the new property, in every
   period note of the journal. [Blocks](#recording-a-routine) that name the old property keep working,
-  and their text is not changed. A note that already has the new property keeps both properties as
-  they are, and the routine shows the new one's value. [Notelets](/notelets) are not touched.
+  and their text is not changed. A note that already has a value under the new property
+  keeps both properties as they are, and the routine shows the new one's value. [Notelets](/notelets) are not touched.
 - **Changing the kind or the scale** leaves every value already in a note as it was. Narrow a scale
   that has labels and the labels for points now outside it are kept: widen it back and they return.
 

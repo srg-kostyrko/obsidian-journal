@@ -21,6 +21,7 @@ import { NoteletCreationService } from "../notelets/notelet-creation";
 import { NoteletPathService } from "../notelets/notelet-path";
 import { promptsInTemplate } from "../prompts/prompts-in-path";
 import { JournalsRepository } from "../repository";
+import { isEmptyValue } from "../routines/classify";
 import { isNotelet } from "../types";
 
 import { AnchorOccupiedError } from "./errors";
@@ -437,13 +438,13 @@ export class NoteConnectionService {
     );
   }
 
-  // Never overwrites, unlike the renames around it: a value the user recorded cannot be rebuilt, so a
-  // note that already has the new property keeps both.
+  // Never overwrites a value, unlike the renames around it: a note holding one under each property
+  // keeps both. An empty property is only a template's declaration, so it gives way.
   moveRoutineValues(journalName: string, oldKey: string, newKey: string): AsyncResult<void, never> {
     const move = this.#moveKey(oldKey, newKey);
     return this.#forEachPeriodNote(journalName, (path) =>
       this.#notes.updateFrontmatter(path, (fm) => {
-        if (!Object.hasOwn(fm, newKey)) move(fm);
+        if (isEmptyValue(fm[newKey])) move(fm);
       }),
     );
   }

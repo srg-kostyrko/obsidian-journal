@@ -300,6 +300,15 @@ describe("NoteConnectionService", () => {
       expect(harness.host.files.get(path)?.frontmatter).toEqual({ ...claim, mood: 4, feeling: 2 });
     });
 
+    // A template that declares the new property leaves it empty in every note made from it.
+    it.each([null, ""])("moves the value onto a new property left empty as %j", async (empty) => {
+      harness.host.putFile(path, "content", { ...claim, mood: 4, feeling: empty });
+
+      await harness.resolve(NoteConnectionService).moveRoutineValues("daily", "mood", "feeling");
+
+      expect(harness.host.files.get(path)?.frontmatter).toEqual({ ...claim, feeling: 4 });
+    });
+
     it("moves the other notes when one cannot be written", async () => {
       const second = "b.md" as VaultPath;
       harness.host.putFile(second, "content", { journal: "daily", "journal-date": "2026-06-02", mood: 4 });
