@@ -16,6 +16,7 @@ applies.
 | Decorate every calendar, or every journal on a shelf | [Where decorations live](#where-decorations-live)                                |
 | Color days by a property, a tag or the title         | [Frontmatter property](#frontmatter-property), [Title and tags](#title-and-tags) |
 | Mark days by a routine you recorded                  | [Routine](#routine)                                                              |
+| Mark weeks or months a routine went to plan          | [A routine's goal](#routine-goal)                                                |
 | Show how much you wrote                              | [Note size](#note-size)                                                          |
 | Mark dates other notes link to, or that have no note | [Linked from notes](#linked), [Has note](#has-note)                              |
 | Mark days you created notes on                       | [Notes created](#created)                                                        |
@@ -26,11 +27,11 @@ applies.
 
 ## Where decorations live {#where-decorations-live}
 
-| Section                  | Found on                   | Applies to                                                      | Conditions                    |
-| ------------------------ | -------------------------- | --------------------------------------------------------------- | ----------------------------- |
-| **Calendar decorations** | the main settings page     | day cells in every calendar, whatever journals are shown        | date and weekday only         |
-| **Shelf decorations**    | a [shelf](/shelves)'s page | day cells while this shelf is shown, whatever journals it holds | date and weekday only         |
-| **Journal decorations**  | a journal's settings page  | the journal's own periods                                       | all of them, by period length |
+| Section                  | Found on                   | Applies to                                                                          | Conditions                    |
+| ------------------------ | -------------------------- | ----------------------------------------------------------------------------------- | ----------------------------- |
+| **Calendar decorations** | the main settings page     | day cells in every calendar, whatever journals are shown                            | date and weekday only         |
+| **Shelf decorations**    | a [shelf](/shelves)'s page | day cells while this shelf is shown, whatever journals it holds                     | date and weekday only         |
+| **Journal decorations**  | a journal's settings page  | the journal's own periods, and weeks or months by a [routine's goal](#routine-goal) | all of them, by period length |
 
 A calendar showing **All journals** draws every shelf's decorations. Calendar decorations are the
 vault-wide layer, and the rest of this page calls them vault-wide.
@@ -135,10 +136,10 @@ A property condition can look in notelets too, with the same settings as a tag c
 [routines](/routines). Pick the **Routine**, then a comparison; which ones are offered depends on the
 routine's kind:
 
-| Kind           | Comparisons                                                       |
-| -------------- | ----------------------------------------------------------------- |
-| Rating, number | **Recorded**, **Not recorded**, **Is**, **At least**, **At most** |
-| Check          | **Recorded**, **Not recorded**, **Done**, **Missed**, **Skipped** |
+| Kind           | Comparisons                                                                                                                                          |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rating, number | **Recorded**, **Not recorded**, **Is**, **At least**, **At most**                                                                                    |
+| Check          | **Recorded**, **Not recorded**, **Done**, **Missed**, **Skipped**, and [**Goal met**, **Goal partly met**](#routine-goal) when it has an expectation |
 
 - For a rating you pick a point of its scale, shown with its label if it has one. For a number you type the
   value, and the routine's unit stands beside it.
@@ -160,6 +161,34 @@ interval lists and navigation blocks. To mark a day in a calendar's grid, add an
 
 The **Routines** section of a journal's settings can [fill in such a decoration for
 you](/routines#showing-a-routine-on-the-calendar).
+
+#### A routine's goal {#routine-goal}
+
+On a daily journal, a **Check** routine that says [how often you expect it](/routines#how-often-you-expect-a-check) has a
+goal for each week or month, and two more comparisons:
+
+- **Goal met** — the period has as many done days as its goal asks for.
+- **Goal partly met** — at least one day is done, and the goal is not reached yet.
+
+They use the count the routine's own row shows, where a skipped day can lower the goal but is never a
+done one. A period with nothing done, or with every day that counts skipped, matches neither. A past week that stopped at 2 of 3 looks the same as
+this week at 2 of 3: nothing marks a week as failed.
+
+A goal is about a whole week or month, so the decoration is drawn there and not on days: on the week
+number for a goal set by the week or by certain days, and on the month's heading for one set by the
+month. The journal is still the daily one, and you need no weekly or monthly journal. Pointing at the
+week number or heading shows the count, such as "Gym: 2 of 3", under the decoration's
+[name](#name) if it has one.
+
+- The marks are drawn in calendars, in timelines and on a toolbar's period buttons, which show no
+  count. Navigation blocks and interval lists do not draw them.
+- With week numbers hidden, a weekly goal shows only on the toolbar's week button.
+- Every other condition is about a day, so it never holds on a week number or a month's heading. Under
+  **Decorate when any condition is fulfilled**, **Goal met** and **Done** together mark the week and
+  each done day. Under **Decorate when all conditions are fulfilled** they never match, and neither do
+  a weekly and a monthly goal together; the editor says so.
+- Setting the routine back to **No expectation** stops the decoration from matching. It is kept, and
+  matches again once the routine has an expectation.
 
 ### Note size
 
@@ -484,7 +513,8 @@ Example: [A shelf color and a crowded cell](#a-shelf-color-and-a-crowded-cell).
   of the last 90 days", or "Matched nothing in the last 26 weeks". The window is 90 days, 26 weeks,
   12 months, 8 quarters, 5 years or 20 intervals, counted back from today — or forward, for a journal
   that has not started. A period where a [rating color](#ramp) leaves the decoration nothing to draw is
-  not counted. A note-size decoration shows no count — working it out would mean reading every
+  not counted. A decoration made only of [routine goals](#routine-goal) over the same length of period
+  counts the weeks or months it can mark, though its journal is daily. A note-size decoration shows no count — working it out would mean reading every
   note in the window — but still says "No notes yet" when the window holds no notes at all.
 - **Explain decorations.** Right-click a decorated cell — in a calendar, a navigation block, or a
   toolbar's period buttons — and choose **Explain decorations**. The **Decoration breakdown** lists,
@@ -533,6 +563,23 @@ its row fills in one decoration:
 
 ![Days shaded from faint to the accent color by their rating, with the unrated days left plain](/assets/decorations-rating-light.png){.light-only}
 ![Days shaded from faint to the accent color by their rating, with the unrated days left plain](/assets/decorations-rating-dark.png){.dark-only}
+
+### Weeks that went to plan
+
+The daily journal has a **Check** routine named Gym, with **Expected** set to **Times a week** and
+**Times** to `3`. **Create calendar decoration** on its row fills in a circle for **Done**; make two
+from it and change the comparison and the color of each:
+
+| Decoration | Condition                                    | Style                                       |
+| ---------- | -------------------------------------------- | ------------------------------------------- |
+| 1          | **Check routine** — Gym, **Goal met**        | a **Shape** in the theme's success color    |
+| 2          | **Check routine** — Gym, **Goal partly met** | a **Shape** in the theme's faint text color |
+
+| Days done in the week | The week number    | Pointing at it shows |
+| --------------------- | ------------------ | -------------------- |
+| 0                     | not decorated      | the week alone       |
+| 2                     | the faint circle   | `Gym: 2 of 3`        |
+| 3                     | the success circle | `Gym: 3 of 3`        |
 
 ### Word-count bands
 
