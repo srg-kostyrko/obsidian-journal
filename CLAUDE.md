@@ -654,9 +654,10 @@ on it.
   contributes only its offset-condition decorations, which mark single days.
   Everything else it defines renders in the interval list. The fixed-only scope
   survives in exactly one consumer, `PeriodButtonsItem.vue`.
-- A journal decorates its own periods, with one exception: a `routine` condition on a **goal**
+- A journal decorates its own periods, with one exception: a `routine` condition on a check's **goal**
   (`met`, `partly-met`) draws a daily journal's decoration on the week or month cell the routine's
-  cadence is judged over. It has its own branch in `explainRange`, off unless the caller passes
+  cadence is judged over. A number's goal shares those stored values but is an ordinary condition on
+  the journal's own period, so ask `goalPeriodOf`, not `isGoalCondition`, which cell one is about. It has its own branch in `explainRange`, off unless the caller passes
   `goals: true`; do not get there by loosening `periodMatchesWrite`. The calendar grids, the toolbar's
   period buttons and the by-date explain dialog pass it; the cell explain dialog follows the `goals` its
   opener put on the entry. Navigation blocks and interval rows must not: they
