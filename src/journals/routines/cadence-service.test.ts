@@ -85,6 +85,17 @@ describe("RoutineCadenceService", () => {
     expect(service.verdictFor(target("2026-08-08"), threeAWeek)).toMatchObject({ done: 0, target: 2 });
   });
 
+  it("does not hold days after the timeline end against the goal", async () => {
+    const journal = fixedJournal(
+      "Daily",
+      { type: "day" },
+      { timeline: { start: "" as AnchorString, end: { kind: "date", date: "2026-08-04" as AnchorString } } },
+    );
+    const { service } = await setup({}, journal);
+
+    expect(service.verdictFor(target("2026-08-04"), threeAWeek)).toMatchObject({ done: 0, target: 2 });
+  });
+
   it("counts an unreadable value and an unrecorded day as not done", async () => {
     const { service } = await setup({ "2026-08-03": true, "2026-08-04": null });
 

@@ -1,7 +1,9 @@
 import userEvent from "@testing-library/user-event";
-import { screen, waitFor } from "@testing-library/vue";
+import { screen, waitFor, within } from "@testing-library/vue";
 import { describe, expect, it } from "vitest";
+import { nextTick } from "vue";
 
+import { installTestCalendar } from "@/calendar/testing";
 import { m } from "@/i18n";
 import { journalsCoreModule } from "@/journals/module";
 import type { TypeId } from "@/journals/notelets/config";
@@ -369,6 +371,21 @@ describe("EditRoutineModal", () => {
       await waitFor(() => {
         expect(submit).toHaveBeenCalledWith({ ...slept, cadence: { type: "weekdays", weekdays: [1, 5] } });
       });
+    });
+
+    it("lists the days from the user's first day of the week", async () => {
+      installTestCalendar({ dow: 1, doy: 4 });
+      await edit(certainDays);
+      const days = within(screen.getByRole("group", { name: m.journal_routine_days() })).getAllByRole("button");
+      expect(days.map((day) => day.textContent.trim())).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+      installTestCalendar({ dow: 0, doy: 6 });
+      await nextTick();
+      expect(
+        within(screen.getByRole("group", { name: m.journal_routine_days() }))
+          .getAllByRole("button")
+          .at(0)
+          ?.textContent.trim(),
+      ).toBe("Sun");
     });
 
     it("refuses certain days with none picked", async () => {

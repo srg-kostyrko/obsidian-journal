@@ -2592,8 +2592,8 @@
       }
     }
   ],
-  "journal_routine_days": "日子",
-  "journal_routine_days_required": "请至少选择一天。",
+  "journal_routine_days": "星期",
+  "journal_routine_days_required": "请至少选择一个星期几。",
   "journal_routine_edit": "编辑追踪项",
   "journal_routine_expected": "预期频率",
   "journal_routine_expected_option": [
@@ -2604,7 +2604,7 @@
         "expected=none": "无",
         "expected=week": "每周次数",
         "expected=month": "每月次数",
-        "expected=weekdays": "特定日子"
+        "expected=weekdays": "特定星期几"
       }
     }
   ],

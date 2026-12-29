@@ -171,8 +171,8 @@ Wherever the routine is recorded, its row then shows how the week or month is go
 is the one your calendar shows, from the same first day.
 
 An expectation also adds **Skipped** beside **Done** and **Missed**, stored as `skipped`, for a day you
-excuse yourself from. A skipped day never counts as done. It lowers the goal only when the days left
-could no longer reach it:
+excuse yourself from. A skipped day never counts as done. It lowers the goal only when fewer days
+than the goal are left unskipped:
 
 | Expected                     | The week so far                | The row shows   |
 | ---------------------------- | ------------------------------ | --------------- |
@@ -189,8 +189,7 @@ could no longer reach it:
 
 There is no limit on skipping and no switch to pause a routine: for a holiday, choose **Skipped** on
 each of its days. The count is worked out from your notes each time it is shown and is not saved
-anywhere. Going back to **No expectation** removes the count and the **Skipped** button, and the days
-you skipped still read **Skipped**.
+anywhere. Going back to **No expectation** removes the count. Days you skipped still read **Skipped**, and it is no longer offered on any other day.
 
 ## Converting a choice question {#converting-a-choice-question}
 

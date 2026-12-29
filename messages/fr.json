@@ -2818,10 +2818,10 @@
       "declarations": ["input period", "input state", "input done", "input target"],
       "selectors": ["period", "state"],
       "match": {
-        "period=week,state=count": "Semaine: {done} sur {target}",
-        "period=month,state=count": "Mois: {done} sur {target}",
-        "period=week,state=excused": "Semaine: sauté",
-        "period=month,state=excused": "Mois: sauté"
+        "period=week,state=count": "Semaine : {done} sur {target}",
+        "period=month,state=count": "Mois : {done} sur {target}",
+        "period=week,state=excused": "Semaine : sauté",
+        "period=month,state=excused": "Mois : sauté"
       }
     }
   ],
