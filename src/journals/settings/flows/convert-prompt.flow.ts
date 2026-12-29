@@ -30,6 +30,8 @@ export class ConvertPromptFlow implements Flow<
   readonly #repository = inject(JournalsRepository);
   readonly #connection = inject(NoteConnectionService);
   readonly #notices = inject(NoticeService);
+  /** Journals whose notes are being rewritten. A second mapping over the same answers would mix two scales. */
+  readonly #rewriting = new Set<string>();
 
   #config(journalName: string): Result<JournalConfig, FlowError> {
     return this.#repository.get(journalName).okOrElse(() => toFlowError(new UnknownJournalError(journalName)));
@@ -76,10 +78,17 @@ export class ConvertPromptFlow implements Flow<
         .mapErr(() => new UserAborted("convert-prompt-modal"));
 
       const { prompt } = yield* this.#unchanged(journalName, variable, shown);
+      if (this.#rewriting.has(journalName)) yield* new Err(new PromptChangedFlowError(journalName, variable));
       const routine = routineFromPrompt(prompt, draft);
 
       // Notes before settings: while the question is still there, an interrupted run can be repeated.
-      const { failed } = yield* this.#connection.convertAnswers(journalName, routine.frontmatterKey, draft.points);
+      this.#rewriting.add(journalName);
+      let failed: number;
+      try {
+        ({ failed } = yield* this.#connection.convertAnswers(journalName, routine.frontmatterKey, draft.points));
+      } finally {
+        this.#rewriting.delete(journalName);
+      }
 
       // Checked again across the walk, which can take a while on a long-kept journal: a question that
       // changed or was already replaced meanwhile is not this mapping's to remove.

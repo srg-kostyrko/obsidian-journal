@@ -7,7 +7,7 @@ import { m } from "@/i18n";
 import { Flows, UserAborted } from "@/infrastructure/flows";
 import type { VaultPath } from "@/infrastructure/host";
 import { AsyncResult } from "@/infrastructure/result";
-import { expectErr } from "@/infrastructure/result/testing";
+import { expectErr, expectOk } from "@/infrastructure/result/testing";
 import type { JournalConfig } from "@/journals/config";
 import { PromptChangedFlowError } from "@/journals/errors";
 import { JournalsIndex } from "@/journals/journals-index";
@@ -187,6 +187,44 @@ describe("ConvertPromptFlow", () => {
     expectErr(result);
     expect(harness.notices.messages).toEqual([m.journal_prompt_convert_interrupted()]);
     expect(config()).toMatchObject({ routines: [], decorations: [greatDays], ...change });
+  });
+
+  it("writes nothing for a second conversion confirmed while the first is rewriting the notes", async () => {
+    const { config, harness, invoke, submit } = await build();
+    const walk = Promise.withResolvers<{ failed: number }>();
+    const convertAnswers = vi
+      .spyOn(harness.resolve(NoteConnectionService), "convertAnswers")
+      .mockReturnValue(AsyncResult.fromPromise(walk.promise, () => undefined as never));
+
+    const first = invoke();
+    submit();
+    await vi.waitFor(() => expect(convertAnswers).toHaveBeenCalledTimes(1));
+    const second = invoke();
+    submit();
+    expectErr(await second);
+    walk.resolve({ failed: 0 });
+    expectOk(await first);
+
+    expect(convertAnswers).toHaveBeenCalledTimes(1);
+    expect(config().routines).toHaveLength(1);
+  });
+
+  it("can be repeated after a conversion that was interrupted", async () => {
+    const { answerIn, config, harness, invoke, repository, submit } = await build();
+    vi.spyOn(harness.resolve(NoteConnectionService), "convertAnswers").mockImplementationOnce(() => {
+      repository.update("daily", { prompts: [{ ...mood, options: mood.options.toReversed() }] });
+      return AsyncResult.ok({ failed: 0 });
+    });
+    const first = invoke();
+    submit();
+    expectErr(await first);
+
+    const second = invoke();
+    submit();
+    expectOk(await second);
+
+    expect(answerIn(path)).toBe(2);
+    expect(config().prompts).toEqual([]);
   });
 
   it("keeps a question added while the dialog was open", async () => {
