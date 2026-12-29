@@ -2756,7 +2756,22 @@
       }
     }
   ],
+  "journal_routine_days": "Days",
+  "journal_routine_days_required": "Pick at least one day.",
   "journal_routine_edit": "Edit routine",
+  "journal_routine_expected": "Expected",
+  "journal_routine_expected_option": [
+    {
+      "declarations": ["input expected"],
+      "selectors": ["expected"],
+      "match": {
+        "expected=none": "No expectation",
+        "expected=week": "Times a week",
+        "expected=month": "Times a month",
+        "expected=weekdays": "On certain days"
+      }
+    }
+  ],
   "journal_routine_kind": "Kind",
   "journal_routine_kind_option": [
     {
@@ -2782,6 +2797,8 @@
   "journal_routine_section_description": "Routines are values you record about a period once its note exists, such as a mood rating or a done check. The note creation dialog never asks for them.",
   "journal_routine_section_empty": "No routines yet.",
   "journal_routine_section_title": "Routines",
+  "journal_routine_times": "Times",
+  "journal_routine_times_invalid": "Enter a whole number from 1 to {max}.",
   "journal_routine_type_conflict": "Obsidian already treats \"{property}\" as {type}, which doesn't match what this routine records.",
   "journal_routine_unit": "Unit",
   "routine_row_check_done": "Done",

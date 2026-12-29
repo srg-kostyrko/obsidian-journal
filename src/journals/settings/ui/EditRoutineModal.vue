@@ -4,6 +4,7 @@ import * as v from "valibot";
 import { useForm } from "vee-validate";
 import { computed, ref } from "vue";
 
+import { Calendar } from "@/calendar";
 import { m } from "@/i18n";
 import { useService } from "@/infrastructure/di";
 import { MetadataTypeService } from "@/infrastructure/host";
@@ -15,10 +16,13 @@ import UiNumberInput from "@/ui/UiNumberInput.vue";
 import UiPropertySuggest from "@/ui/UiPropertySuggest.vue";
 import UiSettingRow from "@/ui/UiSettingRow.vue";
 import UiTextInput from "@/ui/UiTextInput.vue";
+import UiToggleGroup from "@/ui/UiToggleGroup.vue";
 
+import { MAX_TIMES } from "../../routines/cadence";
 import { MAX_RATING_POINTS, newRoutineId, ratingPoints, scaleOf } from "../../routines/config";
 import { takenRoutineKeys } from "../../routines/keys";
 
+import type { Cadence } from "../../routines/cadence";
 import type { Routine, RoutineId, RoutineKind } from "../../routines/config";
 
 const props = withDefaults(defineProps<{ journalName: string; routineId?: RoutineId }>(), {
@@ -27,6 +31,7 @@ const props = withDefaults(defineProps<{ journalName: string; routineId?: Routin
 const api = useModal<Routine>();
 const journalsVM = useService(JournalsViewModel);
 const metadataTypes = useService(MetadataTypeService);
+const calendar = useService(Calendar);
 
 const config = computed(() => journalsVM.getJournal(props.journalName).getOrUndefined());
 const current = computed(() =>
@@ -35,6 +40,11 @@ const current = computed(() =>
 const takenKeys = computed(() => (config.value ? takenRoutineKeys(config.value, props.routineId) : []));
 
 const KINDS = ["rating", "check", "number"] as const satisfies readonly RoutineKind[];
+const EXPECTED = ["none", "week", "month", "weekdays"] as const;
+type Expected = (typeof EXPECTED)[number];
+
+// Only a day journal's periods add up to a week or a month.
+const isDaily = computed(() => config.value?.write.type === "day");
 
 interface FormValues {
   name: string;
@@ -44,9 +54,30 @@ interface FormValues {
   start: number | undefined;
   end: number | undefined;
   unit: string;
+  expected: Expected;
+  times: number | undefined;
+  weekdays: number[];
+}
+
+function timesOf(entered: { expected: Expected; times: unknown }): number | undefined {
+  const { expected, times } = entered;
+  if ((expected !== "week" && expected !== "month") || typeof times !== "number") return undefined;
+  return Number.isSafeInteger(times) && times >= 1 && times <= MAX_TIMES[expected] ? times : undefined;
+}
+
+function expectedOf(cadence: Cadence | undefined): Expected {
+  if (cadence === undefined) return "none";
+  return cadence.type === "times" ? cadence.per : "weekdays";
 }
 
 const initial = current.value;
+const initialCadence = initial?.kind === "check" ? initial.cadence : undefined;
+type Asked = Pick<FormValues, "kind" | "expected">;
+const asksExpected = (entered: Pick<Asked, "kind">): boolean => entered.kind === "check" && isDaily.value;
+const asksTimes = (entered: Asked): boolean =>
+  asksExpected(entered) && (entered.expected === "week" || entered.expected === "month");
+const asksWeekdays = (entered: Asked): boolean => asksExpected(entered) && entered.expected === "weekdays";
+
 const { defineField, errorBag, handleSubmit, values } = useForm<FormValues>({
   initialValues: {
     name: initial?.name ?? "",
@@ -55,6 +86,9 @@ const { defineField, errorBag, handleSubmit, values } = useForm<FormValues>({
     start: initial?.kind === "rating" ? initial.start : 1,
     end: initial?.kind === "rating" ? initial.end : 5,
     unit: initial?.kind === "number" ? initial.unit : "",
+    expected: expectedOf(initialCadence),
+    times: initialCadence?.type === "times" ? initialCadence.times : 3,
+    weekdays: initialCadence?.type === "weekdays" ? [...initialCadence.weekdays] : [],
   },
   validationSchema: toTypedSchema(
     v.pipe(
@@ -72,6 +106,9 @@ const { defineField, errorBag, handleSubmit, values } = useForm<FormValues>({
         start: v.unknown(),
         end: v.unknown(),
         unit: v.optional(v.string(), ""),
+        expected: v.picklist(EXPECTED),
+        times: v.unknown(),
+        weekdays: v.array(v.number()),
       }),
       v.forward(
         v.check(
@@ -79,6 +116,20 @@ const { defineField, errorBag, handleSubmit, values } = useForm<FormValues>({
           m.journal_routine_scale_invalid({ max: String(MAX_RATING_POINTS) }),
         ),
         ["end"],
+      ),
+      v.forward(
+        v.check(
+          (entered) => !asksTimes(entered) || timesOf(entered) !== undefined,
+          (issue) =>
+            m.journal_routine_times_invalid({
+              max: String(MAX_TIMES[issue.input.expected === "month" ? "month" : "week"]),
+            }),
+        ),
+        ["times"],
+      ),
+      v.forward(
+        v.check((entered) => !asksWeekdays(entered) || entered.weekdays.length > 0, m.journal_routine_days_required()),
+        ["weekdays"],
       ),
     ),
   ),
@@ -90,6 +141,13 @@ const [kind] = defineField("kind");
 const [start] = defineField("start");
 const [end] = defineField("end");
 const [unit, unitAttrs] = defineField("unit");
+const [expected] = defineField("expected");
+const [times] = defineField("times");
+const [weekdays] = defineField("weekdays");
+
+// A computed rather than a setup-time constant: weekdaysShort() is only reactive to the week grid
+// while it is read during render.
+const weekdayOptions = computed(() => calendar.weekdaysShort().map(({ index, label }) => ({ value: index, label })));
 
 // Labels outside the current scale stay in here, so narrowing the scale and widening it back
 // shows them again, and saving keeps them in config.
@@ -110,9 +168,22 @@ const typeConflict = computed(() => {
   return actual === null || actual === expected ? undefined : actual;
 });
 
+function cadenceFrom(entered: FormValues): Cadence | undefined {
+  if (!asksExpected(entered)) return initialCadence;
+  if (entered.expected === "none") return undefined;
+  if (entered.expected === "weekdays") {
+    return { type: "weekdays", weekdays: entered.weekdays.toSorted((a, b) => a - b) };
+  }
+  // The schema refused a goal that is not a count, so the fallback is never reached.
+  return { type: "times", per: entered.expected, times: timesOf(entered) ?? 1 };
+}
+
 function candidateFrom(entered: FormValues): Routine {
   const base = { id: initial?.id ?? newRoutineId(), name: entered.name, frontmatterKey: entered.frontmatterKey };
-  if (entered.kind === "check") return { ...base, kind: "check" };
+  if (entered.kind === "check") {
+    const cadence = cadenceFrom(entered);
+    return cadence === undefined ? { ...base, kind: "check" } : { ...base, kind: "check", cadence };
+  }
   if (entered.kind === "number") return { ...base, kind: "number", unit: entered.unit };
   // The schema refused a rating without a valid scale, so the fallback is never reached.
   const scale = scaleOf(entered) ?? { start: 1, end: 5 };
@@ -172,6 +243,26 @@ const onSubmit = handleSubmit((entered) => api.submit(candidateFrom(entered)));
         />
       </UiSettingRow>
     </template>
+
+    <UiSettingRow v-if="asksExpected(values)" :name="m.journal_routine_expected()">
+      <UiDropdown v-model="expected" :aria-label="m.journal_routine_expected()">
+        <option v-for="option of EXPECTED" :key="option" :value="option">
+          {{ m.journal_routine_expected_option({ expected: option }) }}
+        </option>
+      </UiDropdown>
+    </UiSettingRow>
+    <UiSettingRow v-if="asksTimes(values)" :name="m.journal_routine_times()">
+      <template #description>
+        <span v-for="error of errorBag.times" :key="error" class="routine-form-error">{{ error }}</span>
+      </template>
+      <UiNumberInput v-model="times" narrow :step="1" :aria-label="m.journal_routine_times()" />
+    </UiSettingRow>
+    <UiSettingRow v-if="asksWeekdays(values)" :name="m.journal_routine_days()">
+      <template #description>
+        <span v-for="error of errorBag.weekdays" :key="error" class="routine-form-error">{{ error }}</span>
+      </template>
+      <UiToggleGroup v-model="weekdays" :options="weekdayOptions" :aria-label="m.journal_routine_days()" />
+    </UiSettingRow>
 
     <UiSettingRow v-if="values.kind === 'number'" :name="m.journal_routine_unit()">
       <UiTextInput v-model="unit" v-bind="unitAttrs" :aria-label="m.journal_routine_unit()" />

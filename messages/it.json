@@ -2758,7 +2758,22 @@
       }
     }
   ],
+  "journal_routine_days": "Giorni",
+  "journal_routine_days_required": "Scegli almeno un giorno.",
   "journal_routine_edit": "Modifica routine",
+  "journal_routine_expected": "Frequenza prevista",
+  "journal_routine_expected_option": [
+    {
+      "declarations": ["input expected"],
+      "selectors": ["expected"],
+      "match": {
+        "expected=none": "Nessuna",
+        "expected=week": "Volte a settimana",
+        "expected=month": "Volte al mese",
+        "expected=weekdays": "In giorni specifici"
+      }
+    }
+  ],
   "journal_routine_kind": "Tipo",
   "journal_routine_kind_option": [
     {
@@ -2784,6 +2799,8 @@
   "journal_routine_section_description": "Le routine sono valori che registri su un periodo una volta che la sua nota esiste, come una valutazione dell'umore o un segno di completato. La finestra di creazione della nota non le chiede mai.",
   "journal_routine_section_empty": "Ancora nessuna routine.",
   "journal_routine_section_title": "Routine",
+  "journal_routine_times": "Volte",
+  "journal_routine_times_invalid": "Inserisci un numero intero da 1 a {max}.",
   "journal_routine_type_conflict": "Obsidian tratta già \"{property}\" come {type}, che non corrisponde a ciò che registra questa routine.",
   "journal_routine_unit": "Unità",
   "routine_row_check_done": "Fatto",

@@ -2850,7 +2850,22 @@
       }
     }
   ],
+  "journal_routine_days": "Дни",
+  "journal_routine_days_required": "Выберите хотя бы один день.",
   "journal_routine_edit": "Изменить трекер",
+  "journal_routine_expected": "Ожидаемая частота",
+  "journal_routine_expected_option": [
+    {
+      "declarations": ["input expected"],
+      "selectors": ["expected"],
+      "match": {
+        "expected=none": "Не задана",
+        "expected=week": "Раз в неделю",
+        "expected=month": "Раз в месяц",
+        "expected=weekdays": "По определённым дням"
+      }
+    }
+  ],
   "journal_routine_kind": "Тип",
   "journal_routine_kind_option": [
     {
@@ -2876,6 +2891,8 @@
   "journal_routine_section_description": "Трекеры — это значения, которые вы записываете о периоде после того, как его заметка уже создана, например оценка настроения или отметка о выполнении. Диалог создания заметки их никогда не запрашивает.",
   "journal_routine_section_empty": "Трекеров пока нет.",
   "journal_routine_section_title": "Трекеры",
+  "journal_routine_times": "Количество раз",
+  "journal_routine_times_invalid": "Введите целое число от 1 до {max}.",
   "journal_routine_type_conflict": "Obsidian уже считает «{property}» типом {type}, а этот трекер записывает другие значения.",
   "journal_routine_unit": "Единица",
   "routine_row_check_done": "Сделано",

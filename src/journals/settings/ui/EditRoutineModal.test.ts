@@ -44,6 +44,9 @@ async function setup(routines: Routine[] = []): Promise<TestHarness> {
 
 const nameInput = (): HTMLElement => screen.getByLabelText(m.journal_routine_name());
 const propertyInput = (): HTMLElement => screen.getByLabelText(m.journal_routine_property());
+const kindSelect = (): HTMLElement => screen.getByLabelText(m.journal_routine_kind());
+const expectedSelect = (): HTMLSelectElement => screen.getByLabelText(m.journal_routine_expected());
+const timesInput = (): HTMLInputElement => screen.getByLabelText(m.journal_routine_times());
 const startInput = (): HTMLElement => screen.getByLabelText(m.journal_routine_scale_start());
 const endInput = (): HTMLElement => screen.getByLabelText(m.journal_routine_scale_end());
 const labelInput = (point: number): HTMLElement =>
@@ -67,6 +70,11 @@ async function setScale(start: number, end: number): Promise<void> {
 }
 
 const warning = (): string => m.journal_routine_type_conflict({ property: "mood", type: "text" });
+
+async function setTimes(text: string): Promise<void> {
+  await userEvent.clear(timesInput());
+  if (text !== "") await userEvent.type(timesInput(), text);
+}
 
 async function submitForm(): Promise<void> {
   await userEvent.click(screen.getByText(m.common_action_submit()));
@@ -111,7 +119,7 @@ describe("EditRoutineModal", () => {
       const harness = await setup();
       const { submit } = harness.renderModal(EditRoutineModal, { props: { journalName: "daily" } });
       await fillNew("Slept", "slept");
-      await userEvent.selectOptions(screen.getByRole("combobox"), "check");
+      await userEvent.selectOptions(screen.getByLabelText(m.journal_routine_kind()), "check");
       await submitForm();
 
       await waitFor(() => {
@@ -128,7 +136,7 @@ describe("EditRoutineModal", () => {
       const harness = await setup();
       const { submit } = harness.renderModal(EditRoutineModal, { props: { journalName: "daily" } });
       await fillNew("Steps", "steps");
-      await userEvent.selectOptions(screen.getByRole("combobox"), "number");
+      await userEvent.selectOptions(screen.getByLabelText(m.journal_routine_kind()), "number");
       await userEvent.type(screen.getByLabelText(m.journal_routine_unit()), "km");
       await submitForm();
 
@@ -160,7 +168,7 @@ describe("EditRoutineModal", () => {
     it("drops the rating fields when an edited rating routine becomes a check", async () => {
       const harness = await setup([mood]);
       const { submit } = harness.renderModal(EditRoutineModal, { props: { journalName: "daily", routineId: mood.id } });
-      await userEvent.selectOptions(screen.getByRole("combobox"), "check");
+      await userEvent.selectOptions(screen.getByLabelText(m.journal_routine_kind()), "check");
       await submitForm();
 
       await waitFor(() => {
@@ -293,6 +301,120 @@ describe("EditRoutineModal", () => {
     });
   });
 
+  describe("expectation", () => {
+    const weekly: Routine = { ...slept, cadence: { type: "times", per: "week", times: 4 } };
+    const certainDays: Routine = { ...slept, cadence: { type: "weekdays", weekdays: [1, 3] } };
+
+    async function edit(routine: Routine, write: "day" | "week" = "day") {
+      const harness = await testContainer({
+        modules: [journalsCoreModule],
+        data: { journals: { daily: fixedJournal("daily", { type: write }, { routines: [routine] }) } },
+      });
+      return harness.renderModal(EditRoutineModal, { props: { journalName: "daily", routineId: routine.id } });
+    }
+
+    it("is offered for a check only", async () => {
+      await edit(mood);
+      expect(screen.queryByLabelText(m.journal_routine_expected())).toBeNull();
+      await userEvent.selectOptions(kindSelect(), "check");
+      expect(expectedSelect().value).toBe("none");
+    });
+
+    it("is not offered on a journal whose periods are not days, which keeps a stored one", async () => {
+      const { submit } = await edit(weekly, "week");
+      expect(screen.queryByLabelText(m.journal_routine_expected())).toBeNull();
+      await submitForm();
+      await waitFor(() => {
+        expect(submit).toHaveBeenCalledWith(weekly);
+      });
+    });
+
+    it.each([
+      ["week", "4", { type: "times", per: "week", times: 4 }],
+      ["month", "28", { type: "times", per: "month", times: 28 }],
+    ])("saves a goal per %s", async (per, times, cadence) => {
+      const { submit } = await edit(slept);
+      await userEvent.selectOptions(expectedSelect(), per);
+      expect(timesInput().value).toBe("3");
+      await setTimes(times);
+      await submitForm();
+      await waitFor(() => {
+        expect(submit).toHaveBeenCalledWith({ ...slept, cadence });
+      });
+    });
+
+    it.each([
+      ["week", "8", "7"],
+      ["week", "0", "7"],
+      ["week", "2.5", "7"],
+      ["week", "", "7"],
+      ["month", "29", "28"],
+    ])("refuses per %s a goal of '%s'", async (per, times, max) => {
+      const { submit } = await edit(slept);
+      await userEvent.selectOptions(expectedSelect(), per);
+      await setTimes(times);
+      await submitForm();
+      await waitFor(() => {
+        expect(screen.getByText(m.journal_routine_times_invalid({ max }))).toBeTruthy();
+      });
+      expect(submit).not.toHaveBeenCalled();
+    });
+
+    it("saves certain days in order", async () => {
+      const { submit } = await edit(slept);
+      await userEvent.selectOptions(expectedSelect(), "weekdays");
+      await userEvent.click(screen.getByRole("button", { name: "Fri" }));
+      await userEvent.click(screen.getByRole("button", { name: "Mon" }));
+      await submitForm();
+      await waitFor(() => {
+        expect(submit).toHaveBeenCalledWith({ ...slept, cadence: { type: "weekdays", weekdays: [1, 5] } });
+      });
+    });
+
+    it("refuses certain days with none picked", async () => {
+      const { submit } = await edit(slept);
+      await userEvent.selectOptions(expectedSelect(), "weekdays");
+      await submitForm();
+      await waitFor(() => {
+        expect(screen.getByText(m.journal_routine_days_required())).toBeTruthy();
+      });
+      expect(submit).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["week", weekly],
+      ["weekdays", certainDays],
+    ])("opens on a stored expectation of %s and saves it untouched", async (expected, routine) => {
+      const { submit } = await edit(routine);
+      expect(expectedSelect().value).toBe(expected);
+      await submitForm();
+      await waitFor(() => {
+        expect(submit).toHaveBeenCalledWith(routine);
+      });
+    });
+
+    it("drops the cadence when set to no expectation", async () => {
+      const { submit } = await edit(weekly);
+      await userEvent.selectOptions(expectedSelect(), "none");
+      await submitForm();
+      await waitFor(() => {
+        expect(submit).toHaveBeenCalledOnce();
+      });
+      expect(submit.mock.calls[0]?.[0]).not.toHaveProperty("cadence");
+    });
+
+    it("drops the cadence when the kind changes, whatever its fields held", async () => {
+      const { submit } = await edit(weekly);
+      await setTimes("99");
+      await userEvent.selectOptions(kindSelect(), "number");
+      await submitForm();
+      await waitFor(() => {
+        expect(submit).toHaveBeenCalledOnce();
+      });
+      expect(submit.mock.calls[0]?.[0]).toEqual({ ...slept, kind: "number", unit: "" });
+    });
+  });
+
   describe("point labels", () => {
     it("shows one label input per point of the scale", async () => {
       const harness = await setup([mood]);
@@ -349,7 +471,7 @@ describe("EditRoutineModal", () => {
       harness.host.setPropertyType("Mood", "text");
       harness.renderModal(EditRoutineModal, { props: { journalName: "daily" } });
       await fillNew("Mood", "mood");
-      await userEvent.selectOptions(screen.getByRole("combobox"), "check");
+      await userEvent.selectOptions(screen.getByLabelText(m.journal_routine_kind()), "check");
 
       expect(screen.queryByText(warning())).toBeNull();
     });

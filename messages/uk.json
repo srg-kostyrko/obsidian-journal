@@ -2695,7 +2695,22 @@
       }
     }
   ],
+  "journal_routine_days": "Дні",
+  "journal_routine_days_required": "Виберіть принаймні один день.",
   "journal_routine_edit": "Змінити трекер",
+  "journal_routine_expected": "Очікувана частота",
+  "journal_routine_expected_option": [
+    {
+      "declarations": ["input expected"],
+      "selectors": ["expected"],
+      "match": {
+        "expected=none": "Не задано",
+        "expected=week": "Разів на тиждень",
+        "expected=month": "Разів на місяць",
+        "expected=weekdays": "У певні дні"
+      }
+    }
+  ],
   "journal_routine_kind": "Тип",
   "journal_routine_kind_option": [
     {
@@ -2721,6 +2736,8 @@
   "journal_routine_section_description": "Трекери — це значення, які ви записуєте про період після того, як його нотатку вже створено, наприклад оцінка настрою або позначка про виконання. Діалог створення нотатки їх ніколи не запитує.",
   "journal_routine_section_empty": "Трекерів поки немає.",
   "journal_routine_section_title": "Трекери",
+  "journal_routine_times": "Кількість разів",
+  "journal_routine_times_invalid": "Введіть ціле число від 1 до {max}.",
   "journal_routine_type_conflict": "Obsidian уже вважає «{property}» типом {type}, а цей трекер записує інші значення.",
   "journal_routine_unit": "Одиниця",
   "routine_row_check_done": "Зроблено",
