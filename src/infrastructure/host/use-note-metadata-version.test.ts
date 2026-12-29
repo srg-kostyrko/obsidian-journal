@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/vue";
 import { describe, expect, it, vi } from "vitest";
-import { defineComponent, h } from "vue";
+import { defineComponent, h, nextTick, shallowRef } from "vue";
 
 import { overrideWith, testContainer } from "@/testing";
 
@@ -43,6 +43,28 @@ describe("useNoteMetadataVersion", () => {
     expect(screen.getByRole("status").textContent).toBe("0");
     notes.emitMetadataChanged(A);
     await expect.poll(() => screen.getByRole("status").textContent).toBe("1");
+  });
+
+  it("follows every path of a set, as the set stands when a note changes", async () => {
+    const notes = new FakeNotesService();
+    const harness = await testContainer({ overrides: [overrideWith(NotesService, notes as unknown as NotesService)] });
+    const watched = shallowRef<ReadonlySet<VaultPath>>(new Set([A]));
+    harness.render(
+      defineComponent({
+        setup() {
+          const version = useNoteMetadataVersion(watched);
+          return () => h("output", String(version.value));
+        },
+      }),
+    );
+    notes.emitMetadataChanged(B);
+    await nextTick();
+    expect(screen.getByRole("status").textContent).toBe("0");
+    watched.value = new Set([A, B]);
+    notes.emitMetadataChanged(B);
+    notes.emitMetadataChanged(A);
+    await nextTick();
+    expect(screen.getByRole("status").textContent).toBe("2");
   });
 
   it("stops listening after unmount", async () => {

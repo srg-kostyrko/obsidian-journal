@@ -2620,17 +2620,30 @@
   "journal_routine_unit": "单位",
   "routine_row_check_done": "已完成",
   "routine_row_check_missed": "已错过",
+  "routine_row_check_skipped": "已跳过",
   "routine_row_check_value": [
     {
       "declarations": ["input value"],
       "selectors": ["value"],
-      "match": { "value=done": "已完成", "value=missed": "已错过" }
+      "match": { "value=done": "已完成", "value=missed": "已错过", "value=skipped": "已跳过" }
     }
   ],
   "routine_row_clear": "清除",
   "routine_row_empty": "（空）",
   "routine_row_invalid": "此值超出了该追踪项记录的范围。",
   "routine_row_number_label": "{name}的值",
+  "routine_row_progress": [
+    {
+      "declarations": ["input period", "input state", "input done", "input target"],
+      "selectors": ["period", "state"],
+      "match": {
+        "period=week,state=count": "周：{done}/{target}",
+        "period=month,state=count": "月：{done}/{target}",
+        "period=week,state=excused": "周：已跳过",
+        "period=month,state=excused": "月：已跳过"
+      }
+    }
+  ],
   "routine_row_set": "设置",
   "routine_row_unknown": "未知追踪项：{key}",
   "routine_row_write_failed": "无法保存{name}。",

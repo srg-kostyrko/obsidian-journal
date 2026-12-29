@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 
 import type { AnchorString } from "@/calendar";
+import { installTestCalendar } from "@/calendar/testing";
 import { initLocale, m } from "@/i18n";
 import { NoteMetadataService, NotesService, type VaultPath } from "@/infrastructure/host";
 import { ModalEscapeKey } from "@/infrastructure/host/modals/internal/modal-context";
@@ -14,6 +15,8 @@ import { JournalsIndex } from "@/journals/journals-index";
 import { journalsCoreModule } from "@/journals/module";
 import { fixedJournal } from "@/journals/testing";
 import { overrideWith, overrideWithClass, testContainer, type TestHarness } from "@/testing";
+
+import { buildCheck } from "../testing";
 
 import RoutineRows from "./RoutineRows.vue";
 
@@ -622,6 +625,133 @@ describe("RoutineRows", () => {
       expect(harness.notices.messages).toEqual([m.routine_row_write_failed({ name: "Mood" })]);
       expect(toggle("Mood").textContent).toContain("2");
     });
+  });
+});
+
+const progress = (done: number, target: number): string =>
+  m.routine_row_progress({ period: "week", state: "count", done: String(done), target: String(target) });
+const pathOf = (day: string): VaultPath => `Daily/${day}.md` as VaultPath;
+const gym = (): HTMLElement => toggle("Gym");
+
+describe("RoutineRows with a cadence", () => {
+  beforeAll(() => initLocale("en"));
+
+  const TUESDAY = "2026-08-04";
+  const WEDNESDAY = "2026-08-05";
+  const threeAWeek = buildCheck({ cadence: { type: "times", per: "week", times: 3 } });
+
+  async function mountWeek(days: Record<string, string>, routine: Routine = threeAWeek, write: "day" | "week" = "day") {
+    const notes = new FakeNotesService();
+    const metadata = new FakeNoteMetadataService();
+    const harness = await testContainer({
+      modules: [journalsCoreModule],
+      data: { journals: { Daily: fixedJournal("Daily", { type: write }) } },
+      overrides: [
+        overrideWith(NotesService, notes as unknown as NotesService),
+        overrideWith(NoteMetadataService, metadata as unknown as NoteMetadataService),
+      ],
+    });
+    const index = harness.resolve(JournalsIndex);
+    const put = (day: string, value: string): void => {
+      notes.seed(pathOf(day), "", { gym: value });
+      metadata.setMetadata(pathOf(day), { title: day, tags: [], properties: { gym: value } });
+    };
+    const register = (day: string): void => {
+      index.register({ journalName: "Daily", anchor: day as AnchorString, path: pathOf(day) });
+    };
+    for (const [day, value] of Object.entries(days)) {
+      put(day, value);
+      register(day);
+    }
+    harness.render(RoutineRows, {
+      props: {
+        target: { journalName: "Daily", anchor: WEDNESDAY as AnchorString },
+        entries: [{ kind: "routine", routine }],
+        layout: "rows",
+      },
+    });
+    return { notes, index, put, register };
+  }
+
+  it("shows progress before anything is recorded", async () => {
+    await mountWeek({});
+    expect(gym().textContent).toContain(m.routine_row_set());
+    expect(gym().textContent).toContain(progress(0, 3));
+  });
+
+  it("keeps the progress while the row is open", async () => {
+    await mountWeek({ [TUESDAY]: "done" });
+    await fireEvent.click(gym());
+    expect(screen.getByText(progress(1, 3))).toBeTruthy();
+    expect(screen.getByRole("button", { name: m.routine_row_check_done() })).toBeTruthy();
+  });
+
+  it("shows a week skipped whole as skipped", async () => {
+    const week = Object.fromEntries(Array.from({ length: 7 }, (_, day) => [`2026-08-0${String(day + 3)}`, "skipped"]));
+    await mountWeek(week);
+    expect(gym().textContent).toContain(
+      m.routine_row_progress({ period: "week", state: "excused", done: "0", target: "0" }),
+    );
+  });
+
+  it("shows no progress and no Skipped without a cadence", async () => {
+    await mountWeek({ [TUESDAY]: "done" }, buildCheck());
+    expect(gym().textContent).not.toContain(" of ");
+    await fireEvent.click(gym());
+    expect(screen.queryByRole("button", { name: m.routine_row_check_skipped() })).toBeNull();
+  });
+
+  it("offers no Skipped for a cadence on a journal whose periods are not days", async () => {
+    await mountWeek({}, threeAWeek, "week");
+    await fireEvent.click(gym());
+    expect(screen.getByRole("button", { name: m.routine_row_check_missed() })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: m.routine_row_check_skipped() })).toBeNull();
+  });
+
+  it("follows another day's note", async () => {
+    const { notes, put } = await mountWeek({ [TUESDAY]: "missed" });
+    expect(gym().textContent).toContain(progress(0, 3));
+    put(TUESDAY, "done");
+    notes.emitMetadataChanged(pathOf(TUESDAY));
+    await nextTick();
+    expect(gym().textContent).toContain(progress(1, 3));
+  });
+
+  it("follows a note created and then deleted in the period", async () => {
+    const { index, put, register } = await mountWeek({});
+    put(TUESDAY, "done");
+    register(TUESDAY);
+    await nextTick();
+    expect(gym().textContent).toContain(progress(1, 3));
+    index.unregister(pathOf(TUESDAY), "deleted");
+    await nextTick();
+    expect(gym().textContent).toContain(progress(0, 3));
+  });
+
+  it("moves to the new week when the week start changes", async () => {
+    installTestCalendar({ dow: 1, doy: 4 });
+    await mountWeek({ "2026-08-02": "done" });
+    expect(gym().textContent).toContain(progress(0, 3));
+    installTestCalendar({ dow: 0, doy: 6 });
+    await nextTick();
+    expect(gym().textContent).toContain(progress(1, 3));
+  });
+
+  it("records a skipped day", async () => {
+    const { notes } = await mountWeek({ [WEDNESDAY]: "missed" });
+    await fireEvent.click(gym());
+    await fireEvent.click(screen.getByRole("button", { name: m.routine_row_check_skipped() }));
+    await settle();
+    expect(notes.frontmatterOf(pathOf(WEDNESDAY))?.gym).toBe("skipped");
+  });
+
+  it("keeps reading and offering Skipped after the cadence is gone", async () => {
+    await mountWeek({ [WEDNESDAY]: "skipped" }, buildCheck());
+    expect(gym().textContent).toContain(m.routine_row_check_skipped());
+    expect(gym().textContent).not.toContain(m.routine_row_invalid());
+    await fireEvent.click(gym());
+    const skipped = screen.getByRole("button", { name: m.routine_row_check_skipped() });
+    expect(skipped.getAttribute("aria-pressed")).toBe("true");
   });
 });
 

@@ -2782,17 +2782,30 @@
   "journal_routine_unit": "Unité",
   "routine_row_check_done": "Fait",
   "routine_row_check_missed": "Manqué",
+  "routine_row_check_skipped": "Sauté",
   "routine_row_check_value": [
     {
       "declarations": ["input value"],
       "selectors": ["value"],
-      "match": { "value=done": "Fait", "value=missed": "Manqué" }
+      "match": { "value=done": "Fait", "value=missed": "Manqué", "value=skipped": "Sauté" }
     }
   ],
   "routine_row_clear": "Effacer",
   "routine_row_empty": "(vide)",
   "routine_row_invalid": "Cette valeur est hors de ce que la routine enregistre.",
   "routine_row_number_label": "Valeur de {name}",
+  "routine_row_progress": [
+    {
+      "declarations": ["input period", "input state", "input done", "input target"],
+      "selectors": ["period", "state"],
+      "match": {
+        "period=week,state=count": "Semaine: {done} sur {target}",
+        "period=month,state=count": "Mois: {done} sur {target}",
+        "period=week,state=excused": "Semaine: sauté",
+        "period=month,state=excused": "Mois: sauté"
+      }
+    }
+  ],
   "routine_row_set": "Définir",
   "routine_row_unknown": "Routine inconnue : {key}",
   "routine_row_write_failed": "Impossible d'enregistrer {name}.",

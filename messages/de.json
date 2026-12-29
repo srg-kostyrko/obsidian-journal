@@ -2784,17 +2784,30 @@
   "journal_routine_unit": "Einheit",
   "routine_row_check_done": "Erledigt",
   "routine_row_check_missed": "Verpasst",
+  "routine_row_check_skipped": "Ausgelassen",
   "routine_row_check_value": [
     {
       "declarations": ["input value"],
       "selectors": ["value"],
-      "match": { "value=done": "Erledigt", "value=missed": "Verpasst" }
+      "match": { "value=done": "Erledigt", "value=missed": "Verpasst", "value=skipped": "Ausgelassen" }
     }
   ],
   "routine_row_clear": "Löschen",
   "routine_row_empty": "(leer)",
   "routine_row_invalid": "Dieser Wert liegt außerhalb dessen, was die Routine erfasst.",
   "routine_row_number_label": "Wert von {name}",
+  "routine_row_progress": [
+    {
+      "declarations": ["input period", "input state", "input done", "input target"],
+      "selectors": ["period", "state"],
+      "match": {
+        "period=week,state=count": "Woche: {done} von {target}",
+        "period=month,state=count": "Monat: {done} von {target}",
+        "period=week,state=excused": "Woche: ausgelassen",
+        "period=month,state=excused": "Monat: ausgelassen"
+      }
+    }
+  ],
   "routine_row_set": "Festlegen",
   "routine_row_unknown": "Unbekannte Routine: {key}",
   "routine_row_write_failed": "{name} konnte nicht gespeichert werden.",

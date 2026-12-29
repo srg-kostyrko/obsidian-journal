@@ -1176,7 +1176,7 @@
         "condition=recorded": "{name}: valore registrato",
         "condition=not-recorded": "{name}: nessun valore registrato",
         "condition=done": "{name}: fatto",
-        "condition=missed": "{name}: saltato",
+        "condition=missed": "{name}: non fatto",
         "condition=eq": "{name} è {value}",
         "condition=gte": "{name} è almeno {value}",
         "condition=lte": "{name} è al massimo {value}"
@@ -1194,7 +1194,7 @@
         "condition=recorded": "Registrato",
         "condition=not-recorded": "Non registrato",
         "condition=done": "Fatto",
-        "condition=missed": "Saltato",
+        "condition=missed": "Non fatto",
         "condition=eq": "È",
         "condition=gte": "Almeno",
         "condition=lte": "Al massimo"
@@ -2787,18 +2787,31 @@
   "journal_routine_type_conflict": "Obsidian tratta già \"{property}\" come {type}, che non corrisponde a ciò che registra questa routine.",
   "journal_routine_unit": "Unità",
   "routine_row_check_done": "Fatto",
-  "routine_row_check_missed": "Saltato",
+  "routine_row_check_missed": "Non fatto",
+  "routine_row_check_skipped": "Saltato",
   "routine_row_check_value": [
     {
       "declarations": ["input value"],
       "selectors": ["value"],
-      "match": { "value=done": "Fatto", "value=missed": "Saltato" }
+      "match": { "value=done": "Fatto", "value=missed": "Non fatto", "value=skipped": "Saltato" }
     }
   ],
   "routine_row_clear": "Cancella",
   "routine_row_empty": "(vuoto)",
   "routine_row_invalid": "Questo valore è fuori da ciò che la routine registra.",
   "routine_row_number_label": "Valore di {name}",
+  "routine_row_progress": [
+    {
+      "declarations": ["input period", "input state", "input done", "input target"],
+      "selectors": ["period", "state"],
+      "match": {
+        "period=week,state=count": "Settimana: {done} su {target}",
+        "period=month,state=count": "Mese: {done} su {target}",
+        "period=week,state=excused": "Settimana: saltato",
+        "period=month,state=excused": "Mese: saltato"
+      }
+    }
+  ],
   "routine_row_set": "Imposta",
   "routine_row_unknown": "Routine sconosciuta: {key}",
   "routine_row_write_failed": "Impossibile salvare {name}.",

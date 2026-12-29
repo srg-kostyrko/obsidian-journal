@@ -2786,17 +2786,30 @@
   "journal_routine_unit": "Unit",
   "routine_row_check_done": "Done",
   "routine_row_check_missed": "Missed",
+  "routine_row_check_skipped": "Skipped",
   "routine_row_check_value": [
     {
       "declarations": ["input value"],
       "selectors": ["value"],
-      "match": { "value=done": "Done", "value=missed": "Missed" }
+      "match": { "value=done": "Done", "value=missed": "Missed", "value=skipped": "Skipped" }
     }
   ],
   "routine_row_clear": "Clear",
   "routine_row_empty": "(empty)",
   "routine_row_invalid": "This value is outside what the routine records.",
   "routine_row_number_label": "Value of {name}",
+  "routine_row_progress": [
+    {
+      "declarations": ["input period", "input state", "input done", "input target"],
+      "selectors": ["period", "state"],
+      "match": {
+        "period=week,state=count": "Week: {done} of {target}",
+        "period=month,state=count": "Month: {done} of {target}",
+        "period=week,state=excused": "Week: skipped",
+        "period=month,state=excused": "Month: skipped"
+      }
+    }
+  ],
   "routine_row_set": "Set",
   "routine_row_unknown": "Unknown routine: {key}",
   "routine_row_write_failed": "Could not save {name}.",

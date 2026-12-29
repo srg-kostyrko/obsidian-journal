@@ -2791,17 +2791,30 @@
   "journal_routine_unit": "Unidade",
   "routine_row_check_done": "Feito",
   "routine_row_check_missed": "Perdido",
+  "routine_row_check_skipped": "Pulado",
   "routine_row_check_value": [
     {
       "declarations": ["input value"],
       "selectors": ["value"],
-      "match": { "value=done": "Feito", "value=missed": "Perdido" }
+      "match": { "value=done": "Feito", "value=missed": "Perdido", "value=skipped": "Pulado" }
     }
   ],
   "routine_row_clear": "Limpar",
   "routine_row_empty": "(vazio)",
   "routine_row_invalid": "Este valor está fora do que a rotina registra.",
   "routine_row_number_label": "Valor de {name}",
+  "routine_row_progress": [
+    {
+      "declarations": ["input period", "input state", "input done", "input target"],
+      "selectors": ["period", "state"],
+      "match": {
+        "period=week,state=count": "Semana: {done} de {target}",
+        "period=month,state=count": "Mês: {done} de {target}",
+        "period=week,state=excused": "Semana: pulado",
+        "period=month,state=excused": "Mês: pulado"
+      }
+    }
+  ],
   "routine_row_set": "Definir",
   "routine_row_unknown": "Rotina desconhecida: {key}",
   "routine_row_write_failed": "Não foi possível salvar {name}.",

@@ -2768,17 +2768,30 @@
   "journal_routine_unit": "단위",
   "routine_row_check_done": "완료",
   "routine_row_check_missed": "놓침",
+  "routine_row_check_skipped": "건너뜀",
   "routine_row_check_value": [
     {
       "declarations": ["input value"],
       "selectors": ["value"],
-      "match": { "value=done": "완료", "value=missed": "놓침" }
+      "match": { "value=done": "완료", "value=missed": "놓침", "value=skipped": "건너뜀" }
     }
   ],
   "routine_row_clear": "지우기",
   "routine_row_empty": "(비어 있음)",
   "routine_row_invalid": "이 값은 루틴이 기록하는 범위를 벗어났습니다.",
   "routine_row_number_label": "{name} 값",
+  "routine_row_progress": [
+    {
+      "declarations": ["input period", "input state", "input done", "input target"],
+      "selectors": ["period", "state"],
+      "match": {
+        "period=week,state=count": "주: {done}/{target}",
+        "period=month,state=count": "월: {done}/{target}",
+        "period=week,state=excused": "주: 건너뜀",
+        "period=month,state=excused": "월: 건너뜀"
+      }
+    }
+  ],
   "routine_row_set": "설정",
   "routine_row_unknown": "알 수 없는 루틴: {key}",
   "routine_row_write_failed": "{name}을(를) 저장하지 못했습니다.",

@@ -3,9 +3,10 @@ import { computed, ref, watch } from "vue";
 
 import { m } from "@/i18n";
 import { useService } from "@/infrastructure/di";
-import { NoticeService, useNoteMetadataVersion, type VaultPath } from "@/infrastructure/host";
+import { NoticeService, useNoteMetadataVersion } from "@/infrastructure/host";
 import { useIndexVersion } from "@/journals/use-index-version";
 
+import { RoutineCadenceService } from "../cadence-service";
 import { RoutineValueService } from "../values";
 
 import RoutineRow from "./RoutineRow.vue";
@@ -22,6 +23,7 @@ const { target, entries, layout, readonly } = defineProps<{
 }>();
 
 const values = useService(RoutineValueService);
+const cadences = useService(RoutineCadenceService);
 const notices = useService(NoticeService);
 const indexVersion = useIndexVersion();
 
@@ -30,7 +32,15 @@ const path = computed(() => {
   void indexVersion.value;
   return values.notePathFor(target).getOrUndefined();
 });
-const metadataVersion = useNoteMetadataVersion(() => path.value ?? ("" as VaultPath));
+// A cadence is judged over every day of its period, so another day's note moves this row too.
+const watched = computed(() => {
+  void indexVersion.value;
+  return cadences.notesFor(
+    target,
+    entries.flatMap((entry) => (entry.kind === "routine" ? [entry.routine] : [])),
+  );
+});
+const metadataVersion = useNoteMetadataVersion(watched);
 
 const openKey = ref<string | null>(null);
 // Covers the gap before the service's pending set is populated, so the tap that started a
@@ -49,12 +59,15 @@ const ABSENT = { kind: "absent" } as const;
 
 const rows = computed(() => {
   void metadataVersion.value;
+  void indexVersion.value;
   return entries.map((entry) =>
     entry.kind === "routine"
       ? {
           key: entry.routine.id,
           entry,
           value: path.value === undefined ? ABSENT : values.read(path.value, entry.routine),
+          verdict: cadences.verdictFor(target, entry.routine),
+          offersSkip: cadences.cadenceOf(target.journalName, entry.routine) !== undefined,
         }
       : { key: `unknown:${entry.key}`, entry, value: null },
   );
@@ -84,6 +97,8 @@ async function write(routine: Routine, change: RecordableValue | "clear"): Promi
         v-else-if="row.value !== null"
         :routine="row.entry.routine"
         :value="row.value"
+        :verdict="row.verdict"
+        :offers-skip="row.offersSkip"
         :open="openKey === row.key"
         :readonly="inert"
         @open="openKey = row.key"
