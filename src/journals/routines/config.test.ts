@@ -67,6 +67,15 @@ describe("routinesSchema", () => {
     expect(parsed.success && parsed.output).toEqual([{ ...meditated(), cadence }]);
   });
 
+  it.each([
+    { type: "at-least", value: 7.5 },
+    { type: "at-most", value: 0 },
+  ])("accepts the goal %j", (goal) => {
+    const parsed = v.safeParse(routinesSchema, [{ ...sleep(), goal }]);
+
+    expect(parsed.success && parsed.output).toEqual([{ ...sleep(), goal }]);
+  });
+
   it("rejects two routines with the same id", () => {
     expect(v.safeParse(routinesSchema, [mood(), { ...meditated(), id: "r_mood" }]).success).toBe(false);
   });
@@ -157,6 +166,19 @@ describe("journal routine repair on load", () => {
     const journal = await loadJournal(withRoutines([mood(), { ...meditated(), cadence }, sleep()]));
 
     expect(journal.routines).toEqual([mood(), meditated(), sleep()]);
+  });
+
+  it.each([
+    ["an unknown type", { type: "around", value: 8 }],
+    ["a text value", { type: "at-least", value: "8" }],
+    ["an at-least value every day would reach", { type: "at-least", value: 0 }],
+    ["a negative at-most value", { type: "at-most", value: -1 }],
+    ["no value", { type: "at-least" }],
+    ["no shape at all", 8],
+  ])("a goal with %s is dropped whole, keeping the routine", async (_label, goal) => {
+    const journal = await loadJournal(withRoutines([mood(), { ...sleep(), goal }]));
+
+    expect(journal.routines).toEqual([mood(), sleep()]);
   });
 
   it("unreadable former names are dropped, keeping the routine", async () => {
