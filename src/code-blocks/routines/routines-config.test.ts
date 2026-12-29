@@ -70,4 +70,23 @@ describe("resolveRoutineEntries", () => {
   it("shows an unknown key once", () => {
     expect(keysOf(resolveRoutineEntries(all, ["gone", "gone"]))).toEqual(["?gone"]);
   });
+
+  describe("with a renamed routine", () => {
+    const renamed: Routine = { ...routine("feeling"), formerKeys: ["mood"] };
+
+    it("finds it by its former name", () => {
+      expect(keysOf(resolveRoutineEntries([renamed], ["mood"]))).toEqual(["feeling"]);
+    });
+
+    it("shows it once when both its names are listed, at the first position", () => {
+      expect(keysOf(resolveRoutineEntries([renamed, routine("sleep")], ["mood", "sleep", "feeling"]))).toEqual([
+        "feeling",
+        "sleep",
+      ]);
+    });
+
+    it("prefers the routine currently using a name over one that used to", () => {
+      expect(keysOf(resolveRoutineEntries([renamed, routine("mood")], ["mood"]))).toEqual(["mood"]);
+    });
+  });
 });

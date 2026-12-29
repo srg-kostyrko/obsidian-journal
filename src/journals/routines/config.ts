@@ -18,6 +18,8 @@ const routineBase = v.object({
   id: routineIdSchema,
   name: v.pipe(v.string(), v.minLength(1), climb("a routine has no inert name")),
   frontmatterKey: v.pipe(v.string(), v.minLength(1), climb("the notes already carry its values under this key")),
+  // Fences are never rewritten on a rename, so the ones naming an old property are found through these.
+  formerKeys: v.optional(v.array(v.string())),
 });
 
 const scaleEnd = v.pipe(v.number(), v.integer(), climb("a default scale would reinterpret every stored value"));

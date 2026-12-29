@@ -133,6 +133,20 @@ describe("journal routine repair on load", () => {
     expect(journal.routines).toEqual([mood(), { ...sleep(), unit: "" }]);
   });
 
+  it("unreadable former names are dropped, keeping the routine", async () => {
+    const journal = await loadJournal(withRoutines([{ ...mood(), formerKeys: 5 }, sleep()]));
+
+    expect(journal.routines).toEqual([mood(), sleep()]);
+  });
+
+  it("keeps former names across a load", async () => {
+    const stored = { ...mood(), formerKeys: ["humor"] };
+
+    const journal = await loadJournal(withRoutines([stored]));
+
+    expect(journal.routines).toEqual([stored]);
+  });
+
   it("two routines on one property are repaired as two questions on one property are", async () => {
     const question = { type: "text", variable: "mood", question: "Mood?", frontmatterKey: "mood", required: false };
     const prompts = await loadJournal(
