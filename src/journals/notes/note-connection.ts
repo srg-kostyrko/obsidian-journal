@@ -22,6 +22,7 @@ import { NoteletPathService } from "../notelets/notelet-path";
 import { promptsInTemplate } from "../prompts/prompts-in-path";
 import { JournalsRepository } from "../repository";
 import { isEmptyValue } from "../routines/classify";
+import { pointFor, type PointMap } from "../routines/from-prompt";
 import { isNotelet } from "../types";
 
 import { AnchorOccupiedError } from "./errors";
@@ -447,6 +448,25 @@ export class NoteConnectionService {
         if (isEmptyValue(fm[newKey])) move(fm);
       }),
     );
+  }
+
+  // Counts failures where the walks around it discard them: a note left with its old text needs a
+  // hand edit, so the caller has to be able to say so.
+  convertAnswers(journalName: string, key: string, points: PointMap): AsyncResult<{ readonly failed: number }, never> {
+    const writes = this.#periodPathsOf(journalName).map((path) =>
+      this.#notes
+        .updateFrontmatter(path, (fm) => {
+          const point = pointFor(fm[key], points);
+          if (point !== undefined) fm[key] = point;
+        })
+        .tapErr((error) => {
+          this.#logger.warn("failed to convert an answer", { path, key, error });
+        }),
+    );
+    const settled = Promise.all(writes).then((results) => ({
+      failed: results.filter((result) => result.isErr()).length,
+    }));
+    return AsyncResult.fromPromise(settled, () => undefined as never);
   }
 
   // The journal-level fields — the claim's date, start, end and type keys — which both kinds

@@ -13,6 +13,7 @@ import UiSettingRow from "@/ui/UiSettingRow.vue";
 
 import { displayTypeOf, isRequired } from "../../../prompts/config";
 import { JournalsViewModel } from "../../../view-model";
+import { ConvertPromptFlow } from "../../flows/convert-prompt.flow";
 import { EditPromptFlow } from "../../flows/edit-prompt.flow";
 import { usePromptAutocreateGuard } from "../use-prompt-autocreate-guard";
 
@@ -39,6 +40,9 @@ function addPrompt(): void {
 }
 function editPrompt(promptIndex: number): void {
   void flows.invoke(EditPromptFlow, { journalName: props.journalName, typeId: props.typeId, promptIndex });
+}
+function convertPrompt(variable: string): void {
+  void flows.invoke(ConvertPromptFlow, { journalName: props.journalName, variable });
 }
 function deletePrompt(promptIndex: number): void {
   owner.value?.prompts.splice(promptIndex, 1);
@@ -76,6 +80,12 @@ function deletePrompt(promptIndex: number): void {
       </span>
       <span class="prompt-row__variable">{{ prompt.variable }}</span>
       <span class="prompt-row__actions">
+        <UiIconButton
+          v-if="typeId === undefined && prompt.type === 'select'"
+          :icon="icons.entity.routine"
+          :tooltip="m.journal_prompt_convert_action()"
+          @click="convertPrompt(prompt.variable)"
+        />
         <UiIconButton
           :icon="icons.action.configure"
           :tooltip="m.journal_prompt_edit()"

@@ -1,5 +1,6 @@
 import type { AnchorString } from "@/calendar";
-import { FlowError, type BenignFlowError } from "@/infrastructure/flows";
+import { m } from "@/i18n";
+import { FlowError, type BenignFlowError, type UserFacingFlowError } from "@/infrastructure/flows";
 
 import type { RoutineId } from "./routines/config";
 
@@ -129,4 +130,18 @@ export class JournalLifecycleFlowError extends FlowError {
 
 export function toFlowError(cause: JournalLifecycleError): JournalLifecycleFlowError {
   return new JournalLifecycleFlowError(cause);
+}
+
+/** The question a dialog was opened on is no longer the one it showed, so nothing it answered applies. */
+export class PromptChangedFlowError extends FlowError implements UserFacingFlowError {
+  readonly kind = "prompt-changed" as const;
+
+  constructor(
+    readonly journalName: string,
+    readonly variable: string,
+    readonly userNotice: string = m.journal_prompt_convert_changed(),
+  ) {
+    super(`Question ${variable} on journal ${journalName} changed while it was being converted`);
+    this.name = "PromptChangedFlowError";
+  }
 }

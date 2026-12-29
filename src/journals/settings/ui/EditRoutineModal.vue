@@ -16,7 +16,7 @@ import UiPropertySuggest from "@/ui/UiPropertySuggest.vue";
 import UiSettingRow from "@/ui/UiSettingRow.vue";
 import UiTextInput from "@/ui/UiTextInput.vue";
 
-import { MAX_RATING_POINTS, newRoutineId, ratingPoints } from "../../routines/config";
+import { MAX_RATING_POINTS, newRoutineId, ratingPoints, scaleOf } from "../../routines/config";
 import { takenRoutineKeys } from "../../routines/keys";
 
 import type { Routine, RoutineId, RoutineKind } from "../../routines/config";
@@ -44,13 +44,6 @@ interface FormValues {
   start: number | undefined;
   end: number | undefined;
   unit: string;
-}
-
-function scaleOf(entered: { start: unknown; end: unknown }): { start: number; end: number } | undefined {
-  const { start, end } = entered;
-  if (typeof start !== "number" || typeof end !== "number") return undefined;
-  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end)) return undefined;
-  return end > start && end - start + 1 <= MAX_RATING_POINTS ? { start, end } : undefined;
 }
 
 const initial = current.value;

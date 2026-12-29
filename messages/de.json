@@ -2594,6 +2594,79 @@
   "journal_prompt_add": "Frage hinzufügen",
   "journal_prompt_autocreate_conflict": "Dieses Journal erstellt Notizen automatisch, daher kann niemand eine Frage beantworten, die in den Notiznamen einfließt. Schalte eines von beidem aus.",
   "journal_prompt_autocreate_required_warning": "Eine Pflichtfrage wird bei automatisch erstellten Notizen nie gestellt.",
+  "journal_prompt_convert_action": "In Routine umwandeln",
+  "journal_prompt_convert_modal_title": "In Routine umwandeln",
+  "journal_prompt_convert_submit": "Umwandeln",
+  "journal_prompt_convert_answers": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "Die Antwort in 1 Notiz wird zu einer Zahl.",
+        "count=*": "Die Antworten in {count} Notizen werden zu Zahlen."
+      }
+    }
+  ],
+  "journal_prompt_convert_on_scale": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 Notiz enthält bereits eine Zahl auf dieser Skala. Sie bleibt unverändert.",
+        "count=*": "{count} Notizen enthalten bereits eine Zahl auf dieser Skala. Sie bleiben unverändert."
+      }
+    }
+  ],
+  "journal_prompt_convert_unmatched": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 Notiz hat eine Antwort, die zu keiner Auswahl passt. Sie bleibt unverändert:",
+        "count=*": "{count} Notizen haben eine Antwort, die zu keiner Auswahl passt. Sie bleiben unverändert:"
+      }
+    }
+  ],
+  "journal_prompt_convert_unmatched_item": [
+    {
+      "declarations": ["input count", "input text"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "{text} (1 Notiz)",
+        "count=*": "{text} ({count} Notizen)"
+      }
+    }
+  ],
+  "journal_prompt_convert_decorations": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 Dekoration prüft künftig die Routine.",
+        "count=*": "{count} Dekorationen prüfen künftig die Routine."
+      }
+    }
+  ],
+  "journal_prompt_convert_attention": "Diese Dekorationen musst du nach dem Umwandeln anpassen:",
+  "journal_prompt_convert_template_warning": "Vorlagen, die {variable} verwenden, zeigen es in neuen Notizen als einfachen Text an.",
+  "journal_prompt_convert_blocked_no_property": "Diese Frage kann nicht umgewandelt werden: Die Antworten werden in keiner Eigenschaft gespeichert.",
+  "journal_prompt_convert_blocked_in_path": "Diese Frage kann nicht umgewandelt werden: Die Antwort ist Teil des Notiznamens oder Ordners.",
+  "journal_prompt_convert_blocked_property_taken": "Diese Frage kann nicht umgewandelt werden: Ein anderes Feld dieses Journals verwendet die Eigenschaft „{property}“.",
+  "journal_prompt_convert_indexing": "Die Notizen werden noch indiziert. Versuche es gleich noch einmal.",
+  "journal_prompt_convert_unmapped": "Wähle für jede Auswahl einen Punkt.",
+  "journal_prompt_convert_failed": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "Die Antwort in 1 Notiz konnte nicht umgewandelt werden. Sie behält ihren alten Text.",
+        "count=*": "Die Antworten in {count} Notizen konnten nicht umgewandelt werden. Sie behalten ihren alten Text."
+      }
+    }
+  ],
+  "journal_prompt_convert_changed": "Die Frage wurde geändert, während der Dialog geöffnet war. Es wurde nichts umgewandelt.",
+  "journal_prompt_convert_interrupted": "Die Frage wurde geändert, während die Antworten umgewandelt wurden, und deshalb nicht ersetzt. Wenn du weiterhin eine Routine möchtest, wandle sie noch einmal mit denselben Punkten um.",
+  "journal_prompt_convert_permanent": "Das lässt sich nicht rückgängig machen. Die Frage wird beim Erstellen einer Notiz nicht mehr gestellt.",
   "journal_prompt_date_format_label": "Datumsformat",
   "journal_prompt_delete": "Frage löschen",
   "journal_prompt_edit": "Frage bearbeiten",

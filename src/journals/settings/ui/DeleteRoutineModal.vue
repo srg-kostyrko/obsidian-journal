@@ -2,10 +2,10 @@
 import { computed } from "vue";
 
 import { Calendar } from "@/calendar";
-import { decorationName, type JournalDecoration } from "@/decorations/config";
 import { dropRoutine } from "@/decorations/routine-cascade";
-import { conditionNamesFor, describeCondition } from "@/decorations/settings/ui/describe-condition";
-import { formatConjunction, formatDisjunction, m } from "@/i18n";
+import { conditionNamesFor } from "@/decorations/settings/ui/describe-condition";
+import { describeDecoration } from "@/decorations/settings/ui/describe-decoration";
+import { m } from "@/i18n";
 import { useService } from "@/infrastructure/di";
 import { useModal } from "@/infrastructure/host/modals";
 import { JournalsViewModel } from "@/journals/view-model";
@@ -23,13 +23,6 @@ const journal = computed(() => journalsVM.getJournal(props.journalName).getOrUnd
 const cascade = computed(() => dropRoutine(journal.value?.decorations ?? [], props.routineId));
 const names = conditionNamesFor(() => journal.value);
 
-function describeDecoration(decoration: JournalDecoration): string {
-  const name = decorationName(decoration);
-  if (name !== undefined) return name;
-  const parts = decoration.conditions.map((condition) => describeCondition(condition, calendar, names));
-  return decoration.mode === "or" ? formatDisjunction(parts) : formatConjunction(parts);
-}
-
 function confirm(): void {
   api.submit({ confirmed: true });
 }
@@ -43,7 +36,9 @@ function confirm(): void {
   >
     <template #description>
       <ul>
-        <li v-for="(decoration, i) of cascade.removed" :key="i">{{ describeDecoration(decoration) }}</li>
+        <li v-for="(decoration, i) of cascade.removed" :key="i">
+          {{ describeDecoration(decoration, calendar, names) }}
+        </li>
       </ul>
     </template>
   </UiSettingRow>

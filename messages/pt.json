@@ -2601,6 +2601,79 @@
   "journal_prompt_add": "Adicionar pergunta",
   "journal_prompt_autocreate_conflict": "Este diário cria notas automaticamente, então ninguém pode responder a uma pergunta que entra no nome da nota. Desative uma das duas opções.",
   "journal_prompt_autocreate_required_warning": "Uma pergunta obrigatória nunca é feita quando as notas são criadas automaticamente.",
+  "journal_prompt_convert_action": "Converter em rotina",
+  "journal_prompt_convert_modal_title": "Converter em rotina",
+  "journal_prompt_convert_submit": "Converter",
+  "journal_prompt_convert_answers": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "A resposta em 1 nota se tornará um número.",
+        "count=*": "As respostas em {count} notas se tornarão números."
+      }
+    }
+  ],
+  "journal_prompt_convert_on_scale": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 nota já tem um número desta escala. Ela fica como está.",
+        "count=*": "{count} notas já têm um número desta escala. Elas ficam como estão."
+      }
+    }
+  ],
+  "journal_prompt_convert_unmatched": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 nota tem uma resposta que não corresponde a nenhuma opção. Ela fica como está:",
+        "count=*": "{count} notas têm uma resposta que não corresponde a nenhuma opção. Elas ficam como estão:"
+      }
+    }
+  ],
+  "journal_prompt_convert_unmatched_item": [
+    {
+      "declarations": ["input count", "input text"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "{text} (1 nota)",
+        "count=*": "{text} ({count} notas)"
+      }
+    }
+  ],
+  "journal_prompt_convert_decorations": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 decoração passará a verificar a rotina.",
+        "count=*": "{count} decorações passarão a verificar a rotina."
+      }
+    }
+  ],
+  "journal_prompt_convert_attention": "Você precisará revisar estas decorações depois de converter:",
+  "journal_prompt_convert_template_warning": "Os modelos que usam {variable} o mostrarão como texto simples nas novas notas.",
+  "journal_prompt_convert_blocked_no_property": "Esta pergunta não pode ser convertida: as respostas dela não são salvas em uma propriedade.",
+  "journal_prompt_convert_blocked_in_path": "Esta pergunta não pode ser convertida: a resposta dela faz parte do nome da nota ou da pasta.",
+  "journal_prompt_convert_blocked_property_taken": "Esta pergunta não pode ser convertida: outro campo deste diário usa a propriedade \"{property}\".",
+  "journal_prompt_convert_indexing": "As notas ainda estão sendo indexadas. Tente novamente em instantes.",
+  "journal_prompt_convert_unmapped": "Escolha um ponto para cada opção.",
+  "journal_prompt_convert_failed": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "Não foi possível converter a resposta em 1 nota. Ela mantém o texto antigo.",
+        "count=*": "Não foi possível converter as respostas em {count} notas. Elas mantêm o texto antigo."
+      }
+    }
+  ],
+  "journal_prompt_convert_changed": "A pergunta mudou enquanto a caixa de diálogo estava aberta. Nada foi convertido.",
+  "journal_prompt_convert_interrupted": "A pergunta mudou enquanto as respostas eram convertidas, por isso não foi substituída. Se você ainda quiser uma rotina, converta-a de novo com os mesmos pontos.",
+  "journal_prompt_convert_permanent": "Isso não pode ser desfeito. A pergunta não será mais feita ao criar uma nota.",
   "journal_prompt_date_format_label": "Formato de data",
   "journal_prompt_delete": "Excluir pergunta",
   "journal_prompt_edit": "Editar pergunta",

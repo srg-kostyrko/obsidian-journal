@@ -325,6 +325,70 @@ describe("NoteConnectionService", () => {
     });
   });
 
+  describe("convertAnswers", () => {
+    let harness: TestHarness;
+    const claim = { journal: "daily", "journal-date": "2026-06-01" };
+    const path = "a.md" as VaultPath;
+    const points = new Map([
+      ["good", 2],
+      ["great", 3],
+    ]);
+
+    beforeEach(async () => {
+      harness = await testContainer({
+        modules: [journalsCoreModule],
+        data: {
+          journals: {
+            daily: fixedJournal("daily", { type: "day" }),
+            other: fixedJournal("other", { type: "day" }),
+          },
+        },
+      });
+      harness.resolve(JournalsIndex).register({ journalName: "daily", anchor: anchor("2026-06-01"), path });
+    });
+
+    it("replaces an answer with its point and touches nothing else", async () => {
+      harness.host.putFile(path, "content", { ...claim, mood: "great", energy: "great" });
+
+      const result = await harness.resolve(NoteConnectionService).convertAnswers("daily", "mood", points);
+
+      expectOk(result);
+      expect(result.value).toEqual({ failed: 0 });
+      expect(harness.host.files.get(path)?.frontmatter).toEqual({ ...claim, mood: 3, energy: "great" });
+    });
+
+    it.each([{ mood: "meh" }, { mood: null }, { mood: 2 }, {}])("leaves a note holding %j as it is", async (answer) => {
+      harness.host.putFile(path, "content", { ...claim, ...answer });
+
+      await harness.resolve(NoteConnectionService).convertAnswers("daily", "mood", points);
+
+      expect(harness.host.files.get(path)?.frontmatter).toEqual({ ...claim, ...answer });
+    });
+
+    it("leaves another journal's notes alone", async () => {
+      const foreign = "b.md" as VaultPath;
+      harness.host.putFile(path, "content", { ...claim, mood: "great" });
+      harness.host.putFile(foreign, "content", { ...claim, journal: "other", mood: "great" });
+      harness.resolve(JournalsIndex).register({ journalName: "other", anchor: anchor("2026-06-01"), path: foreign });
+
+      await harness.resolve(NoteConnectionService).convertAnswers("daily", "mood", points);
+
+      expect(harness.host.files.get(foreign)?.frontmatter).toMatchObject({ mood: "great" });
+    });
+
+    it("converts the other notes when one cannot be written, and counts it", async () => {
+      const second = "b.md" as VaultPath;
+      harness.host.putFile(second, "content", { journal: "daily", "journal-date": "2026-06-02", mood: "great" });
+      harness.resolve(JournalsIndex).register({ journalName: "daily", anchor: anchor("2026-06-02"), path: second });
+
+      const result = await harness.resolve(NoteConnectionService).convertAnswers("daily", "mood", points);
+
+      expectOk(result);
+      expect(result.value).toEqual({ failed: 1 });
+      expect(harness.host.files.get(second)?.frontmatter).toMatchObject({ mood: 3 });
+    });
+  });
+
   describe("reapplyAll", () => {
     it("writes the start date property to every connected note when addStartDate is on", async () => {
       const harness = await testContainer({
@@ -1395,6 +1459,19 @@ describe("NoteConnectionService", () => {
         "journal-notelet": "Standup",
         mood: "type answer",
       });
+    });
+
+    it("convertAnswers leaves notelets alone", async () => {
+      harness.host.putFile(noteletPath, "content", {
+        journal: "daily",
+        "journal-date": "2026-06-01",
+        "journal-notelet": "Standup",
+        mood: "great",
+      });
+
+      await harness.resolve(NoteConnectionService).convertAnswers("daily", "mood", new Map([["great", 3]]));
+
+      expect(harness.host.files.get(noteletPath)?.frontmatter).toMatchObject({ mood: "great" });
     });
 
     it("reapplyAll rewrites a notelet without period-note keys", async () => {

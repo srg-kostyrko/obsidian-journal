@@ -4,6 +4,7 @@ import { inject, type Module } from "@/infrastructure/di";
 import { AddJournalFlow } from "./flows/add-journal.flow";
 import { AddNoteletTypeFlow } from "./flows/add-notelet-type.flow";
 import { CloneJournalFlow } from "./flows/clone-journal.flow";
+import { ConvertPromptFlow } from "./flows/convert-prompt.flow";
 import { DeleteJournalFlow } from "./flows/delete-journal.flow";
 import { DeleteNoteletTypeFlow } from "./flows/delete-notelet-type.flow";
 import { DeleteRoutineFlow } from "./flows/delete-routine.flow";
@@ -26,6 +27,7 @@ export const journalsSettingsCoreModule: Module = {
     c.register(EditFrontmatterFieldFlow).useClass(EditFrontmatterFieldFlow);
     c.register(EditNumberingDigitFlow).useClass(EditNumberingDigitFlow);
     c.register(EditPromptFlow).useClass(EditPromptFlow);
+    c.register(ConvertPromptFlow).useClass(ConvertPromptFlow);
     c.register(EditRoutineFlow).useClass(EditRoutineFlow);
     c.register(DeleteRoutineFlow).useClass(DeleteRoutineFlow);
     c.register(AddNoteletTypeFlow).useClass(AddNoteletTypeFlow);

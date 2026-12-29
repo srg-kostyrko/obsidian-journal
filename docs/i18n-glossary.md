@@ -315,6 +315,9 @@ and week-reanchor keys are translated everywhere.
 
 Be precise about what that pass was, because "reviewed" overstates it for nine of them:
 
+- The `journal_prompt_convert_*` keys were translated by an agent working from this file and from
+  each locale's `journal_prompt_*` and `journal_routine_*` wording. Not native-verified. Worth a
+  native eye: the word for a scale's **point** in a sentence of its own, where ja takes 段階.
 - `command_view_shelf_needs_open_view` was translated by an agent working from this file,
   modelled on `command_open_needs_active_note` — the same speech act, so each locale reuses
   its own rendering of "open X first" and appends the canonical shelf term. Not

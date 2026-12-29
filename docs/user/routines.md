@@ -154,6 +154,63 @@ text property. If Obsidian already treats the property name as some other type, 
 under **Property name**. The routine still saves — rename the property, or change its type in
 Obsidian, if the warning is not what you meant.
 
+## Converting a choice question {#converting-a-choice-question}
+
+::: v-pre
+
+If a journal has been asking a **Choice** [question](/questions) about each period, such as a mood, you
+can turn it into a **Rating** routine and keep what you recorded. **Convert to routine** on the
+question's row, in the **Questions** section of the journal's settings page, opens a dialog with:
+
+- **Name** — filled in with the question's text.
+- **Property name** — the question's own property, which the routine keeps. You can [change
+  it](#editing-a-routine) afterwards.
+- **Scale starts at** and **Scale ends at** — filled in to fit the choices, from `1`.
+- One row per choice, to pick the point it becomes. Choices are given points in the order they are
+  listed, so check them if your list runs from best to worst. Every choice needs a point, and
+  several can share one, which a question with more than 10 choices needs. Each point is labelled with
+  the names of its choices.
+
+Below, the dialog says what converting will do, and updates as you change the points. **Convert** then:
+
+- rewrites the answer in the journal's period notes, from the choice's value to its point. If some
+  notes can't be written, a notice says how many, and they keep their text;
+- replaces the question with the routine. New notes no longer ask it: [record the
+  value](#recording-a-routine) once the note exists;
+- keeps the journal's decorations working where the routine has an exact equivalent. A [Frontmatter
+  property](/decorations#frontmatter-property) condition on the period note's property that **equals** a
+  choice's value becomes a [routine condition](/decorations#routine) for its point.
+
+There is no undo, and some things are left for you:
+
+- **Answers that match no choice**, such as one typed by hand, stay as they are. The dialog lists
+  them. The routine shows such a value as one it doesn't record until you set another.
+- **Whole numbers already on the scale** also stay as they are, and count as recorded. The dialog says
+  how many notes have one. If converting was interrupted, those are the answers already converted, so
+  choose the same points when you convert again.
+- **Other conditions that compare the text** no longer match a converted note, because it holds a
+  number now. That goes for **does not equal** and **contains**, for **equals** a choice that shares its
+  point with another, and for conditions that also look at notelets or match when **None** does. The dialog lists the
+  decorations that have one; rebuild them with **Check routine**. **exists** and **does not exist** go on
+  working.
+- **Templates** that use the question's variable, such as `{{mood}}`, write it into new notes as
+  plain text. Remove it from them.
+- **Dataview queries** and anything else outside Journals that compares the old text needs the
+  number instead.
+- **Another journal** that stores text under the same property keeps its text, and so do
+  [notelets](/notelets).
+
+If you gave the property the type **Text** in Obsidian yourself, [change it to
+**Number**](#when-obsidian-already-types-the-property). Like adding a routine, converting needs [every
+device on this version](#adding-a-routine) first.
+
+A question can't be converted when its answer is not saved to a property, when the answer is used in
+the note name or folder, or when something else already uses its property, as listed under [Adding a
+routine](#adding-a-routine). The dialog then says why. The questions of a notelet type can't be
+converted.
+
+:::
+
 ## Showing a routine on the calendar {#showing-a-routine-on-the-calendar}
 
 **Create calendar decoration** on a routine's row opens a new [decoration](/decorations) already
@@ -240,3 +297,16 @@ routines:
 
 In a new note both rows read **Set**. Selecting Mood and choosing `4` saves `mood: 4` in the note's
 frontmatter. Typing `7.5` into Sleep and pressing Enter saves `sleep-hours: 7.5`, shown as `7.5 h`.
+
+### Turning a mood question into a rating
+
+A daily journal asks a **Choice** question saved under `mood`, with the choices Great (`great`), Good
+(`good`) and Awful (`awful`), and has two decorations: "Great days", when `mood` equals `great`, and
+"Bearable days", when `mood` does not equal `awful`. One note has `mood: great`; another has `mood: meh`, typed
+by hand.
+
+In **Convert to routine**, set Great to `3` and Awful to `1`, and leave Good at `2`. The dialog says one
+note will be rewritten, that `meh` matches no choice, that one decoration will check the routine, and
+that "Bearable days" needs your attention. After **Convert** the first note has `mood: 3` and is still
+colored by "Great days", but "Bearable days" no longer marks it. The second note still has `mood: meh`.
+To mark bearable days again, change that decoration's condition to **Check routine**, **At least** `2`.

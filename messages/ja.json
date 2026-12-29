@@ -2436,6 +2436,79 @@
   "journal_prompt_add": "質問を追加",
   "journal_prompt_autocreate_conflict": "このジャーナルはノートを自動作成するため、ノート名に含まれる質問に誰も答えられません。どちらか一方をオフにしてください。",
   "journal_prompt_autocreate_required_warning": "必須の質問は、ノートが自動作成される場合には表示されません。",
+  "journal_prompt_convert_action": "ルーティンに変換",
+  "journal_prompt_convert_modal_title": "ルーティンに変換",
+  "journal_prompt_convert_submit": "変換",
+  "journal_prompt_convert_answers": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1件のノートの回答が数値になります。",
+        "count=*": "{count}件のノートの回答が数値になります。"
+      }
+    }
+  ],
+  "journal_prompt_convert_on_scale": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1件のノートには、すでにこのスケールの数値があります。そのまま残ります。",
+        "count=*": "{count}件のノートには、すでにこのスケールの数値があります。そのまま残ります。"
+      }
+    }
+  ],
+  "journal_prompt_convert_unmatched": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1件のノートの回答がどの選択肢とも一致しません。そのまま残ります:",
+        "count=*": "{count}件のノートの回答がどの選択肢とも一致しません。そのまま残ります:"
+      }
+    }
+  ],
+  "journal_prompt_convert_unmatched_item": [
+    {
+      "declarations": ["input count", "input text"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "{text} (1件のノート)",
+        "count=*": "{text} ({count}件のノート)"
+      }
+    }
+  ],
+  "journal_prompt_convert_decorations": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1件の装飾がルーティンを確認するようになります。",
+        "count=*": "{count}件の装飾がルーティンを確認するようになります。"
+      }
+    }
+  ],
+  "journal_prompt_convert_attention": "次の装飾は、変換後に見直しが必要です:",
+  "journal_prompt_convert_template_warning": "{variable}を使うテンプレートでは、新しいノートにそのままの文字列として表示されます。",
+  "journal_prompt_convert_blocked_no_property": "この質問は変換できません。回答がプロパティに保存されていません。",
+  "journal_prompt_convert_blocked_in_path": "この質問は変換できません。回答がノート名またはフォルダに使われています。",
+  "journal_prompt_convert_blocked_property_taken": "この質問は変換できません。このジャーナルの別の項目がプロパティ「{property}」を使っています。",
+  "journal_prompt_convert_indexing": "ノートのインデックスを作成中です。しばらくしてからもう一度お試しください。",
+  "journal_prompt_convert_unmapped": "すべての選択肢に段階を選んでください。",
+  "journal_prompt_convert_failed": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1件のノートの回答を変換できませんでした。元のテキストのまま残ります。",
+        "count=*": "{count}件のノートの回答を変換できませんでした。元のテキストのまま残ります。"
+      }
+    }
+  ],
+  "journal_prompt_convert_changed": "ダイアログを開いている間に質問が変更されました。何も変換されていません。",
+  "journal_prompt_convert_interrupted": "回答の変換中に質問が変更されたため、質問は置き換えられませんでした。ルーティンが必要な場合は、同じ段階でもう一度変換してください。",
+  "journal_prompt_convert_permanent": "この操作は元に戻せません。ノートの作成時にこの質問は尋ねられなくなります。",
   "journal_prompt_date_format_label": "日付形式",
   "journal_prompt_delete": "質問を削除",
   "journal_prompt_edit": "質問を編集",

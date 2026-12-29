@@ -2592,6 +2592,79 @@
   "journal_prompt_add": "Ajouter une question",
   "journal_prompt_autocreate_conflict": "Ce journal crée des notes automatiquement, personne ne peut donc répondre à une question qui apparaît dans le nom de la note. Désactivez l'une des deux options.",
   "journal_prompt_autocreate_required_warning": "Une question obligatoire n'est jamais posée lorsque les notes sont créées automatiquement.",
+  "journal_prompt_convert_action": "Convertir en routine",
+  "journal_prompt_convert_modal_title": "Convertir en routine",
+  "journal_prompt_convert_submit": "Convertir",
+  "journal_prompt_convert_answers": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "La réponse de {count} note deviendra un nombre.",
+        "countPlural=*": "Les réponses de {count} notes deviendront des nombres."
+      }
+    }
+  ],
+  "journal_prompt_convert_on_scale": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} note contient déjà un nombre de cette échelle. Elle reste telle quelle.",
+        "countPlural=*": "{count} notes contiennent déjà un nombre de cette échelle. Elles restent telles quelles."
+      }
+    }
+  ],
+  "journal_prompt_convert_unmatched": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} note a une réponse qui ne correspond à aucun choix. Elle reste telle quelle :",
+        "countPlural=*": "{count} notes ont une réponse qui ne correspond à aucun choix. Elles restent telles quelles :"
+      }
+    }
+  ],
+  "journal_prompt_convert_unmatched_item": [
+    {
+      "declarations": ["input count", "input text", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{text} ({count} note)",
+        "countPlural=*": "{text} ({count} notes)"
+      }
+    }
+  ],
+  "journal_prompt_convert_decorations": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} décoration vérifiera désormais la routine.",
+        "countPlural=*": "{count} décorations vérifieront désormais la routine."
+      }
+    }
+  ],
+  "journal_prompt_convert_attention": "Ces décorations seront à revoir après la conversion :",
+  "journal_prompt_convert_template_warning": "Les modèles qui utilisent {variable} l’afficheront comme du texte brut dans les nouvelles notes.",
+  "journal_prompt_convert_blocked_no_property": "Cette question ne peut pas être convertie : ses réponses ne sont pas enregistrées dans une propriété.",
+  "journal_prompt_convert_blocked_in_path": "Cette question ne peut pas être convertie : sa réponse fait partie du nom de la note ou du dossier.",
+  "journal_prompt_convert_blocked_property_taken": "Cette question ne peut pas être convertie : un autre champ de ce journal utilise la propriété « {property} ».",
+  "journal_prompt_convert_indexing": "Les notes sont encore en cours d’indexation. Réessayez dans un instant.",
+  "journal_prompt_convert_unmapped": "Choisissez un point pour chaque choix.",
+  "journal_prompt_convert_failed": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "La réponse de {count} note n’a pas pu être convertie. Elle garde son ancien texte.",
+        "countPlural=*": "Les réponses de {count} notes n’ont pas pu être converties. Elles gardent leur ancien texte."
+      }
+    }
+  ],
+  "journal_prompt_convert_changed": "La question a changé pendant que la boîte de dialogue était ouverte. Rien n’a été converti.",
+  "journal_prompt_convert_interrupted": "La question a changé pendant la conversion de ses réponses, elle n’a donc pas été remplacée. Si vous voulez toujours une routine, convertissez-la à nouveau avec les mêmes points.",
+  "journal_prompt_convert_permanent": "Cette action est irréversible. La question ne sera plus posée à la création d’une note.",
   "journal_prompt_date_format_label": "Format de date",
   "journal_prompt_delete": "Supprimer la question",
   "journal_prompt_edit": "Modifier la question",
