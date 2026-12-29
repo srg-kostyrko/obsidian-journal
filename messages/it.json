@@ -1401,7 +1401,7 @@
     }
   ],
   "decoration_modal_no_conditions": "Nessuna condizione definita finora",
-  "decoration_modal_goal_never": "Un obiettivo segna una settimana o un mese, quindi non può mai corrispondere insieme alle altre condizioni qui.",
+  "decoration_modal_goal_never": "L’obiettivo di una spunta segna una settimana o un mese, quindi non può mai corrispondere insieme alle altre condizioni qui.",
   "decoration_section_description_calendar": "Decora le celle dei giorni in ogni calendario, qualunque diario sia visualizzato.",
   "decoration_section_description_journal": "Utilizza decorazioni per evidenziare nel calendario le date che soddisfano determinate condizioni.",
   "decoration_section_description_shelf": "Decora le celle dei giorni mentre è visualizzato questo scaffale, qualunque diario contenga.",

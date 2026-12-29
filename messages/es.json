@@ -1395,7 +1395,7 @@
     }
   ],
   "decoration_modal_no_conditions": "Aún no se ha definido ninguna condición",
-  "decoration_modal_goal_never": "Un objetivo marca una semana o un mes, así que nunca puede cumplirse junto con las demás condiciones de aquí.",
+  "decoration_modal_goal_never": "El objetivo de una casilla marca una semana o un mes, así que nunca puede cumplirse junto con las demás condiciones de aquí.",
   "decoration_section_description_calendar": "Decora las celdas de día en todos los calendarios, sean cuales sean los diarios que se muestren.",
   "decoration_section_description_journal": "Usa las decoraciones para resaltar en el calendario las fechas que cumplen ciertas condiciones.",
   "decoration_section_description_shelf": "Decora las celdas de día mientras se muestra este estante, sean cuales sean los diarios que contenga.",

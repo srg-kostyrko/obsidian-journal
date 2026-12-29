@@ -1250,7 +1250,7 @@
     }
   ],
   "decoration_modal_no_conditions": "条件はまだ定義されていません",
-  "decoration_modal_goal_never": "目標は週または月に印を付けるため、ここにある他の条件と同時に一致することはありません。",
+  "decoration_modal_goal_never": "チェックの目標は週または月に印を付けるため、ここにある他の条件と同時に一致することはありません。",
   "decoration_section_description_calendar": "表示されているジャーナルに関係なく、すべてのカレンダーで日付セルを装飾します。",
   "decoration_section_description_journal": "カレンダー上で特定の条件を満たす日付を強調表示するために、装飾を使用します。",
   "decoration_section_description_shelf": "この棚が表示されている間、棚に含まれるジャーナルに関係なく日付セルを装飾します。",

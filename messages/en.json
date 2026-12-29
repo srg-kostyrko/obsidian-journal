@@ -1331,7 +1331,7 @@
     }
   ],
   "decoration_modal_no_conditions": "No conditions defined yet",
-  "decoration_modal_goal_never": "A goal marks a week or a month, so it can never match together with the other conditions here.",
+  "decoration_modal_goal_never": "A check's goal marks a week or a month, so it can never match together with the other conditions here.",
   "decoration_section_description_calendar": "Decorate day cells in every calendar, whatever journals are shown.",
   "decoration_section_description_journal": "Use decorations to highlight dates in calendar that meet certain conditions.",
   "decoration_section_description_shelf": "Decorate day cells while this shelf is shown, whatever journals it holds.",

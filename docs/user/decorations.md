@@ -140,7 +140,7 @@ routine's kind:
 | Kind   | Comparisons                                                                                                                                          |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Rating | **Recorded**, **Not recorded**, **Is**, **At least**, **At most**                                                                                    |
-| Number | the same, and [**Goal met**, **Goal partly met**](#number-goal) when it has a goal                                                                   |
+| Number | the same, and [**Goal met**](#number-goal) when it has a goal, with **Goal partly met** when that is **At least**                                    |
 | Check  | **Recorded**, **Not recorded**, **Done**, **Missed**, **Skipped**, and [**Goal met**, **Goal partly met**](#routine-goal) when it has an expectation |
 
 - For a rating you pick a point of its scale, shown with its label if it has one. For a number you type the

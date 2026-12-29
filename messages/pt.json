@@ -1407,7 +1407,7 @@
     }
   ],
   "decoration_modal_no_conditions": "Nenhuma condição definida ainda",
-  "decoration_modal_goal_never": "Uma meta marca uma semana ou um mês, por isso nunca pode corresponder junto com as outras condições aqui.",
+  "decoration_modal_goal_never": "A meta de uma rotina de marcação vale para uma semana ou um mês, por isso nunca pode corresponder junto com as outras condições aqui.",
   "decoration_section_description_calendar": "Decora as células de dia em todos os calendários, quaisquer que sejam os diários exibidos.",
   "decoration_section_description_journal": "Use decorações para destacar no calendário datas que atendam a determinadas condições.",
   "decoration_section_description_shelf": "Decora as células de dia enquanto esta prateleira estiver em exibição, quaisquer que sejam os diários que ela contenha.",

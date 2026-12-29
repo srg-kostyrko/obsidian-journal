@@ -1250,7 +1250,7 @@
     }
   ],
   "decoration_modal_no_conditions": "尚未定义任何条件",
-  "decoration_modal_goal_never": "目标标记的是一周或一个月，因此永远不会与这里的其他条件同时匹配。",
+  "decoration_modal_goal_never": "打勾的目标标记的是一周或一个月，因此永远不会与这里的其他条件同时匹配。",
   "decoration_section_description_calendar": "在所有日历中装饰日期单元格，无论显示哪些日记。",
   "decoration_section_description_journal": "使用装饰突出显示日历中符合特定条件的日期。",
   "decoration_section_description_shelf": "在显示此书架时装饰日期单元格，无论该书架包含哪些日记。",

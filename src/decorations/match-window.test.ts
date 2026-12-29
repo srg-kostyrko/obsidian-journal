@@ -134,14 +134,17 @@ describe("needsNotes", () => {
 
   it("does not require period notes when has-notelet is or-ed with a note-based condition", () => {
     expect(
-      needsNotes({
-        mode: "or",
-        conditions: [
-          { type: "has-notelet", typeIds: [] },
-          { type: "has-note", presence: "exists" },
-        ],
-        styles: [],
-      }),
+      needsNotes(
+        {
+          mode: "or",
+          conditions: [
+            { type: "has-notelet", typeIds: [] },
+            { type: "has-note", presence: "exists" },
+          ],
+          styles: [],
+        },
+        noCadence,
+      ),
     ).toBe(false);
   });
 });
@@ -161,15 +164,19 @@ describe("needsNotes for tasks conditions", () => {
 describe("needsNotes for linked and missing", () => {
   it("needsNotes is false for missing and for linked", () => {
     expect(
-      needsNotes(buildDecoration({ mode: "and", conditions: [buildCondition("has-note", { presence: "missing" })] })),
+      needsNotes(
+        buildDecoration({ mode: "and", conditions: [buildCondition("has-note", { presence: "missing" })] }),
+        noCadence,
+      ),
     ).toBe(false);
-    expect(needsNotes(buildDecoration({ mode: "and", conditions: [buildCondition("linked")] }))).toBe(false);
+    expect(needsNotes(buildDecoration({ mode: "and", conditions: [buildCondition("linked")] }), noCadence)).toBe(false);
     expect(
       needsNotes(
         buildDecoration({
           mode: "and",
           conditions: [buildCondition("linked"), buildCondition("has-note", { presence: "missing" })],
         }),
+        noCadence,
       ),
     ).toBe(false);
   });
@@ -177,6 +184,8 @@ describe("needsNotes for linked and missing", () => {
 
 describe("needsNotes for created", () => {
   it("a decoration with only created does not need notes", () => {
-    expect(needsNotes(buildDecoration({ mode: "and", conditions: [buildCondition("created")] }))).toBe(false);
+    expect(needsNotes(buildDecoration({ mode: "and", conditions: [buildCondition("created")] }), noCadence)).toBe(
+      false,
+    );
   });
 });
