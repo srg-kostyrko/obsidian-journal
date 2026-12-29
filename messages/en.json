@@ -1108,6 +1108,8 @@
         "condition=done": "{name} is done",
         "condition=missed": "{name} is missed",
         "condition=skipped": "{name} is skipped",
+        "condition=met": "{name}'s goal is met",
+        "condition=partly-met": "{name}'s goal is partly met",
         "condition=eq": "{name} is {value}",
         "condition=gte": "{name} is at least {value}",
         "condition=lte": "{name} is at most {value}"
@@ -1127,6 +1129,8 @@
         "condition=done": "Done",
         "condition=missed": "Missed",
         "condition=skipped": "Skipped",
+        "condition=met": "Goal met",
+        "condition=partly-met": "Goal partly met",
         "condition=eq": "Is",
         "condition=gte": "At least",
         "condition=lte": "At most"
@@ -1309,6 +1313,7 @@
   "decoration_mark_limit_label": "Marks shown per position",
   "decoration_mark_limit_unlimited": "Unlimited",
   "decoration_cell_label": "{date} · {names}",
+  "decoration_goal_count": "{name}: {done} of {target}",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "Add condition",
   "decoration_modal_add_style": "Add style",
@@ -1326,6 +1331,7 @@
     }
   ],
   "decoration_modal_no_conditions": "No conditions defined yet",
+  "decoration_modal_goal_never": "A goal marks a week or a month, so it can never match together with the other conditions here.",
   "decoration_section_description_calendar": "Decorate day cells in every calendar, whatever journals are shown.",
   "decoration_section_description_journal": "Use decorations to highlight dates in calendar that meet certain conditions.",
   "decoration_section_description_shelf": "Decorate day cells while this shelf is shown, whatever journals it holds.",

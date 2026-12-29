@@ -1027,6 +1027,8 @@
         "condition=done": "{name}が完了",
         "condition=missed": "{name}が未実施",
         "condition=skipped": "{name}がスキップ",
+        "condition=met": "{name}の目標を達成",
+        "condition=partly-met": "{name}の目標を一部達成",
         "condition=eq": "{name}が{value}",
         "condition=gte": "{name}が{value}以上",
         "condition=lte": "{name}が{value}以下"
@@ -1046,6 +1048,8 @@
         "condition=done": "完了",
         "condition=missed": "未実施",
         "condition=skipped": "スキップ",
+        "condition=met": "目標を達成",
+        "condition=partly-met": "目標を一部達成",
         "condition=eq": "等しい",
         "condition=gte": "以上",
         "condition=lte": "以下"
@@ -1228,6 +1232,7 @@
   "decoration_mark_limit_label": "位置ごとのマーク数",
   "decoration_mark_limit_unlimited": "無制限",
   "decoration_cell_label": "{date}：{names}",
+  "decoration_goal_count": "{name}: {done}/{target}",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "条件を追加",
   "decoration_modal_add_style": "スタイルを追加",
@@ -1245,6 +1250,7 @@
     }
   ],
   "decoration_modal_no_conditions": "条件はまだ定義されていません",
+  "decoration_modal_goal_never": "目標は週または月に印を付けるため、ここにある他の条件と同時に一致することはありません。",
   "decoration_section_description_calendar": "表示されているジャーナルに関係なく、すべてのカレンダーで日付セルを装飾します。",
   "decoration_section_description_journal": "カレンダー上で特定の条件を満たす日付を強調表示するために、装飾を使用します。",
   "decoration_section_description_shelf": "この棚が表示されている間、棚に含まれるジャーナルに関係なく日付セルを装飾します。",

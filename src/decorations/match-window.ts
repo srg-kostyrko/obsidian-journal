@@ -1,5 +1,7 @@
 import { periodOfKind, window, type CalendarDate, type Period, type PeriodKind } from "@/calendar";
 
+import { isGoalCondition } from "./routine-goal";
+
 import type { JournalDecoration, JournalDecorationCondition } from "./config";
 
 // Tuned rather than derived: roughly a season to a few years of wall-clock per unit. "decade"
@@ -30,6 +32,7 @@ export function fixedWindow(kind: PeriodKind, reference: CalendarDate, direction
 const NOTE_BASED: ReadonlySet<JournalDecorationCondition["type"]> = new Set(["title", "note-size", "routine"]);
 
 function isNoteBased(c: JournalDecorationCondition): boolean {
+  if (isGoalCondition(c)) return false;
   // Notelets carry their own items, so only a question confined to the period note needs one.
   if (c.type === "tasks" || c.type === "tag" || c.type === "property") return c.source === "note";
   if (c.type === "has-note") return c.presence === "exists";

@@ -9,9 +9,10 @@ import type { JournalDecorationRoutineCondition } from "./config";
 
 const mood = buildRating();
 const gym = buildCheck();
+const weeklyGym = buildCheck({ cadence: { type: "times", per: "week", times: 3 } });
 const water = buildNumber();
 
-type State = "recorded" | "not-recorded" | "done" | "missed" | "skipped";
+type State = "recorded" | "not-recorded" | "done" | "missed" | "skipped" | "met" | "partly-met";
 type Comparison = "eq" | "gte" | "lte";
 
 const state = (condition: State): JournalDecorationRoutineCondition => ({ type: "routine", routineId: "r", condition });
@@ -45,6 +46,8 @@ describe("checkRoutine", () => {
     [gym, { gym: "skipped" }, state("missed"), false],
     [gym, { gym: "missed" }, state("skipped"), false],
     [gym, {}, state("skipped"), false],
+    [gym, { gym: "done" }, state("met"), false],
+    [gym, { gym: "done" }, state("partly-met"), false],
     [gym, { gym: "done" }, compare("eq", 1), false],
     [water, { water: 0 }, state("recorded"), true],
     [water, { water: 0 }, compare("eq", 0), true],
@@ -96,6 +99,11 @@ describe("routineConditionFits", () => {
     [water, compare("eq", 99), true],
     [mood, state("recorded"), true],
     [gym, state("not-recorded"), true],
+    [gym, state("met"), false],
+    [gym, state("partly-met"), false],
+    [weeklyGym, state("met"), true],
+    [weeklyGym, state("partly-met"), true],
+    [mood, state("met"), false],
   ])("$0.name with $1 is $2", (routine, condition, expected) => {
     expect(routineConditionFits(condition, routine)).toBe(expected);
   });

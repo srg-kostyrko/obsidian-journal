@@ -1059,6 +1059,8 @@
         "condition=done": "{name}: зроблено",
         "condition=missed": "{name}: не зроблено",
         "condition=skipped": "{name}: пропущено",
+        "condition=met": "{name}: ціль досягнуто",
+        "condition=partly-met": "{name}: ціль досягнуто частково",
         "condition=eq": "{name}: {value}",
         "condition=gte": "{name}: не менше {value}",
         "condition=lte": "{name}: не більше {value}"
@@ -1078,6 +1080,8 @@
         "condition=done": "Зроблено",
         "condition=missed": "Не зроблено",
         "condition=skipped": "Пропущено",
+        "condition=met": "Ціль досягнуто",
+        "condition=partly-met": "Ціль досягнуто частково",
         "condition=eq": "Дорівнює",
         "condition=gte": "Не менше",
         "condition=lte": "Не більше"
@@ -1260,6 +1264,7 @@
   "decoration_mark_limit_label": "Позначок на позицію",
   "decoration_mark_limit_unlimited": "Без обмежень",
   "decoration_cell_label": "{date} · {names}",
+  "decoration_goal_count": "{name}: {done} з {target}",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "Додати умову",
   "decoration_modal_add_style": "Додати стиль",
@@ -1277,6 +1282,7 @@
     }
   ],
   "decoration_modal_no_conditions": "Умови ще не визначені",
+  "decoration_modal_goal_never": "Ціль позначає тиждень або місяць, тому вона не може збігтися разом з іншими умовами тут.",
   "decoration_section_description_calendar": "Оформлює клітинки днів у будь-якому календарі, незалежно від того, які журнали показано.",
   "decoration_section_description_journal": "Використовуйте оформлення, щоб виділяти в календарі дати, які відповідають певним умовам.",
   "decoration_section_description_shelf": "Оформлює клітинки днів, доки показано цю полицю, незалежно від того, які журнали на ній лежать.",

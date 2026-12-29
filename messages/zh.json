@@ -1027,6 +1027,8 @@
         "condition=done": "{name}已完成",
         "condition=missed": "{name}已错过",
         "condition=skipped": "{name}已跳过",
+        "condition=met": "{name}已达成目标",
+        "condition=partly-met": "{name}已部分达成目标",
         "condition=eq": "{name}为 {value}",
         "condition=gte": "{name}至少为 {value}",
         "condition=lte": "{name}至多为 {value}"
@@ -1046,6 +1048,8 @@
         "condition=done": "已完成",
         "condition=missed": "已错过",
         "condition=skipped": "已跳过",
+        "condition=met": "已达成目标",
+        "condition=partly-met": "已部分达成目标",
         "condition=eq": "等于",
         "condition=gte": "至少",
         "condition=lte": "至多"
@@ -1228,6 +1232,7 @@
   "decoration_mark_limit_label": "每个位置显示的标记数",
   "decoration_mark_limit_unlimited": "不限",
   "decoration_cell_label": "{date}：{names}",
+  "decoration_goal_count": "{name}：{done}/{target}",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "添加条件",
   "decoration_modal_add_style": "添加样式",
@@ -1245,6 +1250,7 @@
     }
   ],
   "decoration_modal_no_conditions": "尚未定义任何条件",
+  "decoration_modal_goal_never": "目标标记的是一周或一个月，因此永远不会与这里的其他条件同时匹配。",
   "decoration_section_description_calendar": "在所有日历中装饰日期单元格，无论显示哪些日记。",
   "decoration_section_description_journal": "使用装饰突出显示日历中符合特定条件的日期。",
   "decoration_section_description_shelf": "在显示此书架时装饰日期单元格，无论该书架包含哪些日记。",
