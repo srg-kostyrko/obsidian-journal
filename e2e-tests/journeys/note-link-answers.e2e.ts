@@ -25,27 +25,29 @@ async function frontmatterLinksOf(path: string): Promise<string[]> {
   return links ?? [];
 }
 
-// The suggestion popup renders at the document root, outside the dialog. Unlike
-// pickModalProperty, the candidate list here (NotesService.listFiles()) needs no registry to
-// catch up, so retyping the query on every poll only fights the popup: each retype clears the
-// field first, which closes the (now-empty-query) popup, and polling faster than the reopen can
-// land the check inside that gap on every attempt. Type once and wait for the row instead.
-//
-// The row's own text lives entirely in two child divs (name, folder) that carry no class of
-// their own, so isElementClickable's overlap check resolves to a child at the row's center
-// point. WebdriverIO's JS-side isClickable/waitForClickable rejects that as not displayed (its
-// isDisplayed walk over Obsidian's popup styling reads it as clipped), even though a real click
-// lands on the row all the same — descendant hits resolve to the row through native event
-// bubbling. Wait for existence, then click directly, the way pickModalIcon does for the same
-// kind of document-root popup.
+// The suggestion popup renders at the document root, outside the dialog. Obsidian closes it on the
+// input's blur and rebuilds the rows on the next focus or input event, and a sibling worker's boot
+// taking OS focus blurs the field at any moment. A row found through WebDriver can therefore be gone
+// before the click reaches it, so the row is found and clicked in one step in the page, as
+// pickModalProperty does. A missed row is typed for again, because focus may not come back by itself.
 async function pickNoteSuggestion(query: string, name: string): Promise<void> {
   const input = $(".modal-container .setting-item-control input[type='text']");
   await input.click();
   await input.setValue(query);
-  const row = $(`.journal-suggestion-note*=${name}`);
-  await row.waitForExist({ timeoutMsg: `"${name}" was never suggested` });
-  await row.click();
-  // Under worker focus contention the popup can close without the click registering on the row.
+  await browser.waitUntil(
+    async () => {
+      const picked = await browser.execute((noteName) => {
+        const row = [...document.querySelectorAll<HTMLElement>(".journal-suggestion-note")].find(
+          (element) => element.firstElementChild?.textContent === noteName,
+        );
+        row?.click();
+        return row !== undefined;
+      }, name);
+      if (!picked) await input.setValue(query);
+      return picked;
+    },
+    { interval: 250, timeoutMsg: `"${name}" was never suggested` },
+  );
   // The prompt is optional, so submitting an empty field closes the dialog and writes no property,
   // which the frontmatter wait then times out on. Wait for the value the row should have set.
   await browser.waitUntil(async () => (await input.getValue()) === name, {
