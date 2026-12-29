@@ -5,7 +5,7 @@ import type { VaultPath } from "@/infrastructure/host";
 import { JournalsIndex } from "@/journals";
 import type { JournalConfig } from "@/journals/config";
 import { journalsCoreModule } from "@/journals/module";
-import { buildRating } from "@/journals/routines/testing";
+import { buildCheck, buildRating } from "@/journals/routines/testing";
 import { customJournal, fixedJournal } from "@/journals/testing";
 import { shelvesCoreModule } from "@/shelves/module";
 import { tasksCoreModule } from "@/tasks/module";
@@ -54,6 +54,34 @@ function neverMatches(): JournalDecoration {
     conditions: [buildCondition("weekday", { weekdays: [] })],
     styles: [buildStyle("background")],
   });
+}
+
+const goal = (condition: "met" | "done") => buildCondition("routine", { routineId: "gym-id", condition });
+
+async function badgeFor(
+  decoration: Partial<JournalDecoration>,
+  per: "week" | "month",
+  times: number,
+  overrides: Partial<JournalConfig> = {},
+): Promise<MatchBadge> {
+  const harness = await buildHarness({
+    daily: fixedJournal(
+      "daily",
+      { type: "day" },
+      {
+        decorations: [buildDecoration({ styles: [buildStyle("background")], ...decoration })],
+        routines: [buildCheck({ cadence: { type: "times", per, times } })],
+        ...overrides,
+      },
+    ),
+  });
+  // Two days of one week, neither of them the day a week or a month starts on.
+  for (const day of ["2026-05-20", "2026-05-21"]) {
+    const path = `${day}.md` as VaultPath;
+    harness.host.putFile(path, "", { gym: "done" });
+    harness.resolve(JournalsIndex).register({ journalName: "daily", anchor: day as AnchorString, path });
+  }
+  return harness.resolve(DecorationMatchService).describe({ kind: "journal", journalName: "daily" }, 0);
 }
 
 beforeEach(() => {
@@ -384,6 +412,38 @@ describe("DecorationMatchService", () => {
       const badge = expectMatched(service.describe({ kind: "journal", journalName: "sprint" }, 0));
       expect(badge.total).toBe(78);
       expect(badge.matched).toBe(6);
+    });
+  });
+
+  describe("routine goals", () => {
+    it.each([
+      ["week", 26],
+      ["month", 12],
+    ] as const)("counts a %s's goal in periods of its own length", async (unit, total) => {
+      expect(await badgeFor({ conditions: [goal("met")] }, unit, 2)).toEqual({
+        kind: "matched",
+        matched: 1,
+        total,
+        unit,
+        direction: "past",
+      });
+    });
+
+    it("is silent, not without notes, when no goal was met", async () => {
+      expect(await badgeFor({ conditions: [goal("met")] }, "week", 3)).toMatchObject({ kind: "silent", total: 26 });
+    });
+
+    it("counts days when a day condition stands beside the goal", async () => {
+      const badge = await badgeFor({ mode: "or", conditions: [goal("met"), goal("done")] }, "week", 2);
+      expect(badge).toMatchObject({ kind: "matched", matched: 2, unit: "day" });
+    });
+
+    it("counts the week the journal started in", async () => {
+      const timeline = { start: "2026-05-20" as AnchorString, end: { kind: "never" as const } };
+      expect(await badgeFor({ conditions: [goal("met")] }, "week", 2, { timeline })).toMatchObject({
+        matched: 1,
+        total: 2,
+      });
     });
   });
 

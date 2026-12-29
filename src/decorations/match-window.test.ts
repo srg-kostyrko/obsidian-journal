@@ -48,6 +48,13 @@ describe("needsNotes", () => {
     expect(needsNotes(decoration)).toBe(true);
   });
 
+  it("does not ask for a period note on behalf of a goal, which reads the days' notes", () => {
+    const decoration = buildDecoration({
+      conditions: [buildCondition("routine", { routineId: "r1", condition: "met" })],
+    });
+    expect(needsNotes(decoration)).toBe(false);
+  });
+
   it("treats an and-decoration with one note-based condition as needing notes", () => {
     const decoration = buildDecoration({
       mode: "and",

@@ -316,7 +316,7 @@ const routineRef = v.pipe(v.string(), v.minLength(1));
 const routineStateCondition = v.object({
   type: v.literal("routine"),
   routineId: routineRef,
-  condition: v.picklist(["recorded", "not-recorded", "done", "missed", "skipped"]),
+  condition: v.picklist(["recorded", "not-recorded", "done", "missed", "skipped", "met", "partly-met"]),
 });
 const routineComparisonCondition = v.object({
   type: v.literal("routine"),

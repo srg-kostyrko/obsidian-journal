@@ -18,6 +18,8 @@ import ConditionRoutine from "./ConditionRoutine.vue";
 
 const labeled = buildRating({ labels: { "4": "🙂" } });
 
+const weeklyGym = buildCheck({ cadence: { type: "times", per: "week", times: 3 } });
+
 const renderHost = () => h(ConditionRoutine, { name: "c", journalName: "daily" });
 
 async function mount(
@@ -70,6 +72,24 @@ describe("ConditionRoutine", () => {
     await mount({ type: "routine", routineId, condition: "recorded" });
 
     expect(texts(opSelect())).toEqual(expected.map((op) => opText(op)));
+  });
+
+  it("offers the goal of a check that has an expectation", async () => {
+    const host = await mount({ type: "routine", routineId: "gym-id", condition: "recorded" }, [weeklyGym]);
+
+    expect(texts(opSelect())).toEqual(
+      (["recorded", "not-recorded", "done", "missed", "skipped", "met", "partly-met"] as const).map((op) => opText(op)),
+    );
+    await userEvent.selectOptions(opSelect(), opText("partly-met"));
+    expect(host.values.c).toEqual({ type: "routine", routineId: "gym-id", condition: "partly-met" });
+    expect(screen.queryByText(m.decoration_condition_routine_never())).toBeNull();
+  });
+
+  it("keeps a stored goal after the expectation is removed and says it cannot match", async () => {
+    await mount({ type: "routine", routineId: "gym-id", condition: "met" }, [buildCheck()]);
+
+    expect(opSelect().value).toBe("met");
+    expect(screen.getByText(m.decoration_condition_routine_never())).toBeTruthy();
   });
 
   it("compares a rating with a point picked by its label", async () => {

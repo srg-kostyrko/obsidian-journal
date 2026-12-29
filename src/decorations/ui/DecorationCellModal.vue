@@ -71,7 +71,7 @@ const cell = computed<BreakdownCell | null>(() => {
   void linksVersion.value;
   void createdVersion.value;
   const contributions = engine
-    .explainRange([period], bindingsFor())
+    .explainRange([period], bindingsFor(), { goals: entry.kind === "fixed" && entry.goals })
     .get(cellKey(period.kind, period.anchor.toAnchor()));
   if (!contributions || contributions.length === 0) return null;
 

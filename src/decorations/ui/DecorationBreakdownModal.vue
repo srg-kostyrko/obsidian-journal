@@ -11,6 +11,7 @@ import { CycleService, TimelineService } from "@/journals";
 import { useCreationDatesVersion } from "@/journals/creation-dates";
 import { useLinkReferencesVersion } from "@/journals/link-references";
 import { JournalsRepository } from "@/journals/repository";
+import { RoutineCadenceService } from "@/journals/routines/cadence-service";
 import { useIndexVersion } from "@/journals/use-index-version";
 import { ShelvesRepository } from "@/shelves/repository";
 import UiDropdown from "@/ui/UiDropdown.vue";
@@ -20,6 +21,7 @@ import { attributeCell } from "../attribute-cell";
 import { DecorationsStore } from "../decorations-store";
 import { cellKey, DecorationEngine, periodKindForWrite } from "../engine";
 import { gatherFixedBindings, gatherIntervalBindings } from "../gather-bindings";
+import { goalPeriods } from "../routine-goal";
 
 import DecorationBreakdownSection from "./DecorationBreakdownSection.vue";
 
@@ -33,6 +35,7 @@ const store = useService(DecorationsStore);
 const engine = useService(DecorationEngine);
 const cycle = useService(CycleService);
 const timeline = useService(TimelineService);
+const cadences = useService(RoutineCadenceService);
 const indexVersion = useIndexVersion();
 const sizeVersion = useNoteSizeVersion();
 const linksVersion = useLinkReferencesVersion();
@@ -68,12 +71,17 @@ const cells = computed<readonly BreakdownCell[]>(() => {
   const kinds = new Set<PeriodKind>(["day"]);
   for (const name of journalNames.value) {
     const opt = journals.get(name);
-    if (opt.isSome()) kinds.add(periodKindForWrite(opt.value.write.type));
+    if (opt.isNone()) continue;
+    kinds.add(periodKindForWrite(opt.value.write.type));
+    const cadenceOf = cadences.lookupFor(name);
+    for (const decoration of opt.value.decorations) {
+      for (const kind of goalPeriods(decoration, cadenceOf)) kinds.add(kind);
+    }
   }
 
   const periods = [...kinds].map((kind) => periodOfKind(kind, selectedDate));
   const bindings = gatherFixedBindings(journals, store, { journalNames: journalNames.value, shelf: shelf.value });
-  const explained = engine.explainRange(periods, bindings);
+  const explained = engine.explainRange(periods, bindings, { goals: true });
 
   const out: BreakdownCell[] = [];
   for (const cellPeriod of periods) {

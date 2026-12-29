@@ -66,6 +66,7 @@ const badges = computed<readonly Badge[]>(() => {
 const cells = useCellDecorations({
   periods: () => badges.value.map((badge) => badge.period),
   journalNames: () => scope.fixed.value,
+  goals: true,
 });
 const decorationItems = useDecorationMenuItems(cells, () => context.shelf.value);
 
@@ -92,10 +93,21 @@ function pathsFor(badge: Badge): readonly VaultPath[] {
 
 // The badges mirror the in-grid header cells: right-click reaches the note's file
 // menu and Ctrl/Cmd hover previews it.
+function explainItems(badge: Badge): ReturnType<typeof decorationItems> {
+  return decorationItems({ kind: "fixed", period: badge.period, goals: true });
+}
+
+// A routine's goal marks a period that may have no journal of its own to open. Such a mark has to stay
+// readable and explainable, so only a button with nothing on it goes inert.
+function unlinkedClass(badge: Badge): string | undefined {
+  if (badge.navigable) return undefined;
+  return explainItems(badge).length > 0 ? "jv-period-unlinked" : "jv-period-inert";
+}
+
 function openContextMenu(badge: Badge, event: MouseEvent): void {
   workspace.openPathsMenu(pathsFor(badge), event, [
     ...recorder.menuItems(badge.period.anchor, badge.journals),
-    ...decorationItems({ kind: "fixed", period: badge.period }),
+    ...explainItems(badge),
   ]);
 }
 
@@ -112,7 +124,7 @@ function openPreview(badge: Badge, event: MouseEvent): void {
       v-for="badge of badges"
       :key="badge.key"
       flat
-      :class="{ 'jv-period-inert': !badge.navigable }"
+      :class="unlinkedClass(badge)"
       :data-period="badge.key"
       :data-active="isActive(badge) || null"
       @click="(event: MouseEvent) => open(badge, event)"
@@ -145,6 +157,12 @@ function openPreview(badge: Badge, event: MouseEvent): void {
 .jv-period-inert {
   pointer-events: none;
   opacity: 0.5;
+}
+.jv-period-unlinked,
+.jv-period-unlinked:hover {
+  cursor: default;
+  color: var(--text-faint);
+  background-color: transparent;
 }
 /* Mirror the in-grid cell highlight: a period button whose note is the active one picks up
    the configured active colors (CSS vars set on each window body by AppearanceVariables).

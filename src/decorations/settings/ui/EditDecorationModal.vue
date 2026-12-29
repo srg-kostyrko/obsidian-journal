@@ -10,8 +10,11 @@ import {
   type JournalDecorationCondition,
 } from "@/decorations/config";
 import { defaultCondition } from "@/decorations/defaults";
+import { goalsNeverMatch } from "@/decorations/routine-goal";
 import { m } from "@/i18n";
+import { useService } from "@/infrastructure/di";
 import { useModal } from "@/infrastructure/host/modals";
+import { RoutineCadenceService } from "@/journals/routines/cadence-service";
 import { taskRuleConditionErrors } from "@/tasks/ui/task-rule-form-schema";
 import { icons } from "@/ui/icons";
 import UiButton from "@/ui/UiButton.vue";
@@ -52,6 +55,11 @@ const unfinishedNarrowing = computed(() =>
 
 const incomplete = computed(
   () => values.conditions.length === 0 || values.styles.length === 0 || unfinishedNarrowing.value,
+);
+
+const cadences = useService(RoutineCadenceService);
+const goalNeverMatches = computed(
+  () => props.journalName !== undefined && goalsNeverMatch(values, cadences.lookupFor(props.journalName)),
 );
 
 const addConditionOptions = computed<{ value: string; label: string }[]>(() => {
@@ -113,6 +121,11 @@ const onSubmit = handleSubmit((decoration) => {
             />
           </UiSettingRow>
         </div>
+        <UiSettingRow v-if="goalNeverMatches" no-controls>
+          <template #description>
+            <span class="goal-never">{{ m.decoration_modal_goal_never() }}</span>
+          </template>
+        </UiSettingRow>
       </div>
       <div class="pane-canvas">
         <DecorationCanvas name="styles" :styles="values.styles" :journal-name="journalName" />
@@ -134,6 +147,9 @@ const onSubmit = handleSubmit((decoration) => {
   grid-template-columns: 1fr 1fr;
   gap: var(--size-4-4);
   align-items: start;
+}
+.goal-never {
+  color: var(--text-warning);
 }
 /* Grid items default to min-width: auto, which lets a wide condition row push its column past
    half the modal and shove the canvas off-screen. */

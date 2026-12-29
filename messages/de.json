@@ -1172,6 +1172,8 @@
         "condition=done": "{name} ist erledigt",
         "condition=missed": "{name} ist verpasst",
         "condition=skipped": "{name} ist ausgelassen",
+        "condition=met": "{name}: Ziel erreicht",
+        "condition=partly-met": "{name}: Ziel teilweise erreicht",
         "condition=eq": "{name} ist {value}",
         "condition=gte": "{name} ist mindestens {value}",
         "condition=lte": "{name} ist höchstens {value}"
@@ -1191,6 +1193,8 @@
         "condition=done": "Erledigt",
         "condition=missed": "Verpasst",
         "condition=skipped": "Ausgelassen",
+        "condition=met": "Ziel erreicht",
+        "condition=partly-met": "Ziel teilweise erreicht",
         "condition=eq": "Ist",
         "condition=gte": "Mindestens",
         "condition=lte": "Höchstens"
@@ -1373,6 +1377,7 @@
   "decoration_mark_limit_label": "Markierungen pro Position",
   "decoration_mark_limit_unlimited": "Unbegrenzt",
   "decoration_cell_label": "{date} · {names}",
+  "decoration_goal_count": "{name}: {done} von {target}",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "Bedingung hinzufügen",
   "decoration_modal_add_style": "Stil hinzufügen",
@@ -1390,6 +1395,7 @@
     }
   ],
   "decoration_modal_no_conditions": "Noch keine Bedingungen definiert",
+  "decoration_modal_goal_never": "Ein Ziel markiert eine Woche oder einen Monat und kann daher nie zusammen mit den anderen Bedingungen hier zutreffen.",
   "decoration_section_description_calendar": "Dekoriert Tageszellen in jedem Kalender – unabhängig davon, welche Journale angezeigt werden.",
   "decoration_section_description_journal": "Mit Dekorationen kannst du im Kalender die Tage hervorheben, die bestimmte Bedingungen erfüllen.",
   "decoration_section_description_shelf": "Dekoriert Tageszellen, solange dieses Regal angezeigt wird – unabhängig davon, welche Journale es enthält.",

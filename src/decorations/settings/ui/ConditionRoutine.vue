@@ -6,6 +6,7 @@ import type { JournalDecorationRoutineCondition } from "@/decorations";
 import { m } from "@/i18n";
 import { useService } from "@/infrastructure/di";
 import { JournalsRepository } from "@/journals/repository";
+import { RoutineCadenceService } from "@/journals/routines/cadence-service";
 import { ratingPoints } from "@/journals/routines/config";
 import UiDropdown from "@/ui/UiDropdown.vue";
 import UiNumberInput from "@/ui/UiNumberInput.vue";
@@ -24,6 +25,7 @@ const { value: condition } = useField<JournalDecorationRoutineCondition>(props.n
 });
 
 const journals = useService(JournalsRepository);
+const cadences = useService(RoutineCadenceService);
 const routines = computed(() =>
   props.journalName === undefined ? [] : (journals.get(props.journalName).getOrUndefined()?.routines ?? []),
 );
@@ -31,12 +33,15 @@ const routine = computed(() => routines.value.find((candidate) => candidate.id =
 
 const STATES: readonly Op[] = ["recorded", "not-recorded"];
 const ANSWERS: readonly Op[] = ["done", "missed", "skipped"];
+const GOALS: readonly Op[] = ["met", "partly-met"];
 const COMPARISONS: readonly Comparison[] = ["eq", "gte", "lte"];
 const isComparison = (candidate: Op): candidate is Comparison => (COMPARISONS as readonly Op[]).includes(candidate);
 
 const fittingOps = computed<readonly Op[]>(() => {
-  if (routine.value === undefined) return STATES;
-  return [...STATES, ...(routine.value.kind === "check" ? ANSWERS : COMPARISONS)];
+  if (routine.value === undefined || props.journalName === undefined) return STATES;
+  if (routine.value.kind !== "check") return [...STATES, ...COMPARISONS];
+  const hasGoal = cadences.cadenceOf(props.journalName, routine.value) !== undefined;
+  return [...STATES, ...ANSWERS, ...(hasGoal ? GOALS : [])];
 });
 // A stored comparison the routine no longer supports stays listed, so opening the editor never changes it.
 const ops = computed<readonly Op[]>(() =>

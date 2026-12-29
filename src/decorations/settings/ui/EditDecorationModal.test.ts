@@ -6,8 +6,8 @@ import type { JournalDecoration, JournalDecorationCondition } from "@/decoration
 import { m } from "@/i18n";
 import type { TypeId } from "@/journals";
 import { journalsCoreModule } from "@/journals/module";
-import type { Routine } from "@/journals/routines/config";
-import { buildNumber, buildRating } from "@/journals/routines/testing";
+import type { Routine, RoutineId } from "@/journals/routines/config";
+import { buildCheck, buildNumber, buildRating } from "@/journals/routines/testing";
 import { buildNoteletType, fixedJournal } from "@/journals/testing";
 import { calendarAppearanceCoreModule } from "@/notes-calendar/appearance/module";
 import { testContainer } from "@/testing";
@@ -76,6 +76,13 @@ async function addRoutine(): Promise<void> {
 
 const nameField = (): HTMLInputElement => screen.getByRole("textbox", { name: m.decoration_modal_name_label() });
 
+const routine = (routineId: string, condition: "met" | "done"): JournalDecorationCondition => ({
+  type: "routine",
+  routineId,
+  condition,
+});
+const warning = () => screen.queryByText(m.decoration_modal_goal_never());
+
 describe("EditDecorationModal", () => {
   it("creates from a draft without further edits", async () => {
     const harness = await testContainer({ modules: [journalsCoreModule, calendarAppearanceCoreModule] });
@@ -124,6 +131,50 @@ describe("EditDecorationModal", () => {
       expect(submit).toHaveBeenCalledWith({
         decoration: expect.objectContaining({ styles: [expect.objectContaining(colored)] }) as unknown,
       });
+    });
+  });
+
+  describe("routine goals", () => {
+    const weekly = buildCheck({ cadence: { type: "times", per: "week", times: 3 } });
+    const monthly = buildCheck({
+      id: "read-id" as RoutineId,
+      name: "Read",
+      frontmatterKey: "read",
+      cadence: { type: "times", per: "month", times: 9 },
+    });
+    async function mountGoals(mode: "and" | "or", conditions: JournalDecorationCondition[]) {
+      const harness = await testContainer({
+        modules: [journalsCoreModule, calendarAppearanceCoreModule],
+        data: { journals: { daily: fixedJournal("daily", { type: "day" }, { routines: [weekly, monthly] }) } },
+      });
+      harness.renderModal(EditDecorationModal, {
+        props: {
+          conditionTypes: conditionTypeOptions.day,
+          decoration: { ...minimalDecoration, mode, conditions },
+          journalName: "daily",
+        },
+      });
+    }
+
+    it.each([
+      ["a goal with a day condition", [routine("gym-id", "met"), routine("gym-id", "done")]],
+      ["a weekly with a monthly goal", [routine("gym-id", "met"), routine("read-id", "met")]],
+    ])("warns while %s must both hold", async (_label, conditions) => {
+      await mountGoals("and", conditions);
+      expect(warning()).not.toBeNull();
+      expect(screen.getByText<HTMLButtonElement>(m.common_action_submit()).disabled).toBe(false);
+
+      await userEvent.selectOptions(
+        screen.getByDisplayValue(m.decoration_modal_mode_option({ kind: "and" })),
+        m.decoration_modal_mode_option({ kind: "or" }),
+      );
+
+      expect(warning()).toBeNull();
+    });
+
+    it("does not warn about a goal on its own", async () => {
+      await mountGoals("and", [routine("gym-id", "met")]);
+      expect(warning()).toBeNull();
     });
   });
 

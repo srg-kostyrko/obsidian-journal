@@ -1206,6 +1206,8 @@
         "condition=done": "{name}: сделано",
         "condition=missed": "{name}: не сделано",
         "condition=skipped": "{name}: пропущено",
+        "condition=met": "{name}: цель достигнута",
+        "condition=partly-met": "{name}: цель достигнута частично",
         "condition=eq": "{name}: {value}",
         "condition=gte": "{name}: не меньше {value}",
         "condition=lte": "{name}: не больше {value}"
@@ -1225,6 +1227,8 @@
         "condition=done": "Сделано",
         "condition=missed": "Не сделано",
         "condition=skipped": "Пропущено",
+        "condition=met": "Цель достигнута",
+        "condition=partly-met": "Цель достигнута частично",
         "condition=eq": "Равно",
         "condition=gte": "Не меньше",
         "condition=lte": "Не больше"
@@ -1407,6 +1411,7 @@
   "decoration_mark_limit_label": "Меток на позицию",
   "decoration_mark_limit_unlimited": "Без ограничений",
   "decoration_cell_label": "{date} · {names}",
+  "decoration_goal_count": "{name}: {done} из {target}",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "Добавить условие",
   "decoration_modal_add_style": "Добавить стиль",
@@ -1424,6 +1429,7 @@
     }
   ],
   "decoration_modal_no_conditions": "Условия пока не определены",
+  "decoration_modal_goal_never": "Цель отмечает неделю или месяц, поэтому она не может совпасть вместе с другими условиями здесь.",
   "decoration_section_description_calendar": "Оформляет ячейки дней в любом календаре, независимо от того, какие журналы показаны.",
   "decoration_section_description_journal": "Используйте оформление, чтобы выделять в календаре даты, отвечающие определённым условиям.",
   "decoration_section_description_shelf": "Оформляет ячейки дней, пока показана эта полка, независимо от того, какие журналы на ней лежат.",

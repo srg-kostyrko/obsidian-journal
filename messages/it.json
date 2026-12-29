@@ -1178,6 +1178,8 @@
         "condition=done": "{name}: fatto",
         "condition=missed": "{name}: non fatto",
         "condition=skipped": "{name}: saltato",
+        "condition=met": "{name}: obiettivo raggiunto",
+        "condition=partly-met": "{name}: obiettivo raggiunto in parte",
         "condition=eq": "{name} è {value}",
         "condition=gte": "{name} è almeno {value}",
         "condition=lte": "{name} è al massimo {value}"
@@ -1197,6 +1199,8 @@
         "condition=done": "Fatto",
         "condition=missed": "Non fatto",
         "condition=skipped": "Saltato",
+        "condition=met": "Obiettivo raggiunto",
+        "condition=partly-met": "Obiettivo raggiunto in parte",
         "condition=eq": "È",
         "condition=gte": "Almeno",
         "condition=lte": "Al massimo"
@@ -1379,6 +1383,7 @@
   "decoration_mark_limit_label": "Contrassegni per posizione",
   "decoration_mark_limit_unlimited": "Illimitato",
   "decoration_cell_label": "{date} · {names}",
+  "decoration_goal_count": "{name}: {done} su {target}",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "Aggiungi condizione",
   "decoration_modal_add_style": "Aggiungi stile",
@@ -1396,6 +1401,7 @@
     }
   ],
   "decoration_modal_no_conditions": "Nessuna condizione definita finora",
+  "decoration_modal_goal_never": "Un obiettivo segna una settimana o un mese, quindi non può mai corrispondere insieme alle altre condizioni qui.",
   "decoration_section_description_calendar": "Decora le celle dei giorni in ogni calendario, qualunque diario sia visualizzato.",
   "decoration_section_description_journal": "Utilizza decorazioni per evidenziare nel calendario le date che soddisfano determinate condizioni.",
   "decoration_section_description_shelf": "Decora le celle dei giorni mentre è visualizzato questo scaffale, qualunque diario contenga.",

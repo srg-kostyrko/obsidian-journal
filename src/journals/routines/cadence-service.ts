@@ -41,6 +41,15 @@ export class RoutineCadenceService {
     return isDaily ? routine.cadence : undefined;
   }
 
+  /** Reads the cadences of one journal's routines by their ids. */
+  lookupFor(journalName: string): (routineId: string) => Cadence | undefined {
+    const routines = this.#journals.get(journalName).getOrUndefined()?.routines ?? [];
+    return (routineId) => {
+      const routine = routines.find((candidate) => candidate.id === routineId);
+      return routine === undefined ? undefined : this.cadenceOf(journalName, routine);
+    };
+  }
+
   verdictFor(target: RoutineTarget, routine: Routine): CadenceVerdict | undefined {
     const cadence = this.cadenceOf(target.journalName, routine);
     if (cadence === undefined) return undefined;

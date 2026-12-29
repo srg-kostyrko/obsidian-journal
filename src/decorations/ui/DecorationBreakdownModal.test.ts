@@ -12,6 +12,7 @@ import type { JournalConfig } from "@/journals/config";
 import { FakeCreationDateIndex } from "@/journals/creation-dates/testing";
 import { FakeLinkReferenceIndex } from "@/journals/link-references/testing";
 import { journalsCoreModule } from "@/journals/module";
+import { buildCheck } from "@/journals/routines/testing";
 import { customJournal, fixedJournal } from "@/journals/testing";
 import type { ShelfConfig } from "@/shelves/config";
 import { shelvesCoreModule } from "@/shelves/module";
@@ -32,6 +33,7 @@ interface Note {
   // test overrides this so the real NoteSizeService's async fill (triggered by the modal's
   // own first read) has a size to land on.
   readonly content?: string;
+  readonly properties?: Record<string, unknown>;
 }
 
 interface MountOptions {
@@ -69,7 +71,7 @@ async function mount(options: MountOptions = {}): Promise<{
   const notes = options.notes ?? [];
   for (const note of notes) {
     const path = `${note.journalName}/${note.anchor.anchor.toAnchor()}.md` as VaultPath;
-    harness.host.putFile(path, note.content ?? "");
+    harness.host.putFile(path, note.content ?? "", note.properties);
     index.register({ journalName: note.journalName, anchor: note.anchor.anchor.toAnchor(), path });
   }
 
@@ -111,6 +113,19 @@ const linkedDecoration: JournalDecoration = buildDecoration({
 const noteSizeDecoration: JournalDecoration = buildDecoration({
   mode: "or",
   conditions: [buildCondition("note-size", { condition: "gt", value: 100 })],
+  styles: [buildStyle("background")],
+});
+
+const gymJournal = (decorations: JournalDecoration[]): JournalConfig =>
+  fixedJournal(
+    "daily",
+    { type: "day" },
+    { decorations, routines: [buildCheck({ cadence: { type: "times", per: "week", times: 1 } })] },
+  );
+
+const goalDecoration: JournalDecoration = buildDecoration({
+  name: "Gym goal",
+  conditions: [buildCondition("routine", { routineId: "gym-id", condition: "met" })],
   styles: [buildStyle("background")],
 });
 
@@ -320,5 +335,15 @@ describe("DecorationBreakdownModal", () => {
     created.add("inbox/idea.md", "2026-05-25");
 
     expect(await screen.findByTestId("decoration-preview")).toBeTruthy();
+  });
+
+  it("shows the week a daily routine's goal marks, with no weekly journal", async () => {
+    await mount({
+      journals: { daily: gymJournal([goalDecoration]) },
+      notes: [{ journalName: "daily", anchor: DayPeriod.containing(date("2026-05-26")), properties: { gym: "done" } }],
+    });
+
+    expect(screen.getAllByTestId("decoration-preview")).toHaveLength(1);
+    expect(screen.getAllByText("Gym goal").length).toBeGreaterThan(0);
   });
 });

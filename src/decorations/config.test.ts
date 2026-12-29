@@ -261,6 +261,8 @@ describe("routine condition schema", () => {
     { type: "routine", routineId: "r1", condition: "done" },
     { type: "routine", routineId: "r1", condition: "missed" },
     { type: "routine", routineId: "r1", condition: "skipped" },
+    { type: "routine", routineId: "r1", condition: "met" },
+    { type: "routine", routineId: "r1", condition: "partly-met" },
     { type: "routine", routineId: "r1", condition: "gte", value: 4 },
   ])("parses $condition", (condition) => {
     expect(v.parse(decorationConditionSchema, condition)).toEqual(condition);

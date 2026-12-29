@@ -1172,6 +1172,8 @@
         "condition=done": "{name} está hecho",
         "condition=missed": "{name}: no hecho",
         "condition=skipped": "{name}: omitido",
+        "condition=met": "{name}: objetivo cumplido",
+        "condition=partly-met": "{name}: objetivo cumplido en parte",
         "condition=eq": "{name} es {value}",
         "condition=gte": "{name} es como mínimo {value}",
         "condition=lte": "{name} es como máximo {value}"
@@ -1191,6 +1193,8 @@
         "condition=done": "Hecho",
         "condition=missed": "No hecho",
         "condition=skipped": "Omitido",
+        "condition=met": "Objetivo cumplido",
+        "condition=partly-met": "Objetivo cumplido en parte",
         "condition=eq": "Es",
         "condition=gte": "Como mínimo",
         "condition=lte": "Como máximo"
@@ -1373,6 +1377,7 @@
   "decoration_mark_limit_label": "Marcas por posición",
   "decoration_mark_limit_unlimited": "Sin límite",
   "decoration_cell_label": "{date} · {names}",
+  "decoration_goal_count": "{name}: {done} de {target}",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "Agregar condición",
   "decoration_modal_add_style": "Agregar estilo",
@@ -1390,6 +1395,7 @@
     }
   ],
   "decoration_modal_no_conditions": "Aún no se ha definido ninguna condición",
+  "decoration_modal_goal_never": "Un objetivo marca una semana o un mes, así que nunca puede cumplirse junto con las demás condiciones de aquí.",
   "decoration_section_description_calendar": "Decora las celdas de día en todos los calendarios, sean cuales sean los diarios que se muestren.",
   "decoration_section_description_journal": "Usa las decoraciones para resaltar en el calendario las fechas que cumplen ciertas condiciones.",
   "decoration_section_description_shelf": "Decora las celdas de día mientras se muestra este estante, sean cuales sean los diarios que contenga.",

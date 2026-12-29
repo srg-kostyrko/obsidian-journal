@@ -191,6 +191,9 @@ There is no limit on skipping and no switch to pause a routine: for a holiday, c
 each of its days. The count is worked out from your notes each time it is shown and is not saved
 anywhere. Going back to **No expectation** removes the count. Days you skipped still read **Skipped**, and it is no longer offered on any other day.
 
+To see on the calendar which weeks or months went to plan, give the journal a decoration on the
+[routine's goal](/decorations#routine-goal).
+
 ## Converting a choice question {#converting-a-choice-question}
 
 ::: v-pre

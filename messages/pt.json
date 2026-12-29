@@ -1184,6 +1184,8 @@
         "condition=done": "{name}: feito",
         "condition=missed": "{name}: perdido",
         "condition=skipped": "{name}: pulado",
+        "condition=met": "{name}: meta atingida",
+        "condition=partly-met": "{name}: meta atingida em parte",
         "condition=eq": "{name} é {value}",
         "condition=gte": "{name} é no mínimo {value}",
         "condition=lte": "{name} é no máximo {value}"
@@ -1203,6 +1205,8 @@
         "condition=done": "Feito",
         "condition=missed": "Perdido",
         "condition=skipped": "Pulado",
+        "condition=met": "Meta atingida",
+        "condition=partly-met": "Meta atingida em parte",
         "condition=eq": "É",
         "condition=gte": "No mínimo",
         "condition=lte": "No máximo"
@@ -1385,6 +1389,7 @@
   "decoration_mark_limit_label": "Marcas por posição",
   "decoration_mark_limit_unlimited": "Sem limite",
   "decoration_cell_label": "{date} · {names}",
+  "decoration_goal_count": "{name}: {done} de {target}",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "Adicionar condição",
   "decoration_modal_add_style": "Adicionar estilo",
@@ -1402,6 +1407,7 @@
     }
   ],
   "decoration_modal_no_conditions": "Nenhuma condição definida ainda",
+  "decoration_modal_goal_never": "Uma meta marca uma semana ou um mês, por isso nunca pode corresponder junto com as outras condições aqui.",
   "decoration_section_description_calendar": "Decora as células de dia em todos os calendários, quaisquer que sejam os diários exibidos.",
   "decoration_section_description_journal": "Use decorações para destacar no calendário datas que atendam a determinadas condições.",
   "decoration_section_description_shelf": "Decora as células de dia enquanto esta prateleira estiver em exibição, quaisquer que sejam os diários que ela contenha.",

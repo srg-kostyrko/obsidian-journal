@@ -4,6 +4,8 @@ import type { NoteMetadata } from "@/infrastructure/host";
 import { classifyRoutineValue, isEmptyValue } from "@/journals/routines/classify";
 import { ratingPoints, type Routine } from "@/journals/routines/config";
 
+import { isGoalCondition } from "./routine-goal";
+
 import type { JournalDecorationRoutineCondition } from "./config";
 
 export function checkRoutine(
@@ -11,6 +13,8 @@ export function checkRoutine(
   routine: Routine | undefined,
   metadata: NoteMetadata | null,
 ): boolean {
+  // A goal is about a week or a month, which one note cannot answer: the engine judges it apart.
+  if (isGoalCondition(condition)) return false;
   if (routine === undefined || metadata === null) return false;
   const recorded = classifyRoutineValue(routine, metadata.properties);
   if (condition.condition === "not-recorded") {
@@ -21,7 +25,7 @@ export function checkRoutine(
   const { value } = recorded;
   return match(condition)
     .with({ condition: "recorded" }, () => true)
-    .with({ condition: "not-recorded" }, () => false)
+    .with({ condition: "not-recorded" }, { condition: "met" }, { condition: "partly-met" }, () => false)
     .with({ condition: "done" }, { condition: "missed" }, { condition: "skipped" }, (c) => value === c.condition)
     .with({ condition: "eq" }, (c) => value === c.value)
     .with({ condition: "gte" }, (c) => typeof value === "number" && value >= c.value)
@@ -34,6 +38,11 @@ export function routineConditionFits(condition: JournalDecorationRoutineConditio
   return match(condition)
     .with({ condition: "recorded" }, { condition: "not-recorded" }, () => true)
     .with({ condition: "done" }, { condition: "missed" }, { condition: "skipped" }, () => routine.kind === "check")
+    .with(
+      { condition: "met" },
+      { condition: "partly-met" },
+      () => routine.kind === "check" && routine.cadence !== undefined,
+    )
     .otherwise((c) => {
       if (routine.kind === "check") return false;
       if (routine.kind === "number") return true;

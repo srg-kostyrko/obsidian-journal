@@ -1,11 +1,12 @@
 import { computed, onMounted, onUnmounted, provide, shallowRef, toRaw, toValue, watchEffect } from "vue";
 
-import { CalendarDate, type AnchorString, type Period } from "@/calendar";
+import { CalendarDate, type AnchorString, type Period, type PeriodKind } from "@/calendar";
 import { useService } from "@/infrastructure/di";
 import { NoteMetadataService, NoteSizeService, NotesService, type VaultPath } from "@/infrastructure/host";
 import { CycleService, isNotelet, JournalsIndex, JournalsRepository, type JournalEntry } from "@/journals";
 import { useCreationDatesVersion } from "@/journals/creation-dates";
 import { useLinkReferencesVersion } from "@/journals/link-references";
+import { RoutineCadenceService } from "@/journals/routines/cadence-service";
 import type { EntryChangedEvent } from "@/journals/types";
 import { useTasksVersion } from "@/tasks/use-tasks-version";
 
@@ -16,10 +17,12 @@ import {
   periodMatchesWrite,
   type CellDecorationState,
   type DecorationBinding,
+  type EvaluateOptions,
   type JournalDecorationBinding,
 } from "./engine";
 import { gatherBindings } from "./gather-bindings";
 import { formatPadding } from "./resolve-cell";
+import { goalPeriods } from "./routine-goal";
 import {
   CellMarkLimitKey,
   defaultCellDecorationScope,
@@ -33,7 +36,7 @@ import { useMarkLimit } from "./use-mark-limit";
 import type { JournalDecoration } from "./config";
 import type { MaybeRefOrGetter } from "vue";
 
-export interface CellDecorationsOptions {
+export interface CellDecorationsOptions extends EvaluateOptions {
   periods: MaybeRefOrGetter<readonly Period[]>;
   journalNames: MaybeRefOrGetter<readonly string[]>;
   scope?: CellDecorationScope;
@@ -50,10 +53,12 @@ function ownerKey(journalName: string, anchor: AnchorString): string {
 export function useCellDecorations(options: CellDecorationsOptions): ReadonlyMap<string, CellDecorationRef> {
   const scope = options.scope ?? defaultCellDecorationScope;
   const filter = options.filter ?? ((): boolean => true);
+  const evaluation: EvaluateOptions = { goals: options.goals ?? false };
   const engine = useService(DecorationEngine);
   const journals = useService(JournalsRepository);
   const index = useService(JournalsIndex);
   const cycle = useService(CycleService);
+  const cadences = useService(RoutineCadenceService);
   const notes = useService(NotesService);
   const metadata = useService(NoteMetadataService);
   const size = useService(NoteSizeService);
@@ -114,6 +119,22 @@ export function useCellDecorations(options: CellDecorationsOptions): ReadonlyMap
     else map.set(at, new Set([key]));
   }
 
+  // A goal is answered by the days inside its week or month, whether or not the surface shows them.
+  function addGoalKeys(name: string, decorations: readonly JournalDecoration[], periods: readonly Period[]): void {
+    const cadenceOf = cadences.lookupFor(name);
+    const kinds = new Set<PeriodKind>(decorations.flatMap((decoration) => [...goalPeriods(decoration, cadenceOf)]));
+    for (const period of periods) {
+      if (!kinds.has(period.kind)) continue;
+      const key = cellKey(period.kind, period.anchor.toAnchor());
+      for (const day of period.days()) {
+        const anchor = day.toAnchor();
+        addKey(keysByOwner, ownerKey(name, anchor), key);
+        const entry = index.entryByAnchor(name, anchor);
+        if (entry.isSome()) addKey(keysByPath, entry.value.path, key);
+      }
+    }
+  }
+
   function rebuildScopeMaps(periods: readonly Period[]): void {
     const journalNames = toValue(options.journalNames);
     journalNamesInScope = new Set(journalNames);
@@ -123,6 +144,7 @@ export function useCellDecorations(options: CellDecorationsOptions): ReadonlyMap
       const journalOpt = journals.get(name);
       if (journalOpt.isNone()) continue;
       const writeType = journalOpt.value.write.type;
+      if (options.goals) addGoalKeys(name, journalOpt.value.decorations, periods);
       const matching = periods.filter((period) => periodMatchesWrite(period.kind, writeType));
       const owners =
         writeType === "custom"
@@ -170,7 +192,7 @@ export function useCellDecorations(options: CellDecorationsOptions): ReadonlyMap
     }
 
     const decorations = gatherDecorations();
-    const initial = engine.evaluateRange(periods, decorations);
+    const initial = engine.evaluateRange(periods, decorations, evaluation);
 
     for (const key of cells.keys()) {
       if (!periodsByKey.has(key)) cells.delete(key);
@@ -198,7 +220,7 @@ export function useCellDecorations(options: CellDecorationsOptions): ReadonlyMap
   // scope maps — used when the backing notes are unchanged in scope but their parsed
   // metadata has caught up (e.g. after a rename, see below).
   function recomputeSlots(): void {
-    const result = engine.evaluateRange(readPeriods(), gatherDecorations());
+    const result = engine.evaluateRange(readPeriods(), gatherDecorations(), evaluation);
     for (const [key, slot] of cells) {
       slot.value = result.get(key) ?? EMPTY_CELL_DECORATION;
     }
@@ -210,6 +232,7 @@ export function useCellDecorations(options: CellDecorationsOptions): ReadonlyMap
     const result = engine.evaluateRange(
       live.flatMap((key) => periodsByKey.get(key) ?? []),
       gatherDecorations(),
+      evaluation,
     );
     for (const key of live) {
       const slot = cells.get(key);

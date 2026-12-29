@@ -16,6 +16,7 @@ import { JournalsIndex, OpenDateFlow, type JournalConfig } from "@/journals";
 import { journalsCoreModule } from "@/journals/module";
 import type { Routine, RoutineId } from "@/journals/routines/config";
 import type { RecordableRoutines } from "@/journals/routines/routine-recorder";
+import { buildCheck } from "@/journals/routines/testing";
 import { fixedJournal } from "@/journals/testing";
 import { notesCalendarModule } from "@/notes-calendar/module";
 import { shelvesCoreModule } from "@/shelves/module";
@@ -264,5 +265,32 @@ describe("PeriodButtonsItem", () => {
       const { container } = await mountItem(journals, { week: false, month: false, quarter: false, year: false });
       expect(container.querySelector(".jv-period-group")).toBeNull();
     });
+  });
+
+  it("marks the week button when a daily routine's goal is met", async () => {
+    const goal = buildDecoration({
+      conditions: [buildCondition("routine", { routineId: "gym-id", condition: "met" })],
+      styles: [buildStyle("corner")],
+    });
+    const gym = buildCheck({ cadence: { type: "times", per: "week", times: 1 } });
+    const { harness, container } = await mountItem(
+      { daily: fixedJournal("daily", { type: "day" }, { decorations: [goal], routines: [gym] }) },
+      { week: true, month: true, quarter: false, year: false },
+      { refDate: ref("2026-05-13" as AnchorString) },
+    );
+    const path = "daily/2026-05-13.md" as VaultPath;
+    harness.host.putFile(path, "", { gym: "done" });
+    harness.resolve(JournalsIndex).register({ journalName: "daily", anchor: "2026-05-13" as AnchorString, path });
+    await nextTick();
+
+    expect(container.querySelector("[data-period='week'] .decoration-corner")).not.toBeNull();
+    expect(container.querySelector("[data-period='month'] .decoration-corner")).toBeNull();
+    // The class blocks the pointer, which would put Explain decorations out of reach.
+    expect(container.querySelector("[data-period='week']")!.classList).not.toContain("jv-period-inert");
+    expect(container.querySelector("[data-period='month']")!.classList).toContain("jv-period-inert");
+
+    await fireEvent.contextMenu(container.querySelector("[data-period='week']")!);
+    await obsidianTesting.lastOpenMenu().pick(0);
+    expect(harness.modals.lastOpen<{ entry: unknown }, void>().props.entry).toMatchObject({ goals: true });
   });
 });
