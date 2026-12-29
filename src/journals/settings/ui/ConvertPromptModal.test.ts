@@ -133,6 +133,12 @@ describe("ConvertPromptModal", () => {
     expect(screen.getByText(m.journal_prompt_convert_template_warning({ variable: "{{mood}}" }))).toBeTruthy();
   });
 
+  it("warns that converting is permanent and ends the question", async () => {
+    await mount();
+
+    expect(screen.getByText(m.journal_prompt_convert_permanent())).toBeTruthy();
+  });
+
   it("says how many notes already hold a number, since a different mapping would mix two scales", async () => {
     await mount({ answers: ["great", 1, 3] });
 

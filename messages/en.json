@@ -2670,6 +2670,8 @@
     }
   ],
   "journal_prompt_convert_changed": "The question changed while the dialog was open. Nothing was converted.",
+  "journal_prompt_convert_interrupted": "The question changed while its answers were being converted, so it wasn't replaced. If you still want a routine, convert it again with the same points.",
+  "journal_prompt_convert_permanent": "You can't undo this. The question will no longer be asked when a note is created.",
   "journal_prompt_date_format_label": "Date format",
   "journal_prompt_delete": "Delete question",
   "journal_prompt_edit": "Edit question",

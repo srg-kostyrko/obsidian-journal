@@ -44,6 +44,22 @@ export class ConvertPromptFlow implements Flow<
     });
   }
 
+  #unchanged(
+    journalName: string,
+    variable: string,
+    shown: string,
+  ): Result<{ config: JournalConfig; prompt: ChoicePrompt }, FlowError> {
+    return this.#config(journalName).flatMap((config) =>
+      this.#question(journalName, variable).flatMap((prompt) =>
+        mappingBasis(prompt) === shown && conversionBlocker(config, prompt) === undefined
+          ? new Ok({ config, prompt })
+          : new Err<{ config: JournalConfig; prompt: ChoicePrompt }, FlowError>(
+              new PromptChangedFlowError(journalName, variable),
+            ),
+      ),
+    );
+  }
+
   execute({
     journalName,
     variable,
@@ -59,18 +75,19 @@ export class ConvertPromptFlow implements Flow<
         .open(convertPromptModal, { journalName, variable })
         .mapErr(() => new UserAborted("convert-prompt-modal"));
 
-      const prompt = yield* this.#question(journalName, variable);
-      const opened = yield* this.#config(journalName);
-      if (mappingBasis(prompt) !== shown || conversionBlocker(opened, prompt) !== undefined) {
-        return yield* new Err(new PromptChangedFlowError(journalName, variable));
-      }
+      const { prompt } = yield* this.#unchanged(journalName, variable, shown);
       const routine = routineFromPrompt(prompt, draft);
 
       // Notes before settings: while the question is still there, an interrupted run can be repeated.
       const { failed } = yield* this.#connection.convertAnswers(journalName, routine.frontmatterKey, draft.points);
 
-      // Re-read across the walk, which can take a while on a long-kept journal.
-      const config = yield* this.#config(journalName);
+      // Checked again across the walk, which can take a while on a long-kept journal: a question that
+      // changed or was already replaced meanwhile is not this mapping's to remove.
+      const { config } = yield* this.#unchanged(journalName, variable, shown).mapErr((error) =>
+        error instanceof PromptChangedFlowError
+          ? new PromptChangedFlowError(journalName, variable, m.journal_prompt_convert_interrupted())
+          : error,
+      );
       this.#repository.update(journalName, {
         prompts: config.prompts.filter((candidate) => candidate.variable !== variable),
         routines: withRoutine(config.routines, routine),

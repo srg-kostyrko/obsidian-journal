@@ -230,6 +230,11 @@ const onSubmit = handleSubmit(() => {
       </UiSettingRow>
     </template>
 
+    <UiSettingRow no-controls>
+      <template #description>
+        <span class="routine-form-warning">{{ m.journal_prompt_convert_permanent() }}</span>
+      </template>
+    </UiSettingRow>
     <UiSettingRow controls-only>
       <UiButton @click="api.cancel()">{{ m.common_action_cancel() }}</UiButton>
       <UiButton cta type="submit" :disabled="draft === undefined">{{ m.journal_prompt_convert_submit() }}</UiButton>

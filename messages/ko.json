@@ -2649,6 +2649,8 @@
     }
   ],
   "journal_prompt_convert_changed": "대화상자가 열려 있는 동안 질문이 변경되었습니다. 변환된 내용이 없습니다.",
+  "journal_prompt_convert_interrupted": "답변을 변환하는 동안 질문이 변경되어 질문을 바꾸지 않았습니다. 루틴이 여전히 필요하면 같은 점수로 다시 변환하세요.",
+  "journal_prompt_convert_permanent": "이 작업은 되돌릴 수 없습니다. 노트를 만들 때 더 이상 이 질문을 묻지 않습니다.",
   "journal_prompt_date_format_label": "날짜 형식",
   "journal_prompt_delete": "질문 삭제",
   "journal_prompt_edit": "질문 편집",

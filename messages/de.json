@@ -2665,6 +2665,8 @@
     }
   ],
   "journal_prompt_convert_changed": "Die Frage wurde geändert, während der Dialog geöffnet war. Es wurde nichts umgewandelt.",
+  "journal_prompt_convert_interrupted": "Die Frage wurde geändert, während die Antworten umgewandelt wurden, und deshalb nicht ersetzt. Wenn du weiterhin eine Routine möchtest, wandle sie noch einmal mit denselben Punkten um.",
+  "journal_prompt_convert_permanent": "Das lässt sich nicht rückgängig machen. Die Frage wird beim Erstellen einer Notiz nicht mehr gestellt.",
   "journal_prompt_date_format_label": "Datumsformat",
   "journal_prompt_delete": "Frage löschen",
   "journal_prompt_edit": "Frage bearbeiten",

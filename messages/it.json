@@ -2669,6 +2669,8 @@
     }
   ],
   "journal_prompt_convert_changed": "La domanda è cambiata mentre la finestra era aperta. Non è stato convertito nulla.",
+  "journal_prompt_convert_interrupted": "La domanda è cambiata durante la conversione delle risposte, quindi non è stata sostituita. Se vuoi ancora una routine, convertila di nuovo con gli stessi punti.",
+  "journal_prompt_convert_permanent": "Questa operazione non può essere annullata. La domanda non verrà più posta alla creazione di una nota.",
   "journal_prompt_date_format_label": "Formato data",
   "journal_prompt_delete": "Elimina domanda",
   "journal_prompt_edit": "Modifica domanda",

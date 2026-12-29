@@ -2672,6 +2672,8 @@
     }
   ],
   "journal_prompt_convert_changed": "A pergunta mudou enquanto a caixa de diálogo estava aberta. Nada foi convertido.",
+  "journal_prompt_convert_interrupted": "A pergunta mudou enquanto as respostas eram convertidas, por isso não foi substituída. Se você ainda quiser uma rotina, converta-a de novo com os mesmos pontos.",
+  "journal_prompt_convert_permanent": "Isso não pode ser desfeito. A pergunta não será mais feita ao criar uma nota.",
   "journal_prompt_date_format_label": "Formato de data",
   "journal_prompt_delete": "Excluir pergunta",
   "journal_prompt_edit": "Editar pergunta",

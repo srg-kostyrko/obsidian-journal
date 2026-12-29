@@ -2501,6 +2501,8 @@
     }
   ],
   "journal_prompt_convert_changed": "对话框打开期间问题已更改，未转换任何内容。",
+  "journal_prompt_convert_interrupted": "转换回答期间问题已更改，因此未被替换。如果仍需要追踪项，请使用相同的分值再次转换。",
+  "journal_prompt_convert_permanent": "此操作无法撤销。创建笔记时将不再询问此问题。",
   "journal_prompt_date_format_label": "日期格式",
   "journal_prompt_delete": "删除问题",
   "journal_prompt_edit": "编辑问题",

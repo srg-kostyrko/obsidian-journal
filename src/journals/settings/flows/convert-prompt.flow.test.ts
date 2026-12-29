@@ -16,6 +16,7 @@ import { NoteConnectionService } from "@/journals/notes/note-connection";
 import type { Prompt } from "@/journals/prompts/config";
 import { JournalsRepository } from "@/journals/repository";
 import { defaultDraft, type ChoicePrompt, type ConversionDraft } from "@/journals/routines/from-prompt";
+import { buildRating } from "@/journals/routines/testing";
 import { fixedJournal } from "@/journals/testing";
 import { testContainer } from "@/testing";
 
@@ -167,6 +168,25 @@ describe("ConvertPromptFlow", () => {
     expect(harness.notices.messages).toEqual([m.journal_prompt_convert_changed()]);
     expect(answerIn(path)).toBe("great");
     expect(config()).toMatchObject({ routines: [], decorations: [greatDays] });
+  });
+
+  it.each<[string, Partial<JournalConfig>]>([
+    ["its choices changed", { prompts: [{ ...mood, options: [...mood.options, { label: "Awful", value: "awful" }] }] }],
+    ["another conversion replaced it", { prompts: [], routines: [buildRating()] }],
+  ])("leaves the settings alone when %s while the notes were written", async (_name, change) => {
+    const { config, harness, invoke, repository, submit } = await build();
+    vi.spyOn(harness.resolve(NoteConnectionService), "convertAnswers").mockImplementation(() => {
+      repository.update("daily", change);
+      return AsyncResult.ok({ failed: 0 });
+    });
+
+    const pending = invoke();
+    submit();
+    const result = await pending;
+
+    expectErr(result);
+    expect(harness.notices.messages).toEqual([m.journal_prompt_convert_interrupted()]);
+    expect(config()).toMatchObject({ routines: [], decorations: [greatDays], ...change });
   });
 
   it("keeps a question added while the dialog was open", async () => {

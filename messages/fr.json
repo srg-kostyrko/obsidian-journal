@@ -2663,6 +2663,8 @@
     }
   ],
   "journal_prompt_convert_changed": "La question a changé pendant que la boîte de dialogue était ouverte. Rien n’a été converti.",
+  "journal_prompt_convert_interrupted": "La question a changé pendant la conversion de ses réponses, elle n’a donc pas été remplacée. Si vous voulez toujours une routine, convertissez-la à nouveau avec les mêmes points.",
+  "journal_prompt_convert_permanent": "Cette action est irréversible. La question ne sera plus posée à la création d’une note.",
   "journal_prompt_date_format_label": "Format de date",
   "journal_prompt_delete": "Supprimer la question",
   "journal_prompt_edit": "Modifier la question",
