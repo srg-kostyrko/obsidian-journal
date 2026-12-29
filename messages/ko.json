@@ -2762,6 +2762,29 @@
       }
     }
   ],
+  "journal_routine_goal": "목표",
+  "journal_routine_goal_invalid": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "0보다 큰 숫자를 입력하세요.",
+        "goal=at-most": "0 이상의 숫자를 입력하세요."
+      }
+    }
+  ],
+  "journal_routine_goal_option": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=none": "목표 없음",
+        "goal=at-least": "이상",
+        "goal=at-most": "이하"
+      }
+    }
+  ],
+  "journal_routine_goal_value": "목표 값",
   "journal_routine_kind": "종류",
   "journal_routine_kind_option": [
     {
@@ -2805,6 +2828,16 @@
   "routine_row_empty": "(비어 있음)",
   "routine_row_invalid": "이 값은 루틴이 기록하는 범위를 벗어났습니다.",
   "routine_row_number_label": "{name} 값",
+  "routine_row_goal": [
+    {
+      "declarations": ["input goal", "input value"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "목표: {value} 이상",
+        "goal=at-most": "목표: {value} 이하"
+      }
+    }
+  ],
   "routine_row_progress": [
     {
       "declarations": ["input period", "input state", "input done", "input target"],

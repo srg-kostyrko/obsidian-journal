@@ -2778,6 +2778,29 @@
       }
     }
   ],
+  "journal_routine_goal": "Ziel",
+  "journal_routine_goal_invalid": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "Gib eine Zahl über 0 ein.",
+        "goal=at-most": "Gib 0 oder eine höhere Zahl ein."
+      }
+    }
+  ],
+  "journal_routine_goal_option": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=none": "Kein Ziel",
+        "goal=at-least": "Mindestens",
+        "goal=at-most": "Höchstens"
+      }
+    }
+  ],
+  "journal_routine_goal_value": "Zielwert",
   "journal_routine_kind": "Art",
   "journal_routine_kind_option": [
     {
@@ -2821,6 +2844,16 @@
   "routine_row_empty": "(leer)",
   "routine_row_invalid": "Dieser Wert liegt außerhalb dessen, was die Routine erfasst.",
   "routine_row_number_label": "Wert von {name}",
+  "routine_row_goal": [
+    {
+      "declarations": ["input goal", "input value"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "Ziel: mindestens {value}",
+        "goal=at-most": "Ziel: höchstens {value}"
+      }
+    }
+  ],
   "routine_row_progress": [
     {
       "declarations": ["input period", "input state", "input done", "input target"],

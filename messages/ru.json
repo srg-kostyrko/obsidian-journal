@@ -2874,6 +2874,29 @@
       }
     }
   ],
+  "journal_routine_goal": "Цель",
+  "journal_routine_goal_invalid": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "Введите число больше 0.",
+        "goal=at-most": "Введите 0 или число больше."
+      }
+    }
+  ],
+  "journal_routine_goal_option": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=none": "Без цели",
+        "goal=at-least": "Не меньше",
+        "goal=at-most": "Не больше"
+      }
+    }
+  ],
+  "journal_routine_goal_value": "Значение цели",
   "journal_routine_kind": "Тип",
   "journal_routine_kind_option": [
     {
@@ -2917,6 +2940,16 @@
   "routine_row_empty": "(пусто)",
   "routine_row_invalid": "Это значение выходит за пределы того, что записывает трекер.",
   "routine_row_number_label": "Значение трекера {name}",
+  "routine_row_goal": [
+    {
+      "declarations": ["input goal", "input value"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "Цель: не меньше {value}",
+        "goal=at-most": "Цель: не больше {value}"
+      }
+    }
+  ],
   "routine_row_progress": [
     {
       "declarations": ["input period", "input state", "input done", "input target"],

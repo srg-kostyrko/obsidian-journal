@@ -163,9 +163,9 @@ Grammatical gender, where it decides agreement: `Journal` n. / `Notiz` f. / `Reg
   missed is a day the thing was not done. A locale must not use one word for both: es, it, ru
   and uk say "not done" for missed (No hecho, Non fatto, Не сделано, Не зроблено), because
   their natural word for skipped had been taken by it. Agent choices, not native-verified.
-- **`goal`** (what a check routine's expectation asks of one week or month). A target the user
-  set for how often, never the goal scored in a match, which rules out de Tor, es/pt gol and
-  ko 골. It is **met** or **partly met**, and no locale says failed or missed for a goal: a
+- **`goal`** (what a check routine's expectation asks of one week or month, or the value a number
+  routine aims for). A target the user set, never the goal scored in a match, which rules out
+  de Tor, es/pt gol and ko 골. It is **met** or **partly met**, and no locale says failed or missed for a goal: a
   period short of it is described by its count. Agent choices, not native-verified.
 
 ## Literal tokens

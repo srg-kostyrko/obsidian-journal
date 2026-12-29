@@ -2620,6 +2620,29 @@
       }
     }
   ],
+  "journal_routine_goal": "目標",
+  "journal_routine_goal_invalid": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "0 より大きい数値を入力してください。",
+        "goal=at-most": "0 以上の数値を入力してください。"
+      }
+    }
+  ],
+  "journal_routine_goal_option": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=none": "目標なし",
+        "goal=at-least": "以上",
+        "goal=at-most": "以下"
+      }
+    }
+  ],
+  "journal_routine_goal_value": "目標の値",
   "journal_routine_kind": "種類",
   "journal_routine_kind_option": [
     {
@@ -2663,6 +2686,16 @@
   "routine_row_empty": "(空)",
   "routine_row_invalid": "この値はルーティンが記録する範囲外です。",
   "routine_row_number_label": "{name}の値",
+  "routine_row_goal": [
+    {
+      "declarations": ["input goal", "input value"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "目標: {value} 以上",
+        "goal=at-most": "目標: {value} 以下"
+      }
+    }
+  ],
   "routine_row_progress": [
     {
       "declarations": ["input period", "input state", "input done", "input target"],

@@ -2614,6 +2614,29 @@
       }
     }
   ],
+  "journal_routine_goal": "目标",
+  "journal_routine_goal_invalid": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "请输入大于 0 的数字。",
+        "goal=at-most": "请输入 0 或更大的数字。"
+      }
+    }
+  ],
+  "journal_routine_goal_option": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=none": "无目标",
+        "goal=at-least": "至少",
+        "goal=at-most": "至多"
+      }
+    }
+  ],
+  "journal_routine_goal_value": "目标值",
   "journal_routine_kind": "种类",
   "journal_routine_kind_option": [
     {
@@ -2657,6 +2680,16 @@
   "routine_row_empty": "（空）",
   "routine_row_invalid": "此值超出了该追踪项记录的范围。",
   "routine_row_number_label": "{name}的值",
+  "routine_row_goal": [
+    {
+      "declarations": ["input goal", "input value"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "目标：至少 {value}",
+        "goal=at-most": "目标：至多 {value}"
+      }
+    }
+  ],
   "routine_row_progress": [
     {
       "declarations": ["input period", "input state", "input done", "input target"],

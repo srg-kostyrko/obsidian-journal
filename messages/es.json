@@ -2765,6 +2765,29 @@
       }
     }
   ],
+  "journal_routine_goal": "Objetivo",
+  "journal_routine_goal_invalid": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "Introduce un número mayor que 0.",
+        "goal=at-most": "Introduce 0 o un número mayor."
+      }
+    }
+  ],
+  "journal_routine_goal_option": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=none": "Sin objetivo",
+        "goal=at-least": "Como mínimo",
+        "goal=at-most": "Como máximo"
+      }
+    }
+  ],
+  "journal_routine_goal_value": "Valor del objetivo",
   "journal_routine_kind": "Tipo",
   "journal_routine_kind_option": [
     {
@@ -2808,6 +2831,16 @@
   "routine_row_empty": "(vacío)",
   "routine_row_invalid": "Este valor queda fuera de lo que registra la rutina.",
   "routine_row_number_label": "Valor de {name}",
+  "routine_row_goal": [
+    {
+      "declarations": ["input goal", "input value"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "Objetivo: como mínimo {value}",
+        "goal=at-most": "Objetivo: como máximo {value}"
+      }
+    }
+  ],
   "routine_row_progress": [
     {
       "declarations": ["input period", "input state", "input done", "input target"],

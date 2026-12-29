@@ -2719,6 +2719,29 @@
       }
     }
   ],
+  "journal_routine_goal": "Ціль",
+  "journal_routine_goal_invalid": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "Введіть число більше 0.",
+        "goal=at-most": "Введіть 0 або більше число."
+      }
+    }
+  ],
+  "journal_routine_goal_option": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=none": "Без цілі",
+        "goal=at-least": "Не менше",
+        "goal=at-most": "Не більше"
+      }
+    }
+  ],
+  "journal_routine_goal_value": "Значення цілі",
   "journal_routine_kind": "Тип",
   "journal_routine_kind_option": [
     {
@@ -2762,6 +2785,16 @@
   "routine_row_empty": "(порожньо)",
   "routine_row_invalid": "Це значення виходить за межі того, що записує трекер.",
   "routine_row_number_label": "Значення трекера {name}",
+  "routine_row_goal": [
+    {
+      "declarations": ["input goal", "input value"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "Ціль: не менше {value}",
+        "goal=at-most": "Ціль: не більше {value}"
+      }
+    }
+  ],
   "routine_row_progress": [
     {
       "declarations": ["input period", "input state", "input done", "input target"],

@@ -62,6 +62,14 @@ describe("CloneJournalFlow", () => {
         kind: "check",
         cadence: { type: "weekdays", weekdays: [1, 3] },
       },
+      {
+        id: "r-water" as RoutineId,
+        name: "Water",
+        frontmatterKey: "water",
+        kind: "number",
+        unit: "",
+        goal: { type: "at-least", value: 8 },
+      },
     ];
     const withRoutines = { ...daily(), routines };
     const local = await testContainer({
@@ -78,7 +86,7 @@ describe("CloneJournalFlow", () => {
     const first = cloned[0];
     if (first !== undefined) first.name = "Renamed";
     cloned.splice(1, 1);
-    expect(repository.get("daily copy").getOrUndefined()?.routines).toHaveLength(1);
+    expect(repository.get("daily copy").getOrUndefined()?.routines).toHaveLength(2);
     expect(repository.get("daily").getOrUndefined()?.routines).toEqual(routines);
   });
 
