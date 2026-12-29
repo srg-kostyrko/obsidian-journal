@@ -1026,6 +1026,7 @@
         "condition=not-recorded": "{name}未记录",
         "condition=done": "{name}已完成",
         "condition=missed": "{name}已错过",
+        "condition=skipped": "{name}已跳过",
         "condition=eq": "{name}为 {value}",
         "condition=gte": "{name}至少为 {value}",
         "condition=lte": "{name}至多为 {value}"
@@ -1044,6 +1045,7 @@
         "condition=not-recorded": "未记录",
         "condition=done": "已完成",
         "condition=missed": "已错过",
+        "condition=skipped": "已跳过",
         "condition=eq": "等于",
         "condition=gte": "至少",
         "condition=lte": "至多"

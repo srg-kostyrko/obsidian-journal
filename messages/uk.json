@@ -1058,6 +1058,7 @@
         "condition=not-recorded": "{name}: значення не записано",
         "condition=done": "{name}: зроблено",
         "condition=missed": "{name}: не зроблено",
+        "condition=skipped": "{name}: пропущено",
         "condition=eq": "{name}: {value}",
         "condition=gte": "{name}: не менше {value}",
         "condition=lte": "{name}: не більше {value}"
@@ -1076,6 +1077,7 @@
         "condition=not-recorded": "Не записано",
         "condition=done": "Зроблено",
         "condition=missed": "Не зроблено",
+        "condition=skipped": "Пропущено",
         "condition=eq": "Дорівнює",
         "condition=gte": "Не менше",
         "condition=lte": "Не більше"

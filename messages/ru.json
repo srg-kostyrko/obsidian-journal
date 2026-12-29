@@ -1205,6 +1205,7 @@
         "condition=not-recorded": "{name}: значение не записано",
         "condition=done": "{name}: сделано",
         "condition=missed": "{name}: не сделано",
+        "condition=skipped": "{name}: пропущено",
         "condition=eq": "{name}: {value}",
         "condition=gte": "{name}: не меньше {value}",
         "condition=lte": "{name}: не больше {value}"
@@ -1223,6 +1224,7 @@
         "condition=not-recorded": "Не записано",
         "condition=done": "Сделано",
         "condition=missed": "Не сделано",
+        "condition=skipped": "Пропущено",
         "condition=eq": "Равно",
         "condition=gte": "Не меньше",
         "condition=lte": "Не больше"

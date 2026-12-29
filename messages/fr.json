@@ -1171,6 +1171,7 @@
         "condition=not-recorded": "la routine {name} n’a pas de valeur",
         "condition=done": "la routine {name} est faite",
         "condition=missed": "la routine {name} est manquée",
+        "condition=skipped": "la routine {name} est sautée",
         "condition=eq": "{name} vaut {value}",
         "condition=gte": "{name} vaut au moins {value}",
         "condition=lte": "{name} vaut au plus {value}"
@@ -1189,6 +1190,7 @@
         "condition=not-recorded": "Non enregistrée",
         "condition=done": "Fait",
         "condition=missed": "Manqué",
+        "condition=skipped": "Sauté",
         "condition=eq": "Égale à",
         "condition=gte": "Au moins",
         "condition=lte": "Au plus"

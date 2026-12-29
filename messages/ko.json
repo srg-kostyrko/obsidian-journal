@@ -1171,6 +1171,7 @@
         "condition=not-recorded": "{name} 기록되지 않음",
         "condition=done": "{name} 완료",
         "condition=missed": "{name} 놓침",
+        "condition=skipped": "{name} 건너뜀",
         "condition=eq": "{name} 값이 {value}",
         "condition=gte": "{name} 값이 {value} 이상",
         "condition=lte": "{name} 값이 {value} 이하"
@@ -1189,6 +1190,7 @@
         "condition=not-recorded": "기록되지 않음",
         "condition=done": "완료",
         "condition=missed": "놓침",
+        "condition=skipped": "건너뜀",
         "condition=eq": "같음",
         "condition=gte": "이상",
         "condition=lte": "이하"

@@ -1183,6 +1183,7 @@
         "condition=not-recorded": "{name}: nenhum valor registrado",
         "condition=done": "{name}: feito",
         "condition=missed": "{name}: perdido",
+        "condition=skipped": "{name}: pulado",
         "condition=eq": "{name} é {value}",
         "condition=gte": "{name} é no mínimo {value}",
         "condition=lte": "{name} é no máximo {value}"
@@ -1201,6 +1202,7 @@
         "condition=not-recorded": "Não registrado",
         "condition=done": "Feito",
         "condition=missed": "Perdido",
+        "condition=skipped": "Pulado",
         "condition=eq": "É",
         "condition=gte": "No mínimo",
         "condition=lte": "No máximo"

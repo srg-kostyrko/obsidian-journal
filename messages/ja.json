@@ -1026,6 +1026,7 @@
         "condition=not-recorded": "{name}が記録されていない",
         "condition=done": "{name}が完了",
         "condition=missed": "{name}が未実施",
+        "condition=skipped": "{name}がスキップ",
         "condition=eq": "{name}が{value}",
         "condition=gte": "{name}が{value}以上",
         "condition=lte": "{name}が{value}以下"
@@ -1044,6 +1045,7 @@
         "condition=not-recorded": "記録なし",
         "condition=done": "完了",
         "condition=missed": "未実施",
+        "condition=skipped": "スキップ",
         "condition=eq": "等しい",
         "condition=gte": "以上",
         "condition=lte": "以下"

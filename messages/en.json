@@ -1107,6 +1107,7 @@
         "condition=not-recorded": "{name} is not recorded",
         "condition=done": "{name} is done",
         "condition=missed": "{name} is missed",
+        "condition=skipped": "{name} is skipped",
         "condition=eq": "{name} is {value}",
         "condition=gte": "{name} is at least {value}",
         "condition=lte": "{name} is at most {value}"
@@ -1125,6 +1126,7 @@
         "condition=not-recorded": "Not recorded",
         "condition=done": "Done",
         "condition=missed": "Missed",
+        "condition=skipped": "Skipped",
         "condition=eq": "Is",
         "condition=gte": "At least",
         "condition=lte": "At most"

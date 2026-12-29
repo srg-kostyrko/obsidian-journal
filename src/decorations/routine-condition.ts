@@ -22,7 +22,7 @@ export function checkRoutine(
   return match(condition)
     .with({ condition: "recorded" }, () => true)
     .with({ condition: "not-recorded" }, () => false)
-    .with({ condition: "done" }, { condition: "missed" }, (c) => value === c.condition)
+    .with({ condition: "done" }, { condition: "missed" }, { condition: "skipped" }, (c) => value === c.condition)
     .with({ condition: "eq" }, (c) => value === c.value)
     .with({ condition: "gte" }, (c) => typeof value === "number" && value >= c.value)
     .with({ condition: "lte" }, (c) => typeof value === "number" && value <= c.value)
@@ -33,7 +33,7 @@ export function checkRoutine(
 export function routineConditionFits(condition: JournalDecorationRoutineCondition, routine: Routine): boolean {
   return match(condition)
     .with({ condition: "recorded" }, { condition: "not-recorded" }, () => true)
-    .with({ condition: "done" }, { condition: "missed" }, () => routine.kind === "check")
+    .with({ condition: "done" }, { condition: "missed" }, { condition: "skipped" }, () => routine.kind === "check")
     .otherwise((c) => {
       if (routine.kind === "check") return false;
       if (routine.kind === "number") return true;

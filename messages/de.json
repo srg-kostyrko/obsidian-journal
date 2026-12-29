@@ -1171,6 +1171,7 @@
         "condition=not-recorded": "{name} ist nicht erfasst",
         "condition=done": "{name} ist erledigt",
         "condition=missed": "{name} ist verpasst",
+        "condition=skipped": "{name} ist ausgelassen",
         "condition=eq": "{name} ist {value}",
         "condition=gte": "{name} ist mindestens {value}",
         "condition=lte": "{name} ist höchstens {value}"
@@ -1189,6 +1190,7 @@
         "condition=not-recorded": "Nicht erfasst",
         "condition=done": "Erledigt",
         "condition=missed": "Verpasst",
+        "condition=skipped": "Ausgelassen",
         "condition=eq": "Ist",
         "condition=gte": "Mindestens",
         "condition=lte": "Höchstens"
