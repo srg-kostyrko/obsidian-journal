@@ -271,6 +271,51 @@ describe("NoteConnectionService", () => {
     });
   });
 
+  describe("moveRoutineValues", () => {
+    let harness: TestHarness;
+    const claim = { journal: "daily", "journal-date": "2026-06-01" };
+    const path = "a.md" as VaultPath;
+
+    beforeEach(async () => {
+      harness = await testContainer({
+        modules: [journalsCoreModule],
+        data: { journals: { daily: fixedJournal("daily", { type: "day" }) } },
+      });
+      harness.resolve(JournalsIndex).register({ journalName: "daily", anchor: anchor("2026-06-01"), path });
+    });
+
+    it("moves the value under the new property", async () => {
+      harness.host.putFile(path, "content", { ...claim, mood: 4 });
+
+      await harness.resolve(NoteConnectionService).moveRoutineValues("daily", "mood", "feeling");
+
+      expect(harness.host.files.get(path)?.frontmatter).toEqual({ ...claim, feeling: 4 });
+    });
+
+    it("leaves a note that already has the new property untouched", async () => {
+      harness.host.putFile(path, "content", { ...claim, mood: 4, feeling: 2 });
+
+      await harness.resolve(NoteConnectionService).moveRoutineValues("daily", "mood", "feeling");
+
+      expect(harness.host.files.get(path)?.frontmatter).toEqual({ ...claim, mood: 4, feeling: 2 });
+    });
+
+    it("moves the other notes when one cannot be written", async () => {
+      const second = "b.md" as VaultPath;
+      harness.host.putFile(second, "content", { journal: "daily", "journal-date": "2026-06-02", mood: 4 });
+      harness.resolve(JournalsIndex).register({ journalName: "daily", anchor: anchor("2026-06-02"), path: second });
+
+      const result = await harness.resolve(NoteConnectionService).moveRoutineValues("daily", "mood", "feeling");
+
+      expect(result.isOk()).toBe(true);
+      expect(harness.host.files.get(second)?.frontmatter).toEqual({
+        journal: "daily",
+        "journal-date": "2026-06-02",
+        feeling: 4,
+      });
+    });
+  });
+
   describe("reapplyAll", () => {
     it("writes the start date property to every connected note when addStartDate is on", async () => {
       const harness = await testContainer({
@@ -1323,6 +1368,24 @@ describe("NoteConnectionService", () => {
       await harness.resolve(NoteConnectionService).renameFieldAll("daily", "mood", "feeling");
 
       expect(harness.host.files.get(noteletPath)?.frontmatter).toMatchObject({ mood: "type answer" });
+    });
+
+    it("moveRoutineValues leaves notelets alone", async () => {
+      harness.host.putFile(noteletPath, "content", {
+        journal: "daily",
+        "journal-date": "2026-06-01",
+        "journal-notelet": "Standup",
+        mood: "type answer",
+      });
+
+      await harness.resolve(NoteConnectionService).moveRoutineValues("daily", "mood", "feeling");
+
+      expect(harness.host.files.get(noteletPath)?.frontmatter).toEqual({
+        journal: "daily",
+        "journal-date": "2026-06-01",
+        "journal-notelet": "Standup",
+        mood: "type answer",
+      });
     });
 
     it("reapplyAll rewrites a notelet without period-note keys", async () => {

@@ -3,8 +3,10 @@ import { UserAborted, type Flow, type FlowError } from "@/infrastructure/flows";
 import { ModalService } from "@/infrastructure/host/modals";
 import { AsyncResult, attempt, Err } from "@/infrastructure/result";
 import { toFlowError, UnknownJournalError, UnknownRoutineError } from "@/journals/errors";
+import { NoteConnectionService } from "@/journals/notes/note-connection";
 import { JournalsRepository } from "@/journals/repository";
 import type { RoutineId } from "@/journals/routines/config";
+import { withRoutine } from "@/journals/routines/with-routine";
 
 import { editRoutineModal } from "../ui/modals";
 
@@ -15,6 +17,7 @@ export class EditRoutineFlow implements Flow<
 > {
   readonly #modals = inject(ModalService);
   readonly #repository = inject(JournalsRepository);
+  readonly #connection = inject(NoteConnectionService);
 
   execute(parameters: { journalName: string; routineId?: RoutineId }): AsyncResult<{ id: RoutineId }, FlowError> {
     const { journalName, routineId } = parameters;
@@ -36,14 +39,14 @@ export class EditRoutineFlow implements Flow<
       if (config === undefined) {
         return yield* new Err(toFlowError(new UnknownJournalError(journalName)));
       }
-      if (routineId !== undefined && config.routines.every((existing) => existing.id !== routineId)) {
+      const current = config.routines.find((existing) => existing.id === routineId);
+      if (routineId !== undefined && current === undefined) {
         return yield* new Err(toFlowError(new UnknownRoutineError(journalName, routineId)));
       }
-      const routines =
-        routineId === undefined
-          ? [...config.routines, routine]
-          : config.routines.map((existing) => (existing.id === routineId ? routine : existing));
-      this.#repository.update(journalName, { routines });
+      this.#repository.update(journalName, { routines: withRoutine(config.routines, routine) });
+      if (current !== undefined && current.frontmatterKey !== routine.frontmatterKey) {
+        yield* this.#connection.moveRoutineValues(journalName, current.frontmatterKey, routine.frontmatterKey);
+      }
       return { id: routine.id };
     });
   }

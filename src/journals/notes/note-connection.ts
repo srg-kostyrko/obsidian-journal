@@ -437,6 +437,17 @@ export class NoteConnectionService {
     );
   }
 
+  // Never overwrites, unlike the renames around it: a value the user recorded cannot be rebuilt, so a
+  // note that already has the new property keeps both.
+  moveRoutineValues(journalName: string, oldKey: string, newKey: string): AsyncResult<void, never> {
+    const move = this.#moveKey(oldKey, newKey);
+    return this.#forEachPeriodNote(journalName, (path) =>
+      this.#notes.updateFrontmatter(path, (fm) => {
+        if (!Object.hasOwn(fm, newKey)) move(fm);
+      }),
+    );
+  }
+
   // The journal-level fields — the claim's date, start, end and type keys — which both kinds
   // carry identically and neither kind may disagree about.
   renameJournalFieldAll(journalName: string, oldKey: string, newKey: string): AsyncResult<void, never> {
