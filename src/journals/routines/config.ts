@@ -4,6 +4,7 @@ import * as v from "valibot";
 import { climb } from "@/settings/repair";
 
 import { cadenceSchema } from "./cadence";
+import { numberGoalSchema } from "./number-goal";
 
 export const MAX_RATING_POINTS = 10;
 
@@ -54,6 +55,7 @@ export const routineSchema = v.variant("kind", [
     ...routineBase.entries,
     kind: v.pipe(v.literal("number"), climb("discriminant")),
     unit: v.optional(v.string(), ""),
+    goal: v.optional(numberGoalSchema),
   }),
 ]);
 

@@ -1157,7 +1157,7 @@
   "decoration_color_ramp_middle": "中间",
   "decoration_color_ramp_middle_add": "添加中间颜色",
   "decoration_color_ramp_middle_remove": "移除中间颜色",
-  "decoration_color_ramp_missing": "此追踪项已不存在或不是评分。",
+  "decoration_color_ramp_missing": "此追踪项已不存在，或没有可用于取色的量表。",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],
@@ -1250,7 +1250,7 @@
     }
   ],
   "decoration_modal_no_conditions": "尚未定义任何条件",
-  "decoration_modal_goal_never": "目标标记的是一周或一个月，因此永远不会与这里的其他条件同时匹配。",
+  "decoration_modal_goal_never": "打勾的目标标记的是一周或一个月，因此永远不会与这里的其他条件同时匹配。",
   "decoration_section_description_calendar": "在所有日历中装饰日期单元格，无论显示哪些日记。",
   "decoration_section_description_journal": "使用装饰突出显示日历中符合特定条件的日期。",
   "decoration_section_description_shelf": "在显示此书架时装饰日期单元格，无论该书架包含哪些日记。",
@@ -2614,6 +2614,29 @@
       }
     }
   ],
+  "journal_routine_goal": "目标",
+  "journal_routine_goal_invalid": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "请输入大于 0 的数字。",
+        "goal=at-most": "请输入 0 或更大的数字。"
+      }
+    }
+  ],
+  "journal_routine_goal_option": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=none": "无目标",
+        "goal=at-least": "至少",
+        "goal=at-most": "至多"
+      }
+    }
+  ],
+  "journal_routine_goal_value": "目标值",
   "journal_routine_kind": "种类",
   "journal_routine_kind_option": [
     {
@@ -2657,6 +2680,16 @@
   "routine_row_empty": "（空）",
   "routine_row_invalid": "此值超出了该追踪项记录的范围。",
   "routine_row_number_label": "{name}的值",
+  "routine_row_goal": [
+    {
+      "declarations": ["input goal", "input value"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "目标：至少 {value}",
+        "goal=at-most": "目标：至多 {value}"
+      }
+    }
+  ],
   "routine_row_progress": [
     {
       "declarations": ["input period", "input state", "input done", "input target"],

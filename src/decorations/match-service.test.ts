@@ -5,7 +5,8 @@ import type { VaultPath } from "@/infrastructure/host";
 import { JournalsIndex } from "@/journals";
 import type { JournalConfig } from "@/journals/config";
 import { journalsCoreModule } from "@/journals/module";
-import { buildCheck, buildRating } from "@/journals/routines/testing";
+import type { RoutineId } from "@/journals/routines/config";
+import { buildCheck, buildNumber, buildRating } from "@/journals/routines/testing";
 import { customJournal, fixedJournal } from "@/journals/testing";
 import { shelvesCoreModule } from "@/shelves/module";
 import { tasksCoreModule } from "@/tasks/module";
@@ -436,6 +437,33 @@ describe("DecorationMatchService", () => {
     it("counts days when a day condition stands beside the goal", async () => {
       const badge = await badgeFor({ mode: "or", conditions: [goal("met"), goal("done")] }, "week", 2);
       expect(badge).toMatchObject({ kind: "matched", matched: 2, unit: "day" });
+    });
+
+    it("counts a number's goal in days", async () => {
+      const routines = [buildNumber({ id: "gym-id" as RoutineId, goal: { type: "at-least", value: 8 } })];
+      const harness = await buildHarness({
+        daily: fixedJournal(
+          "daily",
+          { type: "day" },
+          {
+            decorations: [buildDecoration({ conditions: [goal("met")], styles: [buildStyle("background")] })],
+            routines,
+          },
+        ),
+      });
+      const describeIt = () =>
+        harness.resolve(DecorationMatchService).describe({ kind: "journal", journalName: "daily" }, 0);
+      expect(describeIt()).toEqual({ kind: "no-notes" });
+      for (const [day, water] of [
+        ["2026-05-19", 6],
+        ["2026-05-20", 8],
+        ["2026-05-21", 9],
+      ] as const) {
+        const path = `${day}.md` as VaultPath;
+        harness.host.putFile(path, "", { water });
+        harness.resolve(JournalsIndex).register({ journalName: "daily", anchor: day as AnchorString, path });
+      }
+      expect(describeIt()).toMatchObject({ kind: "matched", matched: 2, total: 90, unit: "day" });
     });
 
     it("counts the week the journal started in", async () => {

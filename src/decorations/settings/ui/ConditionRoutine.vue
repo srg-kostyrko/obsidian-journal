@@ -33,14 +33,20 @@ const routine = computed(() => routines.value.find((candidate) => candidate.id =
 
 const STATES: readonly Op[] = ["recorded", "not-recorded"];
 const ANSWERS: readonly Op[] = ["done", "missed", "skipped"];
-const GOALS: readonly Op[] = ["met", "partly-met"];
+const GOALS = ["met", "partly-met"] as const satisfies readonly Op[];
 const COMPARISONS: readonly Comparison[] = ["eq", "gte", "lte"];
 const isComparison = (candidate: Op): candidate is Comparison => (COMPARISONS as readonly Op[]).includes(candidate);
 
 const fittingOps = computed<readonly Op[]>(() => {
-  if (routine.value === undefined || props.journalName === undefined) return STATES;
-  if (routine.value.kind !== "check") return [...STATES, ...COMPARISONS];
-  const hasGoal = cadences.cadenceOf(props.journalName, routine.value) !== undefined;
+  const chosen = routine.value;
+  if (chosen === undefined || props.journalName === undefined) return STATES;
+  if (chosen.kind !== "check") {
+    const goals = GOALS.filter((goal) =>
+      routineConditionFits({ type: "routine", routineId: chosen.id, condition: goal }, chosen),
+    );
+    return [...STATES, ...COMPARISONS, ...goals];
+  }
+  const hasGoal = cadences.cadenceOf(props.journalName, chosen) !== undefined;
   return [...STATES, ...ANSWERS, ...(hasGoal ? GOALS : [])];
 });
 // A stored comparison the routine no longer supports stays listed, so opening the editor never changes it.

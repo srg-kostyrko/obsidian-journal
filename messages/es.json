@@ -1302,7 +1302,7 @@
   "decoration_color_ramp_middle": "Intermedio",
   "decoration_color_ramp_middle_add": "Añadir color intermedio",
   "decoration_color_ramp_middle_remove": "Quitar color intermedio",
-  "decoration_color_ramp_missing": "Esta rutina ya no existe o no es una valoración.",
+  "decoration_color_ramp_missing": "Esta rutina ya no existe o no tiene una escala de la que tomar el color.",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],
@@ -1395,7 +1395,7 @@
     }
   ],
   "decoration_modal_no_conditions": "Aún no se ha definido ninguna condición",
-  "decoration_modal_goal_never": "Un objetivo marca una semana o un mes, así que nunca puede cumplirse junto con las demás condiciones de aquí.",
+  "decoration_modal_goal_never": "El objetivo de una casilla marca una semana o un mes, así que nunca puede cumplirse junto con las demás condiciones de aquí.",
   "decoration_section_description_calendar": "Decora las celdas de día en todos los calendarios, sean cuales sean los diarios que se muestren.",
   "decoration_section_description_journal": "Usa las decoraciones para resaltar en el calendario las fechas que cumplen ciertas condiciones.",
   "decoration_section_description_shelf": "Decora las celdas de día mientras se muestra este estante, sean cuales sean los diarios que contenga.",
@@ -2765,6 +2765,29 @@
       }
     }
   ],
+  "journal_routine_goal": "Objetivo",
+  "journal_routine_goal_invalid": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "Introduce un número mayor que 0.",
+        "goal=at-most": "Introduce 0 o un número mayor."
+      }
+    }
+  ],
+  "journal_routine_goal_option": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=none": "Sin objetivo",
+        "goal=at-least": "Como mínimo",
+        "goal=at-most": "Como máximo"
+      }
+    }
+  ],
+  "journal_routine_goal_value": "Valor del objetivo",
   "journal_routine_kind": "Tipo",
   "journal_routine_kind_option": [
     {
@@ -2808,6 +2831,16 @@
   "routine_row_empty": "(vacío)",
   "routine_row_invalid": "Este valor queda fuera de lo que registra la rutina.",
   "routine_row_number_label": "Valor de {name}",
+  "routine_row_goal": [
+    {
+      "declarations": ["input goal", "input value"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "Objetivo: como mínimo {value}",
+        "goal=at-most": "Objetivo: como máximo {value}"
+      }
+    }
+  ],
   "routine_row_progress": [
     {
       "declarations": ["input period", "input state", "input done", "input target"],

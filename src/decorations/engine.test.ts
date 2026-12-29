@@ -271,6 +271,10 @@ function everyDay(overrides: Partial<JournalDecoration> = {}): JournalDecoration
   });
 }
 
+const goalMet = (routineId: string) => buildCondition("routine", { routineId, condition: "met" });
+const paintAny = (conditions: JournalDecoration["conditions"]): JournalDecoration =>
+  buildDecoration({ mode: "or", conditions, styles: [buildStyle("background")] });
+
 describe("DecorationEngine", () => {
   describe("evaluateRange", () => {
     it("returns an empty map for empty inputs", async () => {
@@ -1624,6 +1628,92 @@ describe("DecorationEngine", () => {
     });
   });
 
+  describe("a number's goal", () => {
+    const water = buildNumber({ goal: { type: "at-least", value: 8 } });
+    const MONDAY = "2026-08-03";
+
+    beforeEach(() => {
+      installTestCalendar({ dow: 1, doy: 4 });
+    });
+
+    async function cellsOf(
+      journal: JournalConfig,
+      notes: Record<string, Record<string, unknown>>,
+      options?: { goals: boolean },
+    ): Promise<string[]> {
+      const { harness } = await buildHarness({ [journal.name]: journal });
+      for (const [anchor, properties] of Object.entries(notes)) {
+        const path = `${anchor}.md` as VaultPath;
+        harness.host.putFile(path, "", properties);
+        harness.resolve(JournalsIndex).register({ journalName: journal.name, anchor: anchor as AnchorString, path });
+      }
+      const [decoration] = journal.decorations;
+      const cells = harness
+        .resolve(DecorationEngine)
+        .evaluateRange(
+          [
+            WeekPeriod.containing(date(MONDAY)),
+            ...["2026-08-03", "2026-08-04"].map((day) => DayPeriod.containing(date(day))),
+          ],
+          decoration === undefined ? [] : [{ kind: "journal", journalName: journal.name, index: 0, decoration }],
+          options,
+        );
+      return [...cells.keys()];
+    }
+
+    const conditions = [goalMet("water-id")];
+
+    it("marks the day it was met on, with or without goals asked for", async () => {
+      const journal = fixedJournal(
+        "daily",
+        { type: "day" },
+        { decorations: [paintAny(conditions)], routines: [water] },
+      );
+      const notes = { "2026-08-03": { water: 6 }, "2026-08-04": { water: 8 } };
+      expect(await cellsOf(journal, notes)).toEqual(["day:2026-08-04"]);
+      expect(await cellsOf(journal, notes, { goals: true })).toEqual(["day:2026-08-04"]);
+    });
+
+    it("marks a weekly journal's own week", async () => {
+      const journal = fixedJournal(
+        "weekly",
+        { type: "week" },
+        { decorations: [paintAny(conditions)], routines: [water] },
+      );
+      expect(await cellsOf(journal, { [MONDAY]: { water: 8 } })).toEqual([`week:${MONDAY}`]);
+    });
+
+    it("marks a custom journal's interval", async () => {
+      const journal = customJournal("sprint", "week", 2, MONDAY, {
+        decorations: [paintAny(conditions)],
+        routines: [water],
+      });
+      expect(await cellsOf(journal, { [MONDAY]: { water: 8 } })).toContain(`day:${MONDAY}`);
+    });
+
+    it("keeps a check's goal on the week and a number's on the day", async () => {
+      const gym = buildCheck({ cadence: { type: "times", per: "week", times: 1 } });
+      const decorations = [paintAny([goalMet("water-id"), goalMet("gym-id")])];
+      const journal = fixedJournal("daily", { type: "day" }, { decorations, routines: [water, gym] });
+      const notes = { "2026-08-03": { gym: "done" }, "2026-08-04": { water: 8 } };
+      expect(await cellsOf(journal, notes, { goals: true })).toEqual([`week:${MONDAY}`, "day:2026-08-04"]);
+    });
+
+    it("moves the mark from the week to the day when a check becomes a number", async () => {
+      const decorations = [paintAny([goalMet("gym-id")])];
+      const journalWith = (routine: Routine) =>
+        fixedJournal("daily", { type: "day" }, { decorations, routines: [routine] });
+      const check = buildCheck({ cadence: { type: "times", per: "week", times: 1 } });
+      const number = buildNumber({ id: check.id, frontmatterKey: "gym", goal: { type: "at-least", value: 8 } });
+      expect(await cellsOf(journalWith(check), { "2026-08-04": { gym: "done" } }, { goals: true })).toEqual([
+        `week:${MONDAY}`,
+      ]);
+      expect(await cellsOf(journalWith(number), { "2026-08-04": { gym: 8 } }, { goals: true })).toEqual([
+        "day:2026-08-04",
+      ]);
+    });
+  });
+
   describe("ramp colors", () => {
     const highest = { type: "custom", color: "#ffffff" } as const;
     const ramp = buildRamp({ lowest: { type: "custom", color: "#000000" }, highest });
@@ -1676,6 +1766,26 @@ describe("DecorationEngine", () => {
       ],
     ])("leaves the cell undecorated when %s", async (_label, properties, routines) => {
       expect(await drawn(properties, routines)).toBeUndefined();
+    });
+
+    const waterGoal = (type: "at-least" | "at-most") => buildNumber({ id: buildRating().id, goal: { type, value: 8 } });
+
+    it.each([
+      [-1, { type: "custom", color: "#000000" }],
+      [0, { type: "custom", color: "#000000" }],
+      [4, halfway],
+      [8, highest],
+      [12, highest],
+    ])("colors a number of %d by how far it is toward its goal", async (value, color) => {
+      const cell = await drawn({ water: value }, [waterGoal("at-least")]);
+      expect(cell?.styles).toEqual([{ type: "background", color }]);
+    });
+
+    it.each([
+      ["nothing is recorded", {}, waterGoal("at-least")],
+      ["the goal is one to stay within", { water: 4 }, waterGoal("at-most")],
+    ])("leaves a number's cell undecorated when %s", async (_label, properties, routine) => {
+      expect(await drawn(properties, [routine])).toBeUndefined();
     });
 
     it("keeps the other styles of a decoration whose ramp has no value", async () => {

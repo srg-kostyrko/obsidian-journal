@@ -73,7 +73,8 @@ export class DecorationMatchService {
     }
 
     // A decoration made of goals alone never marks a day, so it is counted in the weeks or months it can.
-    const goalPeriod = goalOnlyPeriod(decoration, this.#cadences.lookupFor(journalName));
+    const cadenceOf = this.#cadences.lookupFor(journalName);
+    const goalPeriod = goalOnlyPeriod(decoration, cadenceOf);
     if (goalPeriod !== undefined) {
       const periods = fixedWindow(goalPeriod, referenceDate, direction).filter((period) =>
         [...period.days()].some((day) => this.#timeline.contains(journalName, day.toAnchor())),
@@ -120,7 +121,7 @@ export class DecorationMatchService {
     }
     if (clipped.length === 0) return { kind: "no-history" };
 
-    if (needsNotes(decoration) && noteAnchors.every((anchor) => !this.#index.has(journalName, anchor))) {
+    if (needsNotes(decoration, cadenceOf) && noteAnchors.every((anchor) => !this.#index.has(journalName, anchor))) {
       return { kind: "no-notes" };
     }
 

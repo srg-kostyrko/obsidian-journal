@@ -18,7 +18,7 @@ import { FakeCreationDateIndex } from "@/journals/creation-dates/testing";
 import { FakeLinkReferenceIndex } from "@/journals/link-references/testing";
 import { journalsCoreModule } from "@/journals/module";
 import type { TypeId } from "@/journals/notelets/config";
-import { buildCheck, buildRating } from "@/journals/routines/testing";
+import { buildCheck, buildNumber, buildRating } from "@/journals/routines/testing";
 import { customJournal, fixedJournal } from "@/journals/testing";
 import { shelvesCoreModule } from "@/shelves/module";
 import { buildShelf } from "@/shelves/testing";
@@ -41,6 +41,8 @@ import {
   type CellDecorationRef,
 } from "./ui/cell-decoration-map-key";
 import { useCellDecorations } from "./use-cell-decorations";
+
+import type { JournalDecoration } from "./config";
 
 // The cell map is keyed by period kind + anchor; mirror that for lookups.
 function key(period: Period): string {
@@ -1701,6 +1703,58 @@ describe("routine goals", () => {
     await nextTick();
 
     expect(styles()).toEqual([]);
+  });
+});
+
+const aiming = (value: number) => buildNumber({ goal: { type: "at-least", value } });
+
+describe("a number's goal changed while its cell is shown", () => {
+  const day = "2026-05-27";
+
+  async function mountDay(decoration: JournalDecoration) {
+    const { harness } = await buildHarnessFrom({
+      daily: fixedJournal("daily", { type: "day" }, { decorations: [decoration], routines: [aiming(8)] }),
+    });
+    harness.host.putFile(pathOf(day), "", { water: 6 });
+    harness.resolve(JournalsIndex).register({ journalName: "daily", anchor: day as AnchorString, path: pathOf(day) });
+    const period = DayPeriod.containing(date(day));
+    const { captured } = mount(harness, () =>
+      useCellDecorations({ periods: () => [period], journalNames: () => ["daily"] }),
+    );
+    const aimFor = async (value: number) => {
+      harness.resolve(JournalsRepository).update("daily", { routines: [aiming(value)] });
+      await nextTick();
+    };
+    return { aimFor, styles: () => captured.value?.get(key(period))?.value.styles };
+  }
+
+  it("marks the day once the goal comes within its value", async () => {
+    const { aimFor, styles } = await mountDay(
+      buildDecoration({
+        conditions: [buildCondition("routine", { routineId: "water-id", condition: "met" })],
+        styles: [buildStyle("background")],
+      }),
+    );
+    expect(styles()).toEqual([]);
+
+    await aimFor(6);
+
+    expect(styles()).toEqual([buildStyle("background")]);
+  });
+
+  it("recolors a ramp by the new goal", async () => {
+    const ramp = buildRamp({ routineId: "water-id" });
+    const { aimFor, styles } = await mountDay(
+      buildDecoration({
+        conditions: [buildCondition("has-note")],
+        styles: [{ ...buildStyle("background"), color: ramp }],
+      }),
+    );
+    expect(styles()).not.toEqual([{ type: "background", color: ramp.highest }]);
+
+    await aimFor(6);
+
+    expect(styles()).toEqual([{ type: "background", color: ramp.highest }]);
   });
 });
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { drawStyle, previewStyle, rampColorAt } from "./ramp";
+import { buildCheck, buildNumber, buildRating } from "@/journals/routines/testing";
+
+import { drawStyle, previewStyle, rampColorAt, rampSamples, rampScaleOf } from "./ramp";
 import { buildRamp, buildStyle } from "./testing";
 
 import type { ColorSettings, JournalDecorationBorder, JournalDecorationStyle } from "./config";
@@ -15,6 +17,23 @@ const ramp = buildRamp({ lowest, highest });
 const throughMiddle = buildRamp({ lowest, middle, highest });
 
 const nothing = () => null;
+
+describe("a routine's ramp scale", () => {
+  const upTo = (value: number) => buildNumber({ goal: { type: "at-least", value } });
+
+  it.each([
+    ["a rating", buildRating(), { start: 1, end: 5 }, [1, 2, 3, 4, 5]],
+    ["a number with an at-least goal", upTo(8), { start: 0, end: 8 }, [0, 2, 4, 6, 8]],
+    ["a decimal goal", upTo(0.3), { start: 0, end: 0.3 }, [0, 0.075, 0.15, 0.225, 0.3]],
+    ["a long goal", upTo(1_234_567), { start: 0, end: 1_234_567 }, [0, 308_642, 617_284, 925_925, 1_234_567]],
+    ["a number with an at-most goal", buildNumber({ goal: { type: "at-most", value: 2 } }), undefined, []],
+    ["a number without a goal", buildNumber(), undefined, []],
+    ["a check", buildCheck(), undefined, []],
+  ])("reads %s", (_label, routine, scale, samples) => {
+    expect(rampScaleOf(routine)).toEqual(scale);
+    expect(rampSamples(routine)).toEqual(samples);
+  });
+});
 
 describe("rampColorAt", () => {
   it.each([

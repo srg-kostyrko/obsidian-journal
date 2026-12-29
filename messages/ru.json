@@ -1336,7 +1336,7 @@
   "decoration_color_ramp_middle": "Середина",
   "decoration_color_ramp_middle_add": "Добавить средний цвет",
   "decoration_color_ramp_middle_remove": "Убрать средний цвет",
-  "decoration_color_ramp_missing": "Этот трекер больше не существует или не является оценкой.",
+  "decoration_color_ramp_missing": "Этот трекер больше не существует или не имеет шкалы, по которой выбирается цвет.",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],
@@ -1429,7 +1429,7 @@
     }
   ],
   "decoration_modal_no_conditions": "Условия пока не определены",
-  "decoration_modal_goal_never": "Цель отмечает неделю или месяц, поэтому она не может совпасть вместе с другими условиями здесь.",
+  "decoration_modal_goal_never": "Цель отметки относится к неделе или месяцу, поэтому она не может совпасть вместе с другими условиями здесь.",
   "decoration_section_description_calendar": "Оформляет ячейки дней в любом календаре, независимо от того, какие журналы показаны.",
   "decoration_section_description_journal": "Используйте оформление, чтобы выделять в календаре даты, отвечающие определённым условиям.",
   "decoration_section_description_shelf": "Оформляет ячейки дней, пока показана эта полка, независимо от того, какие журналы на ней лежат.",
@@ -2874,6 +2874,29 @@
       }
     }
   ],
+  "journal_routine_goal": "Цель",
+  "journal_routine_goal_invalid": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "Введите число больше 0.",
+        "goal=at-most": "Введите 0 или число больше."
+      }
+    }
+  ],
+  "journal_routine_goal_option": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=none": "Без цели",
+        "goal=at-least": "Не меньше",
+        "goal=at-most": "Не больше"
+      }
+    }
+  ],
+  "journal_routine_goal_value": "Значение цели",
   "journal_routine_kind": "Тип",
   "journal_routine_kind_option": [
     {
@@ -2917,6 +2940,16 @@
   "routine_row_empty": "(пусто)",
   "routine_row_invalid": "Это значение выходит за пределы того, что записывает трекер.",
   "routine_row_number_label": "Значение трекера {name}",
+  "routine_row_goal": [
+    {
+      "declarations": ["input goal", "input value"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "Цель: не меньше {value}",
+        "goal=at-most": "Цель: не больше {value}"
+      }
+    }
+  ],
   "routine_row_progress": [
     {
       "declarations": ["input period", "input state", "input done", "input target"],

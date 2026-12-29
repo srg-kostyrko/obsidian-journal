@@ -1238,7 +1238,7 @@
   "decoration_color_ramp_middle": "Middle",
   "decoration_color_ramp_middle_add": "Add middle color",
   "decoration_color_ramp_middle_remove": "Remove middle color",
-  "decoration_color_ramp_missing": "This routine no longer exists or is not a rating.",
+  "decoration_color_ramp_missing": "This routine no longer exists, or has no scale to take a color from.",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],
@@ -1331,7 +1331,7 @@
     }
   ],
   "decoration_modal_no_conditions": "No conditions defined yet",
-  "decoration_modal_goal_never": "A goal marks a week or a month, so it can never match together with the other conditions here.",
+  "decoration_modal_goal_never": "A check's goal marks a week or a month, so it can never match together with the other conditions here.",
   "decoration_section_description_calendar": "Decorate day cells in every calendar, whatever journals are shown.",
   "decoration_section_description_journal": "Use decorations to highlight dates in calendar that meet certain conditions.",
   "decoration_section_description_shelf": "Decorate day cells while this shelf is shown, whatever journals it holds.",
@@ -2780,6 +2780,29 @@
       }
     }
   ],
+  "journal_routine_goal": "Goal",
+  "journal_routine_goal_invalid": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "Enter a number above 0.",
+        "goal=at-most": "Enter 0 or a higher number."
+      }
+    }
+  ],
+  "journal_routine_goal_option": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=none": "No goal",
+        "goal=at-least": "At least",
+        "goal=at-most": "At most"
+      }
+    }
+  ],
+  "journal_routine_goal_value": "Goal value",
   "journal_routine_kind": "Kind",
   "journal_routine_kind_option": [
     {
@@ -2823,6 +2846,16 @@
   "routine_row_empty": "(empty)",
   "routine_row_invalid": "This value is outside what the routine records.",
   "routine_row_number_label": "Value of {name}",
+  "routine_row_goal": [
+    {
+      "declarations": ["input goal", "input value"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "Goal: at least {value}",
+        "goal=at-most": "Goal: at most {value}"
+      }
+    }
+  ],
   "routine_row_progress": [
     {
       "declarations": ["input period", "input state", "input done", "input target"],

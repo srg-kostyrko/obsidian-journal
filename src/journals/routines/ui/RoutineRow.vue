@@ -81,6 +81,12 @@ const progress = computed<string | null>(() =>
       }),
 );
 
+const goal = computed<string | null>(() =>
+  routine.kind === "number" && routine.goal !== undefined
+    ? m.routine_row_goal({ goal: routine.goal.type, value: String(routine.goal.value) })
+    : null,
+);
+
 // Described rather than labelled: an aria-label on the value would replace the raw text in the
 // button's accessible name, and the raw text is the only thing that says what is stored.
 const invalid = computed(() => value.kind === "invalid");
@@ -183,6 +189,7 @@ useModalEscape(() => open, onEscape);
         }}</span>
         <span v-else class="journal-routine-row__placeholder">{{ m.routine_row_set() }}</span>
         <span v-if="progress !== null" class="journal-routine-row__progress">{{ progress }}</span>
+        <span v-if="goal !== null" class="journal-routine-row__progress">{{ goal }}</span>
         <span v-if="invalid" :id="invalidId" class="journal-routine-row__hint" aria-hidden="true">
           {{ m.routine_row_invalid() }}
         </span>
@@ -245,6 +252,7 @@ useModalEscape(() => open, onEscape);
         </button>
       </div>
       <span v-if="progress !== null" class="journal-routine-row__progress">{{ progress }}</span>
+      <span v-if="goal !== null" class="journal-routine-row__progress">{{ goal }}</span>
     </template>
   </div>
 </template>

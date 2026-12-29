@@ -128,7 +128,8 @@ A **Rating** routine also has:
 - One row per point of the scale, for an optional label for that point — `Low` for `1`, `Great` for
   `5`. Leave a point's label empty to have none.
 
-A **Number** routine also has a **Unit**, such as `h` or `km`. Leave it empty for none.
+A **Number** routine also has a **Unit**, such as `h` or `km`, which can stay empty, and a **Goal**: a
+value to reach or to stay within. See [Setting a goal for a number](#number-goal).
 
 A **Check** routine on a daily journal also has **Expected**: how often you mean to do it. See
 [How often you expect a check](#how-often-you-expect-a-check).
@@ -194,6 +195,34 @@ anywhere. Going back to **No expectation** removes the count. Days you skipped s
 To see on the calendar which weeks or months went to plan, give the journal a decoration on the
 [routine's goal](/decorations#routine-goal).
 
+## Setting a goal for a number {#number-goal}
+
+A **Number** routine, on a journal of any kind, can say what you are aiming for. Set **Goal** in the
+routine's settings to:
+
+- **No goal** — the default. The routine only records.
+- **At least** — with a **Goal value** above 0, such as 8 glasses of water.
+- **At most** — with a **Goal value** of 0 or more, such as 2 coffees.
+
+Wherever the routine is recorded, its row then shows the goal, such as `Goal: at least 8`. It is there
+before you record anything, and nothing in the row says whether the goal was met. A
+[decoration](/decorations#number-goal) can mark that on the calendar:
+
+| Goal       | Recorded         | The goal is |
+| ---------- | ---------------- | ----------- |
+| At least 8 | 8 or more        | met         |
+| At least 8 | above 0, under 8 | partly met  |
+| At least 8 | 0 or less        | neither     |
+| At most 2  | 2 or less        | met         |
+| At most 2  | above 2          | neither     |
+| Either     | nothing          | neither     |
+
+A period you recorded nothing for never counts as staying within an **At most** goal. Record `0` when
+you mean none.
+
+A goal is about one period's own value. Values of single days are not added up over a week or a
+month: for 20 km a week, put the number on a weekly journal and record the total there.
+
 ## Converting a choice question {#converting-a-choice-question}
 
 ::: v-pre
@@ -256,7 +285,8 @@ converted.
 **Create calendar decoration** on a routine's row opens a new [decoration](/decorations) already
 filled in and named after the routine. A **Check** puts a small circle on each period it is done, and
 a **Number** on each period it is recorded. A **Rating** colors the background of each period it is
-recorded, [from the lowest point's color to the highest's](/decorations#ramp). Change what you like and choose **Create**;
+recorded, [from the lowest point's color to the highest's](/decorations#ramp). A **Number** with an **At least** goal can be
+[colored by how far it got](/decorations#ramp) too, if you change the color. Change what you like and choose **Create**;
 closing the dialog adds nothing. The decoration is an ordinary one, listed under **Journal
 decorations**, and later changes to the routine's name do not rename it. On a custom interval journal it marks the interval in
 interval lists and navigation blocks, not a day in a calendar; see [Routine](/decorations#routine).
@@ -355,6 +385,21 @@ Tuesday's note to `gym: missed` turns it to `Week: 0 of 3`.
 
 For something you want to avoid, name the routine after what you want to record as done, such as
 Stayed off social media.
+
+### Drinking eight glasses of water
+
+On a daily journal, a **Number** routine named Water on property `water` with unit `glasses`, and
+**Goal** set to **At least** with `8` as its **Goal value**. In a note with `water: 6`, this block shows
+Water with `6 glasses` and `Goal: at least 8`:
+
+````markdown
+```journal-routines
+routines: [water]
+```
+````
+
+To see on the calendar which days got there, see
+[Days that reached a number](/decorations#days-that-reached-a-number).
 
 ### Turning a mood question into a rating
 

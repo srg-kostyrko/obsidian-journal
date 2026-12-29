@@ -16,7 +16,7 @@ import { journalsCoreModule } from "@/journals/module";
 import { fixedJournal } from "@/journals/testing";
 import { overrideWith, overrideWithClass, testContainer, type TestHarness } from "@/testing";
 
-import { buildCheck } from "../testing";
+import { buildCheck, buildNumber } from "../testing";
 
 import RoutineRows from "./RoutineRows.vue";
 
@@ -625,6 +625,49 @@ describe("RoutineRows", () => {
       expect(harness.notices.messages).toEqual([m.routine_row_write_failed({ name: "Mood" })]);
       expect(toggle("Mood").textContent).toContain("2");
     });
+  });
+});
+
+const entriesOf = (routine: Routine): RoutineRowEntry[] => [{ kind: "routine", routine }];
+
+describe("RoutineRows with a number's goal", () => {
+  beforeAll(() => initLocale("en"));
+
+  const water = buildNumber({ goal: { type: "at-least", value: 8 } });
+  const goal = m.routine_row_goal({ goal: "at-least", value: "8" });
+
+  it("shows the goal beside the value", async () => {
+    await mount({ water: 6 }, { entries: entriesOf(water) });
+    expect(toggle("Water").textContent).toContain("6 glasses");
+    expect(toggle("Water").textContent).toContain(goal);
+  });
+
+  it("shows an at-most goal", async () => {
+    await mount({ water: 6 }, { entries: entriesOf(buildNumber({ goal: { type: "at-most", value: 2.5 } })) });
+    expect(toggle("Water").textContent).toContain(m.routine_row_goal({ goal: "at-most", value: "2.5" }));
+  });
+
+  it("shows the goal before anything is recorded", async () => {
+    await mount({}, { entries: entriesOf(water) });
+    expect(toggle("Water").textContent).toContain(m.routine_row_set());
+    expect(toggle("Water").textContent).toContain(goal);
+  });
+
+  it("keeps the goal while the row is open", async () => {
+    await mount({ water: 6 }, { entries: entriesOf(water) });
+    await fireEvent.click(toggle("Water"));
+    expect(numberInput("Water").value).toBe("6");
+    expect(screen.getByText(goal)).toBeTruthy();
+  });
+
+  it("shows the goal in a read-only row", async () => {
+    await mount({ water: 6 }, { entries: entriesOf(water), readonly: true });
+    expect(screen.getByText(goal)).toBeTruthy();
+  });
+
+  it("shows none for a number without one", async () => {
+    await mount({ water: 6 }, { entries: entriesOf(buildNumber()) });
+    expect(toggle("Water").textContent).not.toContain("Goal");
   });
 });
 

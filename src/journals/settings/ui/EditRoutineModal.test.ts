@@ -7,7 +7,7 @@ import { installTestCalendar } from "@/calendar/testing";
 import { m } from "@/i18n";
 import { journalsCoreModule } from "@/journals/module";
 import type { TypeId } from "@/journals/notelets/config";
-import { buildNoteletType, fixedJournal } from "@/journals/testing";
+import { buildNoteletType, customJournal, fixedJournal } from "@/journals/testing";
 import { testContainer, type TestHarness } from "@/testing";
 
 import { MAX_RATING_POINTS, type Routine, type RoutineId } from "../../routines/config";
@@ -49,6 +49,8 @@ const propertyInput = (): HTMLElement => screen.getByLabelText(m.journal_routine
 const kindSelect = (): HTMLElement => screen.getByLabelText(m.journal_routine_kind());
 const expectedSelect = (): HTMLSelectElement => screen.getByLabelText(m.journal_routine_expected());
 const timesInput = (): HTMLInputElement => screen.getByLabelText(m.journal_routine_times());
+const goalSelect = (): HTMLSelectElement => screen.getByLabelText(m.journal_routine_goal());
+const goalInput = (): HTMLInputElement => screen.getByLabelText(m.journal_routine_goal_value());
 const startInput = (): HTMLElement => screen.getByLabelText(m.journal_routine_scale_start());
 const endInput = (): HTMLElement => screen.getByLabelText(m.journal_routine_scale_end());
 const labelInput = (point: number): HTMLElement =>
@@ -76,6 +78,11 @@ const warning = (): string => m.journal_routine_type_conflict({ property: "mood"
 async function setTimes(text: string): Promise<void> {
   await userEvent.clear(timesInput());
   if (text !== "") await userEvent.type(timesInput(), text);
+}
+
+async function setGoal(text: string): Promise<void> {
+  await userEvent.clear(goalInput());
+  if (text !== "") await userEvent.type(goalInput(), text);
 }
 
 async function submitForm(): Promise<void> {
@@ -429,6 +436,101 @@ describe("EditRoutineModal", () => {
         expect(submit).toHaveBeenCalledOnce();
       });
       expect(submit.mock.calls[0]?.[0]).toEqual({ ...slept, kind: "number", unit: "" });
+    });
+  });
+
+  describe("goal", () => {
+    const atLeast: Routine = { ...steps, unit: "km", goal: { type: "at-least", value: 7.5 } };
+
+    async function edit(routine: Routine, journal = fixedJournal("daily", { type: "day" })) {
+      const harness = await testContainer({
+        modules: [journalsCoreModule],
+        data: { journals: { daily: { ...journal, routines: [routine] } } },
+      });
+      return harness.renderModal(EditRoutineModal, { props: { journalName: "daily", routineId: routine.id } });
+    }
+
+    it("is offered for a number only", async () => {
+      await edit(mood);
+      expect(screen.queryByLabelText(m.journal_routine_goal())).toBeNull();
+      await userEvent.selectOptions(kindSelect(), "check");
+      expect(screen.queryByLabelText(m.journal_routine_goal())).toBeNull();
+      await userEvent.selectOptions(kindSelect(), "number");
+      expect(goalSelect().value).toBe("none");
+      expect(screen.queryByLabelText(m.journal_routine_goal_value())).toBeNull();
+    });
+
+    it.each([
+      ["weekly", fixedJournal("daily", { type: "week" })],
+      ["custom interval", customJournal("daily", "day", 10, "2026-08-01")],
+    ])("is offered on a %s journal", async (_label, journal) => {
+      const { submit } = await edit(steps, journal);
+      await userEvent.selectOptions(goalSelect(), "at-least");
+      await setGoal("8");
+      await submitForm();
+      await waitFor(() => {
+        expect(submit).toHaveBeenCalledWith({ ...steps, goal: { type: "at-least", value: 8 } });
+      });
+    });
+
+    it.each([
+      ["at-least", "0.5", 0.5],
+      ["at-most", "0", 0],
+    ])("saves a goal of %s %s", async (type, text, value) => {
+      const { submit } = await edit(steps);
+      await userEvent.selectOptions(goalSelect(), type);
+      await setGoal(text);
+      await submitForm();
+      await waitFor(() => {
+        expect(submit).toHaveBeenCalledWith({ ...steps, goal: { type, value } });
+      });
+    });
+
+    it.each([
+      ["at-least", "0"],
+      ["at-least", ""],
+      ["at-most", "-1"],
+      ["at-most", ""],
+    ] as const)("refuses a goal of %s '%s'", async (type, text) => {
+      const { submit } = await edit(steps);
+      await userEvent.selectOptions(goalSelect(), type);
+      await setGoal(text);
+      await submitForm();
+      await waitFor(() => {
+        expect(screen.getByText(m.journal_routine_goal_invalid({ goal: type }))).toBeTruthy();
+      });
+      expect(submit).not.toHaveBeenCalled();
+    });
+
+    it("opens on a stored goal and saves it untouched", async () => {
+      const { submit } = await edit(atLeast);
+      expect(goalSelect().value).toBe("at-least");
+      expect(goalInput().value).toBe("7.5");
+      await submitForm();
+      await waitFor(() => {
+        expect(submit).toHaveBeenCalledWith(atLeast);
+      });
+    });
+
+    it("drops the goal when set to no goal", async () => {
+      const { submit } = await edit(atLeast);
+      await userEvent.selectOptions(goalSelect(), "none");
+      await submitForm();
+      await waitFor(() => {
+        expect(submit).toHaveBeenCalledOnce();
+      });
+      expect(submit.mock.calls[0]?.[0]).not.toHaveProperty("goal");
+    });
+
+    it("drops the goal when the kind changes, whatever its field held", async () => {
+      const { submit } = await edit(atLeast);
+      await setGoal("-3");
+      await userEvent.selectOptions(kindSelect(), "check");
+      await submitForm();
+      await waitFor(() => {
+        expect(submit).toHaveBeenCalledWith({ id: steps.id, name: "Steps", frontmatterKey: "steps", kind: "check" });
+      });
+      expect(submit.mock.calls[0]?.[0]).not.toHaveProperty("goal");
     });
   });
 

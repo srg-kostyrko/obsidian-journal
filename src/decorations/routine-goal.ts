@@ -18,9 +18,8 @@ export function goalPeriods(
 ): ReadonlySet<CadencePeriod> {
   const periods = new Set<CadencePeriod>();
   for (const condition of conditions) {
-    if (!isGoalCondition(condition)) continue;
-    const cadence = cadenceOf(condition.routineId);
-    if (cadence !== undefined) periods.add(cadencePeriod(cadence));
+    const period = goalPeriodOf(condition, cadenceOf);
+    if (period !== undefined) periods.add(period);
   }
   return periods;
 }
@@ -30,14 +29,18 @@ export function goalMatches(condition: GoalCondition, verdict: CadenceVerdict | 
   return condition.condition === "met" ? verdict.met : verdict.done > 0 && !verdict.met;
 }
 
+/** The week or month a condition is about, or undefined when the journal's own period answers it. */
+export function goalPeriodOf(
+  condition: JournalDecorationCondition,
+  cadenceOf: CadenceLookup,
+): CadencePeriod | undefined {
+  const cadence = isGoalCondition(condition) ? cadenceOf(condition.routineId) : undefined;
+  return cadence === undefined ? undefined : cadencePeriod(cadence);
+}
+
 /** The one period length a decoration is about, when goals over it are all it asks. */
 export function goalOnlyPeriod(decoration: JournalDecoration, cadenceOf: CadenceLookup): CadencePeriod | undefined {
-  const periods = new Set(
-    decoration.conditions.map((condition) => {
-      const cadence = isGoalCondition(condition) ? cadenceOf(condition.routineId) : undefined;
-      return cadence === undefined ? undefined : cadencePeriod(cadence);
-    }),
-  );
+  const periods = new Set(decoration.conditions.map((condition) => goalPeriodOf(condition, cadenceOf)));
   return periods.size === 1 ? [...periods].at(0) : undefined;
 }
 
@@ -46,6 +49,7 @@ export function goalsNeverMatch(
   decoration: Pick<JournalDecoration, "mode" | "conditions">,
   cadenceOf: CadenceLookup,
 ): boolean {
-  if (decoration.mode !== "and" || !decoration.conditions.some(isGoalCondition)) return false;
-  return !decoration.conditions.every(isGoalCondition) || goalPeriods(decoration, cadenceOf).size > 1;
+  if (decoration.mode !== "and") return false;
+  const asked = new Set(decoration.conditions.map((condition) => goalPeriodOf(condition, cadenceOf)));
+  return asked.size > 1;
 }

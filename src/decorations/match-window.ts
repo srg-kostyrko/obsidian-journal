@@ -1,6 +1,6 @@
 import { periodOfKind, window, type CalendarDate, type Period, type PeriodKind } from "@/calendar";
 
-import { isGoalCondition } from "./routine-goal";
+import { goalPeriodOf, type CadenceLookup } from "./routine-goal";
 
 import type { JournalDecoration, JournalDecorationCondition } from "./config";
 
@@ -31,8 +31,8 @@ export function fixedWindow(kind: PeriodKind, reference: CalendarDate, direction
 
 const NOTE_BASED: ReadonlySet<JournalDecorationCondition["type"]> = new Set(["title", "note-size", "routine"]);
 
-function isNoteBased(c: JournalDecorationCondition): boolean {
-  if (isGoalCondition(c)) return false;
+function isNoteBased(c: JournalDecorationCondition, cadenceOf: CadenceLookup): boolean {
+  if (goalPeriodOf(c, cadenceOf) !== undefined) return false;
   // Notelets carry their own items, so only a question confined to the period note needs one.
   if (c.type === "tasks" || c.type === "tag" || c.type === "property") return c.source === "note";
   if (c.type === "has-note") return c.presence === "exists";
@@ -42,10 +42,11 @@ function isNoteBased(c: JournalDecorationCondition): boolean {
 // Under "and" every condition must hold, so one note-based condition makes the whole rule
 // depend on a note existing. Under "or" a single date or weekday condition can fire without
 // one, so notes are only required when nothing else can carry the match.
-export function needsNotes(decoration: JournalDecoration): boolean {
+export function needsNotes(decoration: JournalDecoration, cadenceOf: CadenceLookup): boolean {
   const { conditions } = decoration;
   if (conditions.length === 0) return false;
-  return decoration.mode === "and" ? conditions.some(isNoteBased) : conditions.every(isNoteBased);
+  const noteBased = (condition: JournalDecorationCondition): boolean => isNoteBased(condition, cadenceOf);
+  return decoration.mode === "and" ? conditions.some(noteBased) : conditions.every(noteBased);
 }
 
 export function hasNoteSizeCondition(decoration: JournalDecoration): boolean {

@@ -1302,7 +1302,7 @@
   "decoration_color_ramp_middle": "중간",
   "decoration_color_ramp_middle_add": "중간 색상 추가",
   "decoration_color_ramp_middle_remove": "중간 색상 제거",
-  "decoration_color_ramp_missing": "이 루틴은 더 이상 존재하지 않거나 평가가 아닙니다.",
+  "decoration_color_ramp_missing": "이 루틴은 더 이상 존재하지 않거나 색상의 기준이 될 척도가 없습니다.",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],
@@ -1395,7 +1395,7 @@
     }
   ],
   "decoration_modal_no_conditions": "아직 정의된 조건이 없습니다",
-  "decoration_modal_goal_never": "목표는 주 또는 월을 표시하므로 여기의 다른 조건과 함께 일치할 수 없습니다.",
+  "decoration_modal_goal_never": "체크의 목표는 주 또는 월을 표시하므로 여기의 다른 조건과 함께 일치할 수 없습니다.",
   "decoration_section_description_calendar": "표시된 저널과 관계없이 모든 달력의 날짜 셀을 장식합니다.",
   "decoration_section_description_journal": "장식을 사용하면 특정 조건을 충족하는 날짜를 달력에서 강조할 수 있습니다.",
   "decoration_section_description_shelf": "이 선반이 표시되는 동안, 선반에 담긴 저널과 관계없이 날짜 셀을 장식합니다.",
@@ -2762,6 +2762,29 @@
       }
     }
   ],
+  "journal_routine_goal": "목표",
+  "journal_routine_goal_invalid": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "0보다 큰 숫자를 입력하세요.",
+        "goal=at-most": "0 이상의 숫자를 입력하세요."
+      }
+    }
+  ],
+  "journal_routine_goal_option": [
+    {
+      "declarations": ["input goal"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=none": "목표 없음",
+        "goal=at-least": "이상",
+        "goal=at-most": "이하"
+      }
+    }
+  ],
+  "journal_routine_goal_value": "목표 값",
   "journal_routine_kind": "종류",
   "journal_routine_kind_option": [
     {
@@ -2805,6 +2828,16 @@
   "routine_row_empty": "(비어 있음)",
   "routine_row_invalid": "이 값은 루틴이 기록하는 범위를 벗어났습니다.",
   "routine_row_number_label": "{name} 값",
+  "routine_row_goal": [
+    {
+      "declarations": ["input goal", "input value"],
+      "selectors": ["goal"],
+      "match": {
+        "goal=at-least": "목표: {value} 이상",
+        "goal=at-most": "목표: {value} 이하"
+      }
+    }
+  ],
   "routine_row_progress": [
     {
       "declarations": ["input period", "input state", "input done", "input target"],

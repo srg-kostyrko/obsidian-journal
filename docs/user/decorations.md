@@ -16,7 +16,8 @@ applies.
 | Decorate every calendar, or every journal on a shelf | [Where decorations live](#where-decorations-live)                                |
 | Color days by a property, a tag or the title         | [Frontmatter property](#frontmatter-property), [Title and tags](#title-and-tags) |
 | Mark days by a routine you recorded                  | [Routine](#routine)                                                              |
-| Mark weeks or months a routine went to plan          | [A routine's goal](#routine-goal)                                                |
+| Mark weeks or months a routine went to plan          | [A check's goal](#routine-goal)                                                  |
+| Mark periods a number reached its goal               | [A number's goal](#number-goal)                                                  |
 | Show how much you wrote                              | [Note size](#note-size)                                                          |
 | Mark dates other notes link to, or that have no note | [Linked from notes](#linked), [Has note](#has-note)                              |
 | Mark days you created notes on                       | [Notes created](#created)                                                        |
@@ -27,11 +28,11 @@ applies.
 
 ## Where decorations live {#where-decorations-live}
 
-| Section                  | Found on                   | Applies to                                                                          | Conditions                    |
-| ------------------------ | -------------------------- | ----------------------------------------------------------------------------------- | ----------------------------- |
-| **Calendar decorations** | the main settings page     | day cells in every calendar, whatever journals are shown                            | date and weekday only         |
-| **Shelf decorations**    | a [shelf](/shelves)'s page | day cells while this shelf is shown, whatever journals it holds                     | date and weekday only         |
-| **Journal decorations**  | a journal's settings page  | the journal's own periods, and weeks or months by a [routine's goal](#routine-goal) | all of them, by period length |
+| Section                  | Found on                   | Applies to                                                                        | Conditions                    |
+| ------------------------ | -------------------------- | --------------------------------------------------------------------------------- | ----------------------------- |
+| **Calendar decorations** | the main settings page     | day cells in every calendar, whatever journals are shown                          | date and weekday only         |
+| **Shelf decorations**    | a [shelf](/shelves)'s page | day cells while this shelf is shown, whatever journals it holds                   | date and weekday only         |
+| **Journal decorations**  | a journal's settings page  | the journal's own periods, and weeks or months by a [check's goal](#routine-goal) | all of them, by period length |
 
 A calendar showing **All journals** draws every shelf's decorations. Calendar decorations are the
 vault-wide layer, and the rest of this page calls them vault-wide.
@@ -136,10 +137,11 @@ A property condition can look in notelets too, with the same settings as a tag c
 [routines](/routines). Pick the **Routine**, then a comparison; which ones are offered depends on the
 routine's kind:
 
-| Kind           | Comparisons                                                                                                                                          |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rating, number | **Recorded**, **Not recorded**, **Is**, **At least**, **At most**                                                                                    |
-| Check          | **Recorded**, **Not recorded**, **Done**, **Missed**, **Skipped**, and [**Goal met**, **Goal partly met**](#routine-goal) when it has an expectation |
+| Kind   | Comparisons                                                                                                                                          |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rating | **Recorded**, **Not recorded**, **Is**, **At least**, **At most**                                                                                    |
+| Number | the same, and [**Goal met**](#number-goal) when it has a goal, with **Goal partly met** when that is **At least**                                    |
+| Check  | **Recorded**, **Not recorded**, **Done**, **Missed**, **Skipped**, and [**Goal met**, **Goal partly met**](#routine-goal) when it has an expectation |
 
 - For a rating you pick a point of its scale, shown with its label if it has one. For a number you type the
   value, and the routine's unit stands beside it.
@@ -162,7 +164,7 @@ interval lists and navigation blocks. To mark a day in a calendar's grid, add an
 The **Routines** section of a journal's settings can [fill in such a decoration for
 you](/routines#showing-a-routine-on-the-calendar).
 
-#### A routine's goal {#routine-goal}
+#### A check's goal {#routine-goal}
 
 On a daily journal, a **Check** routine that says [how often you expect it](/routines#how-often-you-expect-a-check) has a
 goal for each week or month, and two more comparisons:
@@ -188,9 +190,29 @@ week number or heading shows the count, such as "Gym: 2 of 3", under the decorat
 - Every other condition is about a day, so it never holds on a week number or a month's heading. Under
   **Decorate when any condition is fulfilled**, **Goal met** and **Done** together mark the week and
   each done day. Under **Decorate when all conditions are fulfilled** they never match, and neither do
-  a weekly and a monthly goal together; the editor says so.
+  a weekly and a monthly goal together; the editor says so. A [number's goal](#number-goal) counts as a
+  condition about a day here.
 - Setting the routine back to **No expectation** stops the decoration from matching. It is kept, and
   matches again once the routine has an expectation.
+
+#### A number's goal {#number-goal}
+
+A **Number** routine with a [goal](/routines#number-goal) also offers:
+
+- **Goal met** — the period's value reaches an **At least** goal, or stays within an **At most** one.
+- **Goal partly met** — the value is above 0 and has not reached the goal. Only an **At least** goal
+  offers it.
+
+They follow the goal, so changing it in the routine's settings moves the marks. A period with nothing
+recorded matches neither, and a value over an **At most** goal is not marked in any way.
+
+Unlike a check's, a number's goal is about one period of its own journal, so the decoration is drawn
+where the journal's others are: on days for a daily journal, on week numbers for a weekly one, and in
+navigation blocks and interval lists too. It combines with other conditions, such as **Check weekday**.
+Pointing at the cell shows the decoration's [name](#name), without the value.
+
+If the routine loses its goal, or **Goal partly met** is left on a goal changed to **At most**, the
+condition never matches and the editor says so.
 
 ### Note size
 
@@ -432,7 +454,7 @@ first does not.
 - **Corner** — a triangle in a corner; click a corner to add one.
 
 Every color can be transparent, a theme color, or a custom color, and in a journal with a rating
-routine it can also [follow the rating](#ramp). Besides the interface colors, the
+routine, or a number with an **At least** goal, it can also [follow the value](#ramp). Besides the interface colors, the
 theme colors include the theme's palette — red, orange, yellow, green, cyan, blue, purple and pink —
 which follow the theme and switch with light and dark mode.
 
@@ -445,28 +467,30 @@ mark smaller, move it to the center column — above, on or below the date — w
 or widen the pane. A mark in a top or bottom position reserves height the same way, which can make
 the rows taller.
 
-### Coloring by a rating {#ramp}
+### Coloring by a routine {#ramp}
 
-**By routine**, in the list of color kinds, colors each period by where its rating falls on the scale.
-It is offered in a journal's own decorations once the journal has a **Rating**
-[routine](/routines), for every style that has a color.
+**By routine**, in the list of color kinds, colors each period by where its value falls on a scale. For
+a **Rating** [routine](/routines) that is the rating's own scale. For a **Number** with an **At least**
+[goal](/routines#number-goal) it runs from 0 to the goal: a value past the goal keeps the **Highest**
+color, and one below 0 the **Lowest**. It is offered in a journal's own decorations once the journal has
+such a routine, for every style that has a color.
 
 - Pick the routine, then the **Lowest** and **Highest** colors; each is shown with the scale's end it
-  stands for. Points in between are blends of the two, and the row of swatches shows the color each
-  point gets.
+  stands for. Values in between are blends of the two, and the row of swatches shows the color each
+  point of a rating gets, or five steps on the way to a number's goal.
 - **Add middle color** puts a third color halfway along the scale, so the lower half blends from
   **Lowest** to **Middle** and the upper half from **Middle** to **Highest**.
-- A period with no note, no value, or a value outside the scale gets nothing from that style. The
+- A period with no note, no value, or a value outside a rating's scale gets nothing from that style. The
   decoration's other styles are drawn as usual, and so are the other sides of a border colored per side.
 - The color is only what a match looks like. The decoration's conditions still decide which periods
   it applies to.
 
-The colors follow the routine's scale: change the scale and every period is recolored. If the routine
-stops being a rating, the style is no longer drawn and the editor says so.
+The colors follow the routine: change the scale or the goal and every period is recolored. If the routine
+no longer has either, or its goal becomes **At most**, the style is no longer drawn and the editor says so.
 [Deleting the routine](/routines#deleting-a-routine) removes the styles it colors.
 
 Previews in settings have no note to read, so they show the **Highest** color. On a device whose web
-view cannot blend colors, each point gets the nearest of the colors you picked.
+view cannot blend colors, each value gets the nearest of the colors you picked.
 
 Example: [Mood from faint to strong](#mood-from-faint-to-strong).
 
@@ -479,13 +503,13 @@ thing — a birthday, a release, a deadline — so its mark says what it is:
   every named decoration on it: "May 12, 2026 · Release day". A screen reader hears the same. A
   decoration counts whether or not its marks made it into the cell — behind another decoration's
   background, or past the [marks shown per position](#marks-shown-per-position) — but not where a
-  [rating color](#ramp) leaves it nothing to draw.
+  [routine color](#ramp) leaves it nothing to draw.
 - **Navigation blocks.** A segment with **Add decorations** on shows the names as its tooltip; with
   **Decorate whole block** on, every segment carries the block's names too.
 - **Settings and the breakdown.** The name heads the decoration's row, and **Explain decorations**
   shows it next to the owner. The conditions stay listed under it.
 
-An unnamed decoration adds nothing to a tooltip, except that one on a [routine's goal](#routine-goal)
+An unnamed decoration adds nothing to a tooltip, except that one on a [check's goal](#routine-goal)
 still shows the count. On mobile there is no pointer to hover with, so the
 names show only through **Explain decorations**. A toolbar's period buttons do not show names.
 
@@ -515,8 +539,8 @@ Example: [A shelf color and a crowded cell](#a-shelf-color-and-a-crowded-cell).
 - **Match badge.** Each decoration in a settings list says how often it matched recently: "Matched 3
   of the last 90 days", or "Matched nothing in the last 26 weeks". The window is 90 days, 26 weeks,
   12 months, 8 quarters, 5 years or 20 intervals, counted back from today — or forward, for a journal
-  that has not started. A period where a [rating color](#ramp) leaves the decoration nothing to draw is
-  not counted. A decoration made only of [routine goals](#routine-goal) over the same length of period
+  that has not started. A period where a [routine color](#ramp) leaves the decoration nothing to draw is
+  not counted. A decoration made only of [checks' goals](#routine-goal) over the same length of period
   counts the weeks or months it can mark, though its journal is daily. A note-size decoration shows no count — working it out would mean reading every
   note in the window — but still says "No notes yet" when the window holds no notes at all.
 - **Explain decorations.** Right-click a decorated cell — in a calendar, a navigation block, or a
@@ -584,6 +608,22 @@ first to **Goal met**, and of the second to **Goal partly met** with a fainter c
 | 0                     | not decorated      | the week alone       |
 | 2                     | the faint circle   | `Gym: 2 of 3`        |
 | 3                     | the success circle | `Gym: 3 of 3`        |
+
+### Days that reached a number
+
+The daily journal has a **Number** routine named Water, with **Goal** set to **At least** and `8`. Two
+decorations check it, each with a color of its own:
+
+| Decoration | Condition                                      | Style                                       |
+| ---------- | ---------------------------------------------- | ------------------------------------------- |
+| 1          | **Check routine** — Water, **Goal met**        | a **Shape** in the theme's success color    |
+| 2          | **Check routine** — Water, **Goal partly met** | a **Shape** in the theme's faint text color |
+
+| The note's `water` | The day's cell     |
+| ------------------ | ------------------ |
+| `6`                | the faint circle   |
+| `8`                | the success circle |
+| no `water`         | not decorated      |
 
 ### Word-count bands
 

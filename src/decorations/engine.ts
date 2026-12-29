@@ -28,7 +28,7 @@ import {
   checkTitle,
   checkWeekday,
 } from "./engine-checks";
-import { drawStyle, rampColorAt } from "./ramp";
+import { drawStyle, rampColorAt, rampScaleOf } from "./ramp";
 import { checkRoutine } from "./routine-condition";
 import { goalMatches, goalPeriods, isGoalCondition } from "./routine-goal";
 
@@ -453,12 +453,13 @@ export class DecorationEngine {
         if (!matched) continue;
         push(period, binding, (ramp) => {
           const routine = config.routines.find((candidate) => candidate.id === ramp.routineId);
-          if (routine?.kind !== "rating") return null;
+          const scale = routine === undefined ? undefined : rampScaleOf(routine);
+          if (routine === undefined || scale === undefined) return null;
           const note = metadataFor(binding.journalName, canonical).getOrUndefined();
           if (note === undefined) return null;
           const recorded = classifyRoutineValue(routine, note.properties);
           if (recorded.kind !== "recorded" || typeof recorded.value !== "number") return null;
-          return rampColorAt(ramp, routine, recorded.value);
+          return rampColorAt(ramp, scale, recorded.value);
         });
       }
     }

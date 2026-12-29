@@ -21,9 +21,11 @@ import UiToggleGroup from "@/ui/UiToggleGroup.vue";
 import { MAX_TIMES } from "../../routines/cadence";
 import { MAX_RATING_POINTS, newRoutineId, ratingPoints, scaleOf } from "../../routines/config";
 import { takenRoutineKeys } from "../../routines/keys";
+import { isGoalValue } from "../../routines/number-goal";
 
 import type { Cadence } from "../../routines/cadence";
 import type { Routine, RoutineId, RoutineKind } from "../../routines/config";
+import type { NumberGoal } from "../../routines/number-goal";
 
 const props = withDefaults(defineProps<{ journalName: string; routineId?: RoutineId }>(), {
   routineId: undefined,
@@ -42,6 +44,7 @@ const takenKeys = computed(() => (config.value ? takenRoutineKeys(config.value, 
 const KINDS = ["rating", "check", "number"] as const satisfies readonly RoutineKind[];
 const EXPECTED = ["none", "week", "month", "weekdays"] as const;
 type Expected = (typeof EXPECTED)[number];
+const GOALS = ["none", "at-least", "at-most"] as const satisfies readonly ("none" | NumberGoal["type"])[];
 
 // Only a day journal's periods add up to a week or a month.
 const isDaily = computed(() => config.value?.write.type === "day");
@@ -57,6 +60,8 @@ interface FormValues {
   expected: Expected;
   times: number | undefined;
   weekdays: number[];
+  goal: (typeof GOALS)[number];
+  goalValue: number | undefined;
 }
 
 function timesOf(entered: { expected: Expected; times: unknown }): number | undefined {
@@ -70,12 +75,25 @@ function expectedOf(cadence: Cadence | undefined): Expected {
   return cadence.type === "times" ? cadence.per : "weekdays";
 }
 
+function goalFrom(entered: {
+  kind: RoutineKind;
+  goal: FormValues["goal"];
+  goalValue: unknown;
+}): NumberGoal | undefined {
+  const { kind, goal: type, goalValue: value } = entered;
+  if (kind !== "number" || type === "none" || !isGoalValue(type, value)) return undefined;
+  return { type, value };
+}
+
 const initial = current.value;
+const initialGoal = initial?.kind === "number" ? initial.goal : undefined;
 const initialCadence = initial?.kind === "check" ? initial.cadence : undefined;
 type Asked = Pick<FormValues, "kind" | "expected">;
 const asksExpected = (entered: Pick<Asked, "kind">): boolean => entered.kind === "check" && isDaily.value;
 const asksTimes = (entered: Asked): boolean =>
   asksExpected(entered) && (entered.expected === "week" || entered.expected === "month");
+const asksGoalValue = (entered: Pick<FormValues, "kind" | "goal">): boolean =>
+  entered.kind === "number" && entered.goal !== "none";
 const asksWeekdays = (entered: Asked): boolean => asksExpected(entered) && entered.expected === "weekdays";
 
 const { defineField, errorBag, handleSubmit, values } = useForm<FormValues>({
@@ -89,6 +107,8 @@ const { defineField, errorBag, handleSubmit, values } = useForm<FormValues>({
     expected: expectedOf(initialCadence),
     times: initialCadence?.type === "times" ? initialCadence.times : 3,
     weekdays: initialCadence?.type === "weekdays" ? [...initialCadence.weekdays] : [],
+    goal: initialGoal?.type ?? "none",
+    goalValue: initialGoal?.value,
   },
   validationSchema: toTypedSchema(
     v.pipe(
@@ -109,6 +129,8 @@ const { defineField, errorBag, handleSubmit, values } = useForm<FormValues>({
         expected: v.picklist(EXPECTED),
         times: v.unknown(),
         weekdays: v.array(v.number()),
+        goal: v.picklist(GOALS),
+        goalValue: v.unknown(),
       }),
       v.forward(
         v.check(
@@ -131,6 +153,13 @@ const { defineField, errorBag, handleSubmit, values } = useForm<FormValues>({
         v.check((entered) => !asksWeekdays(entered) || entered.weekdays.length > 0, m.journal_routine_days_required()),
         ["weekdays"],
       ),
+      v.forward(
+        v.check(
+          (entered) => !asksGoalValue(entered) || goalFrom(entered) !== undefined,
+          (issue) => m.journal_routine_goal_invalid({ goal: issue.input.goal === "at-most" ? "at-most" : "at-least" }),
+        ),
+        ["goalValue"],
+      ),
     ),
   ),
 });
@@ -144,6 +173,8 @@ const [unit, unitAttrs] = defineField("unit");
 const [expected] = defineField("expected");
 const [times] = defineField("times");
 const [weekdays] = defineField("weekdays");
+const [goal] = defineField("goal");
+const [goalValue] = defineField("goalValue");
 
 // A computed rather than a setup-time constant: weekdaysShort() is only reactive to the week grid
 // while it is read during render.
@@ -184,7 +215,10 @@ function candidateFrom(entered: FormValues): Routine {
     const cadence = cadenceFrom(entered);
     return cadence === undefined ? { ...base, kind: "check" } : { ...base, kind: "check", cadence };
   }
-  if (entered.kind === "number") return { ...base, kind: "number", unit: entered.unit };
+  if (entered.kind === "number") {
+    const aim = goalFrom(entered);
+    return { ...base, kind: "number", unit: entered.unit, ...(aim !== undefined && { goal: aim }) };
+  }
   // The schema refused a rating without a valid scale, so the fallback is never reached.
   const scale = scaleOf(entered) ?? { start: 1, end: 5 };
   return {
@@ -264,9 +298,25 @@ const onSubmit = handleSubmit((entered) => api.submit(candidateFrom(entered)));
       <UiToggleGroup v-model="weekdays" :options="weekdayOptions" :aria-label="m.journal_routine_days()" />
     </UiSettingRow>
 
-    <UiSettingRow v-if="values.kind === 'number'" :name="m.journal_routine_unit()">
-      <UiTextInput v-model="unit" v-bind="unitAttrs" :aria-label="m.journal_routine_unit()" />
-    </UiSettingRow>
+    <template v-if="values.kind === 'number'">
+      <UiSettingRow :name="m.journal_routine_unit()">
+        <UiTextInput v-model="unit" v-bind="unitAttrs" :aria-label="m.journal_routine_unit()" />
+      </UiSettingRow>
+      <UiSettingRow :name="m.journal_routine_goal()">
+        <UiDropdown v-model="goal" :aria-label="m.journal_routine_goal()">
+          <option v-for="option of GOALS" :key="option" :value="option">
+            {{ m.journal_routine_goal_option({ goal: option }) }}
+          </option>
+        </UiDropdown>
+      </UiSettingRow>
+      <UiSettingRow v-if="asksGoalValue(values)" :name="m.journal_routine_goal_value()">
+        <template #description>
+          <span v-for="error of errorBag.goalValue" :key="error" class="routine-form-error">{{ error }}</span>
+        </template>
+        <UiNumberInput v-model="goalValue" narrow step="any" :aria-label="m.journal_routine_goal_value()" />
+        <span v-if="values.unit !== ''">{{ values.unit }}</span>
+      </UiSettingRow>
+    </template>
 
     <UiSettingRow controls-only>
       <UiButton @click="api.cancel()">{{ m.common_action_cancel() }}</UiButton>

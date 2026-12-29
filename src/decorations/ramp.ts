@@ -1,3 +1,5 @@
+import { ratingPoints, type Routine } from "@/journals/routines/config";
+
 import { accentInk } from "./config";
 import { colorToString } from "./ui/color";
 
@@ -12,18 +14,34 @@ import type {
 
 const SIDES = ["left", "right", "top", "bottom"] as const;
 
+export interface RampScale {
+  readonly start: number;
+  readonly end: number;
+}
+
+/** What a ramp on this routine runs over: a rating's scale, or a number's way from zero to its goal. */
+export function rampScaleOf(routine: Routine): RampScale | undefined {
+  if (routine.kind === "rating") return { start: routine.start, end: routine.end };
+  // The highest color would mark the limit of an at-most goal, and going past it would look the same.
+  if (routine.kind !== "number" || routine.goal?.type !== "at-least") return undefined;
+  return { start: 0, end: routine.goal.value };
+}
+
+/** Values to preview a ramp by, from its start to its end. */
+export function rampSamples(routine: Routine): number[] {
+  if (routine.kind === "rating") return ratingPoints(routine);
+  const scale = rampScaleOf(routine);
+  if (scale === undefined) return [];
+  return [...[0, 1, 2, 3].map((step) => Number(((scale.end * step) / 4).toPrecision(6))), scale.end];
+}
+
 interface Stop {
   readonly at: number;
   readonly color: ColorSettings;
 }
 
 /** The color a value on the scale gets: one of the ramp's own, or a blend of the two around it. */
-export function rampColorAt(
-  ramp: RampColor,
-  scale: { readonly start: number; readonly end: number },
-  value: number,
-  canMix = canMixColors(),
-): ColorSettings {
+export function rampColorAt(ramp: RampColor, scale: RampScale, value: number, canMix = canMixColors()): ColorSettings {
   const position = (value - scale.start) / (scale.end - scale.start);
   const first: Stop = { at: 0, color: ramp.lowest };
   const last: Stop = { at: 1, color: ramp.highest };
