@@ -85,6 +85,28 @@ describe("ConditionRoutine", () => {
     expect(screen.queryByText(m.decoration_condition_routine_never())).toBeNull();
   });
 
+  it.each([
+    ["at-least", ["met", "partly-met"]],
+    ["at-most", ["met"]],
+  ] as const)("offers what a number's %s goal can answer", async (type, goals) => {
+    await mount({ type: "routine", routineId: "water-id", condition: "recorded" }, [
+      buildNumber({ goal: { type, value: 8 } }),
+    ]);
+
+    expect(texts(opSelect())).toEqual(
+      (["recorded", "not-recorded", "eq", "gte", "lte", ...goals] as const).map((op) => opText(op)),
+    );
+  });
+
+  it("keeps a stored partly met goal once the number's goal is at most, and says it cannot match", async () => {
+    await mount({ type: "routine", routineId: "water-id", condition: "partly-met" }, [
+      buildNumber({ goal: { type: "at-most", value: 2 } }),
+    ]);
+
+    expect(opSelect().value).toBe("partly-met");
+    expect(screen.getByText(m.decoration_condition_routine_never())).toBeTruthy();
+  });
+
   it("keeps a stored goal after the expectation is removed and says it cannot match", async () => {
     await mount({ type: "routine", routineId: "gym-id", condition: "met" }, [buildCheck()]);
 

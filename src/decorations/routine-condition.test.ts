@@ -11,6 +11,8 @@ const mood = buildRating();
 const gym = buildCheck();
 const weeklyGym = buildCheck({ cadence: { type: "times", per: "week", times: 3 } });
 const water = buildNumber();
+const atLeast = buildNumber({ goal: { type: "at-least", value: 8 } });
+const atMost = buildNumber({ goal: { type: "at-most", value: 2 } });
 
 type State = "recorded" | "not-recorded" | "done" | "missed" | "skipped" | "met" | "partly-met";
 type Comparison = "eq" | "gte" | "lte";
@@ -51,6 +53,20 @@ describe("checkRoutine", () => {
     [gym, { gym: "done" }, compare("eq", 1), false],
     [water, { water: 0 }, state("recorded"), true],
     [water, { water: 0 }, compare("eq", 0), true],
+    [atLeast, { water: 8 }, state("met"), true],
+    [atLeast, { water: 8 }, state("partly-met"), false],
+    [atLeast, { water: 6 }, state("met"), false],
+    [atLeast, { water: 6 }, state("partly-met"), true],
+    [atLeast, { water: 0 }, state("partly-met"), false],
+    [atLeast, {}, state("met"), false],
+    [atLeast, {}, state("partly-met"), false],
+    [atLeast, { water: "8" }, state("met"), false],
+    [atMost, { water: 0 }, state("met"), true],
+    [atMost, { water: 3 }, state("met"), false],
+    [atMost, { water: 3 }, state("partly-met"), false],
+    [atMost, {}, state("met"), false],
+    [water, { water: 8 }, state("met"), false],
+    [weeklyGym, { gym: "done" }, state("met"), false],
   ])("reads $0.name in $1 against $2 as $3", (routine, properties, condition, expected) => {
     expect(checkRoutine(condition, routine, note(properties))).toBe(expected);
   });
@@ -82,6 +98,12 @@ describe("checkRoutine", () => {
 
 describe("routineConditionFits", () => {
   it.each([
+    [atLeast, state("met"), true],
+    [atLeast, state("partly-met"), true],
+    [atMost, state("met"), true],
+    [atMost, state("partly-met"), false],
+    [water, state("met"), false],
+    [water, state("partly-met"), false],
     [mood, compare("eq", 6), false],
     [mood, compare("eq", 0), false],
     [mood, compare("gte", 6), false],

@@ -141,11 +141,13 @@ rejected because:
 > new condition type is not forced into it. Low-traffic; revisit only if condition
 > types start changing often.
 
-**Routine goal** — what a check routine's cadence asks of one week or month. A decoration
-condition on it (`met`, `partly-met`) is about that whole period, so a daily journal's
-decoration is drawn on the week or month cell; on those cells every other condition is
-false, and on a day cell every goal is. The verdict is `RoutineCadenceService`'s, the same
-one the routine's row shows.
+**Routine goal** — what a routine aims for; a decoration condition on it is `met` or
+`partly-met`. A **check**'s comes from its cadence and is about one week or month, so a daily
+journal's decoration is drawn on the week or month cell; on those cells every other condition
+is false, and on a day cell every such goal is. The verdict is `RoutineCadenceService`'s, the
+same one the routine's row shows. A **number**'s is a value to reach (`at-least`) or stay
+within (`at-most`), judged on the period's own note like any other routine condition. A
+number not recorded has no verdict: it neither met nor missed an `at-most` goal.
 
 **Decoration cascade / `resolveCell`** — decorations matching a cell are gathered
 **vault-wide → shelf → journal**, and every **exclusive** property (background,

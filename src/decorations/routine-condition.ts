@@ -3,6 +3,7 @@ import { match } from "ts-pattern";
 import type { NoteMetadata } from "@/infrastructure/host";
 import { classifyRoutineValue, isEmptyValue } from "@/journals/routines/classify";
 import { ratingPoints, type Routine } from "@/journals/routines/config";
+import { judgeNumberGoal } from "@/journals/routines/number-goal";
 
 import { isGoalCondition } from "./routine-goal";
 
@@ -13,9 +14,9 @@ export function checkRoutine(
   routine: Routine | undefined,
   metadata: NoteMetadata | null,
 ): boolean {
-  // A goal is about a week or a month, which one note cannot answer: the engine judges it apart.
-  if (isGoalCondition(condition)) return false;
   if (routine === undefined || metadata === null) return false;
+  // A check's goal is about a week or a month, which one note cannot answer: the engine judges it apart.
+  if (isGoalCondition(condition) && routine.kind !== "number") return false;
   const recorded = classifyRoutineValue(routine, metadata.properties);
   if (condition.condition === "not-recorded") {
     // A template that pre-declares the property leaves it empty, which reads as invalid.
@@ -25,7 +26,16 @@ export function checkRoutine(
   const { value } = recorded;
   return match(condition)
     .with({ condition: "recorded" }, () => true)
-    .with({ condition: "not-recorded" }, { condition: "met" }, { condition: "partly-met" }, () => false)
+    .with({ condition: "not-recorded" }, () => false)
+    .with(
+      { condition: "met" },
+      { condition: "partly-met" },
+      (c) =>
+        routine.kind === "number" &&
+        routine.goal !== undefined &&
+        typeof value === "number" &&
+        judgeNumberGoal(routine.goal, value) === c.condition,
+    )
     .with({ condition: "done" }, { condition: "missed" }, { condition: "skipped" }, (c) => value === c.condition)
     .with({ condition: "eq" }, (c) => value === c.value)
     .with({ condition: "gte" }, (c) => typeof value === "number" && value >= c.value)
@@ -38,11 +48,11 @@ export function routineConditionFits(condition: JournalDecorationRoutineConditio
   return match(condition)
     .with({ condition: "recorded" }, { condition: "not-recorded" }, () => true)
     .with({ condition: "done" }, { condition: "missed" }, { condition: "skipped" }, () => routine.kind === "check")
-    .with(
-      { condition: "met" },
-      { condition: "partly-met" },
-      () => routine.kind === "check" && routine.cadence !== undefined,
-    )
+    .with({ condition: "met" }, { condition: "partly-met" }, (c) => {
+      if (routine.kind === "check") return routine.cadence !== undefined;
+      if (routine.kind !== "number" || routine.goal === undefined) return false;
+      return c.condition === "met" || routine.goal.type === "at-least";
+    })
     .otherwise((c) => {
       if (routine.kind === "check") return false;
       if (routine.kind === "number") return true;

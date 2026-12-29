@@ -31,7 +31,7 @@ import {
 import { journalsCoreModule } from "@/journals/module";
 import type { Routine, RoutineId } from "@/journals/routines/config";
 import type { RecordableRoutines } from "@/journals/routines/routine-recorder";
-import { buildCheck } from "@/journals/routines/testing";
+import { buildCheck, buildNumber } from "@/journals/routines/testing";
 import type { RoutineTarget } from "@/journals/routines/values";
 import { buildNavSegment, customJournal, fixedJournal } from "@/journals/testing";
 import { scopedStyleRules } from "@/notes-calendar/testing";
@@ -1040,6 +1040,34 @@ describe("NavigationCodeBlock decorations", () => {
 
     const marked = [...document.querySelectorAll(".nav-row")].filter((row) => row.querySelector(".decoration-corner"));
     expect(marked.map((row) => row.textContent?.trim())).toEqual(["day"]);
+  });
+
+  it("marks a day segment with a number's goal", async () => {
+    const goal = buildDecoration({
+      conditions: [buildCondition("routine", { routineId: "water-id", condition: "met" })],
+      styles: [buildStyle("corner", { placement: "top-left" })],
+    });
+    const { harness } = await renderNav("daily/2026-05-27.md", {
+      journals: {
+        daily: dailyWithNavBlock(
+          {
+            decorateWholeBlock: false,
+            lines: [[buildNavSegment({ template: "day", link: "self", addDecorations: true })]],
+          },
+          { decorations: [goal], routines: [buildNumber({ goal: { type: "at-least", value: 8 } })] },
+        ),
+      },
+      entries: [journalEntry("daily", "2026-05-27", "daily/2026-05-27.md")],
+      fence: { adjacent: false },
+    });
+    harness.host.putFile("daily/2026-05-27.md", "", {});
+    harness.host.emitMetadata("daily/2026-05-27.md", { frontmatter: { water: 6 } });
+    await nextTick();
+    expect(document.querySelector(".decoration-corner")).toBeNull();
+
+    harness.host.emitMetadata("daily/2026-05-27.md", { frontmatter: { water: 8 } });
+    await nextTick();
+    expect(document.querySelector(".decoration-corner.top-left")).not.toBeNull();
   });
 
   it("applies the journal's own decorations when the journal belongs to no shelf", async () => {

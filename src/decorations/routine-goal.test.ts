@@ -72,6 +72,10 @@ describe("goalsNeverMatch", () => {
     ["a weekly and a monthly goal, both required", "and", [met("gym"), met("read")], true],
     ["a weekly or a monthly goal", "or", [met("gym"), met("read")], false],
     ["two weekly goals", "and", [met("gym"), met("run")], false],
+    // "water" is a number's goal: judged on the day, so no expectation answers for it.
+    ["a number's goal and a day condition", "and", [met("water"), done], false],
+    ["a number's goal and a weekly goal, both required", "and", [met("water"), met("gym")], true],
+    ["a number's goal or a weekly goal", "or", [met("water"), met("gym")], false],
     ["day conditions alone", "and", [done, buildCondition("has-note")], false],
   ] as const)("reads %s", (_label, mode, conditions, expected) => {
     expect(goalsNeverMatch({ mode, conditions: [...conditions] }, cadenceOf)).toBe(expected);
