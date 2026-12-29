@@ -1302,7 +1302,7 @@
   "decoration_color_ramp_middle": "Intermedio",
   "decoration_color_ramp_middle_add": "Añadir color intermedio",
   "decoration_color_ramp_middle_remove": "Quitar color intermedio",
-  "decoration_color_ramp_missing": "Esta rutina ya no existe o no es una valoración.",
+  "decoration_color_ramp_missing": "Esta rutina ya no existe o no tiene una escala de la que tomar el color.",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],

@@ -1302,7 +1302,7 @@
   "decoration_color_ramp_middle": "중간",
   "decoration_color_ramp_middle_add": "중간 색상 추가",
   "decoration_color_ramp_middle_remove": "중간 색상 제거",
-  "decoration_color_ramp_missing": "이 루틴은 더 이상 존재하지 않거나 평가가 아닙니다.",
+  "decoration_color_ramp_missing": "이 루틴은 더 이상 존재하지 않거나 색상의 기준이 될 척도가 없습니다.",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],

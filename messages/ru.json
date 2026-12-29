@@ -1336,7 +1336,7 @@
   "decoration_color_ramp_middle": "Середина",
   "decoration_color_ramp_middle_add": "Добавить средний цвет",
   "decoration_color_ramp_middle_remove": "Убрать средний цвет",
-  "decoration_color_ramp_missing": "Этот трекер больше не существует или не является оценкой.",
+  "decoration_color_ramp_missing": "Этот трекер больше не существует или не имеет шкалы, по которой выбирается цвет.",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],

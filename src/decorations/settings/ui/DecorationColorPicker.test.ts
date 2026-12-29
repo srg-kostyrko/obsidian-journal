@@ -7,7 +7,7 @@ import type { DecorationColor } from "@/decorations";
 import { m } from "@/i18n";
 import { journalsCoreModule } from "@/journals/module";
 import type { Routine } from "@/journals/routines/config";
-import { buildCheck, buildRating } from "@/journals/routines/testing";
+import { buildCheck, buildNumber, buildRating } from "@/journals/routines/testing";
 import { fixedJournal } from "@/journals/testing";
 import { testContainer } from "@/testing";
 import type { ThemeColorFieldRole } from "@/ui/theme-colors";
@@ -58,8 +58,10 @@ describe("DecorationColorPicker", () => {
   });
 
   describe("offering the ramp", () => {
-    it("needs a rating routine", async () => {
-      await mount(theme("text-accent"), { routines: [buildCheck()] });
+    it("needs a routine with a scale", async () => {
+      await mount(theme("text-accent"), {
+        routines: [buildCheck(), buildNumber({ goal: { type: "at-most", value: 2 } })],
+      });
       expect(rampOption()).toBeNull();
     });
 
@@ -101,6 +103,21 @@ describe("DecorationColorPicker", () => {
     expect(swatches().at(-1)?.style.backgroundColor).toBe("#ffffff");
   });
 
+  it("runs a number's ramp from zero to its goal", async () => {
+    const model = await mount(theme("text-accent"), {
+      routines: [buildNumber({ goal: { type: "at-least", value: 8 } })],
+    });
+
+    await chooseRamp();
+
+    expect(model.value).toMatchObject({ type: "ramp", routineId: "water-id" });
+    expect(screen.getByRole("group", { name: m.decoration_color_ramp_lowest({ point: 0 }) })).toBeTruthy();
+    expect(screen.getByRole("group", { name: m.decoration_color_ramp_highest({ point: 8 }) })).toBeTruthy();
+    expect(swatches().map((swatch) => swatch.getAttribute("aria-label"))).toEqual(
+      ["0", "2", "4", "6", "8"].map((value) => `${value} glasses`),
+    );
+  });
+
   it("changes one end without touching the other", async () => {
     const model = await mount(buildRamp());
     const highest = screen.getByRole("group", { name: m.decoration_color_ramp_highest({ point: 5 }) });
@@ -131,6 +148,7 @@ describe("DecorationColorPicker", () => {
 
   it.each([
     ["is gone", [buildRating({ id: "other-id" as Routine["id"] })]],
+    ["lost the goal its scale came from", [buildNumber({ id: "mood-id" as Routine["id"] })]],
     ["is no longer a rating", [buildCheck({ id: "mood-id" as Routine["id"] })]],
   ])("keeps a ramp whose routine %s and says so", async (_label, routines) => {
     const model = await mount(buildRamp(), { routines });

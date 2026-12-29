@@ -1768,6 +1768,26 @@ describe("DecorationEngine", () => {
       expect(await drawn(properties, routines)).toBeUndefined();
     });
 
+    const waterGoal = (type: "at-least" | "at-most") => buildNumber({ id: buildRating().id, goal: { type, value: 8 } });
+
+    it.each([
+      [-1, { type: "custom", color: "#000000" }],
+      [0, { type: "custom", color: "#000000" }],
+      [4, halfway],
+      [8, highest],
+      [12, highest],
+    ])("colors a number of %d by how far it is toward its goal", async (value, color) => {
+      const cell = await drawn({ water: value }, [waterGoal("at-least")]);
+      expect(cell?.styles).toEqual([{ type: "background", color }]);
+    });
+
+    it.each([
+      ["nothing is recorded", {}, waterGoal("at-least")],
+      ["the goal is one to stay within", { water: 4 }, waterGoal("at-most")],
+    ])("leaves a number's cell undecorated when %s", async (_label, properties, routine) => {
+      expect(await drawn(properties, [routine])).toBeUndefined();
+    });
+
     it("keeps the other styles of a decoration whose ramp has no value", async () => {
       const cell = await drawn({}, [buildRating()], [background, buildStyle("icon")]);
       expect(cell?.styles).toEqual([buildStyle("icon")]);

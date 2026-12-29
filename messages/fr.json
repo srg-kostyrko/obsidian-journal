@@ -1302,7 +1302,7 @@
   "decoration_color_ramp_middle": "Milieu",
   "decoration_color_ramp_middle_add": "Ajouter une couleur intermédiaire",
   "decoration_color_ramp_middle_remove": "Retirer la couleur intermédiaire",
-  "decoration_color_ramp_missing": "Cette routine n’existe plus ou n’est pas une évaluation.",
+  "decoration_color_ramp_missing": "Cette routine n’existe plus ou n’a pas d’échelle dont tirer une couleur.",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],

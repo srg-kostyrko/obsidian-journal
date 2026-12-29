@@ -5,7 +5,6 @@ import type { ColorSettings, DecorationColor, RampColor } from "@/decorations/co
 import { m } from "@/i18n";
 import { useService } from "@/infrastructure/di";
 import { JournalsRepository } from "@/journals/repository";
-import { ratingPoints } from "@/journals/routines/config";
 import { icons } from "@/ui/icons";
 import type { ThemeColorFieldRole } from "@/ui/theme-colors";
 import UiColorSettingsPicker from "@/ui/UiColorSettingsPicker.vue";
@@ -13,7 +12,7 @@ import UiDropdown from "@/ui/UiDropdown.vue";
 import UiIconButton from "@/ui/UiIconButton.vue";
 
 import { defaultRamp, defaultRampMiddle, type RampRole } from "../../defaults";
-import { rampColorAt } from "../../ramp";
+import { rampColorAt, rampSamples, rampScaleOf } from "../../ramp";
 import { colorToString } from "../../ui/color";
 
 import { routineValueText } from "./routine-value-text";
@@ -21,20 +20,24 @@ import { routineValueText } from "./routine-value-text";
 const { role, journalName = undefined } = defineProps<{ role: ThemeColorFieldRole; journalName?: string }>();
 const model = defineModel<DecorationColor>({ required: true });
 
-// Shelf and vault-wide decorations have no journal, so nothing to take a rating from.
+// Shelf and vault-wide decorations have no journal, so nothing to take a value from.
 const journals = journalName === undefined ? undefined : useService(JournalsRepository);
-const ratings = computed(() =>
+const scaled = computed(() =>
   journalName === undefined
     ? []
-    : (journals?.get(journalName).getOrUndefined()?.routines ?? []).filter((routine) => routine.kind === "rating"),
+    : (journals?.get(journalName).getOrUndefined()?.routines ?? []).filter(
+        (candidate) => rampScaleOf(candidate) !== undefined,
+      ),
 );
 
 const ramp = computed(() => (model.value.type === "ramp" ? model.value : undefined));
-const routine = computed(() => ratings.value.find((candidate) => candidate.id === ramp.value?.routineId));
+const routine = computed(() => scaled.value.find((candidate) => candidate.id === ramp.value?.routineId));
+
+const scale = computed(() => (routine.value === undefined ? undefined : rampScaleOf(routine.value)));
 
 const rampRole = computed<RampRole>(() => (role === "text" || role === "border" ? "ink" : "fill"));
 const extraKind = computed(() =>
-  ratings.value.length > 0 || ramp.value !== undefined
+  scaled.value.length > 0 || ramp.value !== undefined
     ? { label: m.decoration_color_ramp_kind(), active: ramp.value !== undefined }
     : undefined,
 );
@@ -47,7 +50,7 @@ const plainColor = computed<ColorSettings>({
 });
 
 function startRamp(): void {
-  const first = ratings.value.at(0);
+  const first = scaled.value.at(0);
   if (first !== undefined) model.value = defaultRamp(rampRole.value, first.id);
 }
 
@@ -57,12 +60,13 @@ function change(changes: Partial<Omit<RampColor, "type">>): void {
 
 const swatches = computed(() => {
   const current = ramp.value;
-  const rating = routine.value;
-  if (current === undefined || rating === undefined) return [];
-  return ratingPoints(rating).map((point) => ({
+  const source = routine.value;
+  const range = scale.value;
+  if (current === undefined || source === undefined || range === undefined) return [];
+  return rampSamples(source).map((point) => ({
     point,
-    label: routineValueText(rating, point),
-    color: colorToString(rampColorAt(current, rating, point)),
+    label: routineValueText(source, point),
+    color: colorToString(rampColorAt(current, range, point)),
   }));
 });
 </script>
@@ -79,18 +83,18 @@ const swatches = computed(() => {
         <option v-if="routine === undefined" :value="ramp.routineId">
           {{ m.decoration_condition_routine_unknown() }}
         </option>
-        <option v-for="candidate of ratings" :key="candidate.id" :value="candidate.id">{{ candidate.name }}</option>
+        <option v-for="candidate of scaled" :key="candidate.id" :value="candidate.id">{{ candidate.name }}</option>
       </UiDropdown>
-      <span v-if="routine === undefined" class="decoration-color-picker__warning">{{
+      <span v-if="scale === undefined" class="decoration-color-picker__warning">{{
         m.decoration_color_ramp_missing()
       }}</span>
       <template v-else>
         <div
           class="decoration-color-picker__stop"
           role="group"
-          :aria-label="m.decoration_color_ramp_lowest({ point: routine.start })"
+          :aria-label="m.decoration_color_ramp_lowest({ point: scale.start })"
         >
-          <span>{{ m.decoration_color_ramp_lowest({ point: routine.start }) }}</span>
+          <span>{{ m.decoration_color_ramp_lowest({ point: scale.start }) }}</span>
           <UiColorSettingsPicker
             :model-value="ramp.lowest"
             :role="role"
@@ -124,9 +128,9 @@ const swatches = computed(() => {
         <div
           class="decoration-color-picker__stop"
           role="group"
-          :aria-label="m.decoration_color_ramp_highest({ point: routine.end })"
+          :aria-label="m.decoration_color_ramp_highest({ point: scale.end })"
         >
-          <span>{{ m.decoration_color_ramp_highest({ point: routine.end }) }}</span>
+          <span>{{ m.decoration_color_ramp_highest({ point: scale.end }) }}</span>
           <UiColorSettingsPicker
             :model-value="ramp.highest"
             :role="role"

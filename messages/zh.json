@@ -1157,7 +1157,7 @@
   "decoration_color_ramp_middle": "中间",
   "decoration_color_ramp_middle_add": "添加中间颜色",
   "decoration_color_ramp_middle_remove": "移除中间颜色",
-  "decoration_color_ramp_missing": "此追踪项已不存在或不是评分。",
+  "decoration_color_ramp_missing": "此追踪项已不存在，或没有可用于取色的量表。",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],

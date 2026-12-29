@@ -1314,7 +1314,7 @@
   "decoration_color_ramp_middle": "Intermediário",
   "decoration_color_ramp_middle_add": "Adicionar cor intermediária",
   "decoration_color_ramp_middle_remove": "Remover cor intermediária",
-  "decoration_color_ramp_missing": "Esta rotina não existe mais ou não é uma avaliação.",
+  "decoration_color_ramp_missing": "Esta rotina não existe mais ou não tem uma escala da qual tirar a cor.",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],

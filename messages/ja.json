@@ -1157,7 +1157,7 @@
   "decoration_color_ramp_middle": "中間",
   "decoration_color_ramp_middle_add": "中間の色を追加",
   "decoration_color_ramp_middle_remove": "中間の色を削除",
-  "decoration_color_ramp_missing": "このルーティンはもう存在しないか、評価ではありません。",
+  "decoration_color_ramp_missing": "このルーティンはもう存在しないか、色の基準になるスケールがありません。",
   "decoration_condition_type_short": [
     {
       "declarations": ["input type"],
