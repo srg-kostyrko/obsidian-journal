@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { DayPeriod, WeekPeriod } from "@/calendar";
+import { DayPeriod, MonthPeriod, WeekPeriod } from "@/calendar";
 import type { AnchorString } from "@/calendar";
-import { date } from "@/calendar/testing";
+import { date, installTestCalendar } from "@/calendar/testing";
 import { NoteMetadataService, NoteSizeService, NoteStructureService } from "@/infrastructure/host";
 import type { NoteMetadata, NoteSize, NoteStructure, VaultPath } from "@/infrastructure/host";
 import { FakeNoteMetadataService, FakeNoteSizeService, FakeNoteStructureService } from "@/infrastructure/host/testing";
@@ -12,7 +12,8 @@ import { FakeCreationDateIndex } from "@/journals/creation-dates/testing";
 import { FakeLinkReferenceIndex } from "@/journals/link-references/testing";
 import { journalsCoreModule } from "@/journals/module";
 import type { TypeId } from "@/journals/notelets/config";
-import { buildNumber, buildRating } from "@/journals/routines/testing";
+import type { Routine, RoutineId } from "@/journals/routines/config";
+import { buildCheck, buildNumber, buildRating } from "@/journals/routines/testing";
 import { customJournal, fixedJournal, noMove } from "@/journals/testing";
 import { shelvesCoreModule } from "@/shelves/module";
 import { TaskIndex } from "@/tasks";
@@ -1478,6 +1479,148 @@ describe("DecorationEngine", () => {
 
     it("does not match a routine the journal no longer has", async () => {
       expect(await decoratedDays([])).toEqual([]);
+    });
+  });
+
+  describe("routine goals", () => {
+    const MONDAY_TO_FRIDAY = ["2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07"];
+    const gym = buildCheck({ cadence: { type: "times", per: "week", times: 3 } });
+    const reading = buildCheck({
+      id: "reading-id" as RoutineId,
+      name: "Reading",
+      frontmatterKey: "reading",
+      cadence: { type: "times", per: "week", times: 5 },
+    });
+    const monthlyGym = buildCheck({ cadence: { type: "times", per: "month", times: 3 } });
+
+    const goal = (condition: "met" | "partly-met", routineId = "gym-id") =>
+      buildCondition("routine", { routineId, condition });
+    const done = buildCondition("routine", { routineId: "gym-id", condition: "done" });
+    const goalDecoration = (overrides: Partial<JournalDecoration> = {}): JournalDecoration =>
+      buildDecoration({ conditions: [goal("met")], styles: [buildStyle("background")], ...overrides });
+
+    interface Scene {
+      decoration: JournalDecoration;
+      gymDone: readonly string[];
+      routines?: Routine[];
+      overrides?: Partial<JournalConfig>;
+      goals?: boolean;
+    }
+
+    async function evaluate({ decoration, gymDone, routines = [gym, reading], overrides, goals = true }: Scene) {
+      const { harness } = await buildHarness({
+        daily: fixedJournal("daily", { type: "day" }, { decorations: [decoration], routines, ...overrides }),
+      });
+      for (const anchor of MONDAY_TO_FRIDAY) {
+        const path = `${anchor}.md` as VaultPath;
+        const properties = gymDone.includes(anchor) ? { gym: "done", reading: "done" } : { reading: "done" };
+        harness.host.putFile(path, "", properties);
+        harness.resolve(JournalsIndex).register({ journalName: "daily", anchor: anchor as AnchorString, path });
+      }
+      return harness.resolve(DecorationEngine).evaluateRange(
+        // Built here rather than beside the constants: a week is cut by the grid installed at the time.
+        [
+          WeekPeriod.containing(date("2026-08-05")),
+          MonthPeriod.containing(date("2026-08-05")),
+          ...MONDAY_TO_FRIDAY.map((day) => DayPeriod.containing(date(day))),
+        ],
+        [{ kind: "journal", journalName: "daily", index: 0, decoration }],
+        ...(goals ? [{ goals }] : []),
+      );
+    }
+
+    const cellsOf = async (scene: Scene): Promise<string[]> => {
+      const cells = await evaluate(scene);
+      return [...cells.keys()];
+    };
+    const namesOf = async (scene: Scene): Promise<unknown> => {
+      const cells = await evaluate(scene);
+      return cells.get(WEEK)?.names;
+    };
+    const WEEK = "week:2026-08-03";
+    const MONTH = "month:2026-08-01";
+    const three = MONDAY_TO_FRIDAY.slice(0, 3);
+    const two = MONDAY_TO_FRIDAY.slice(0, 2);
+
+    beforeEach(() => {
+      installTestCalendar({ dow: 1, doy: 4 });
+    });
+
+    it.each([
+      ["met", three, [WEEK]],
+      ["met", two, []],
+      ["partly-met", three, []],
+      ["partly-met", two, [WEEK]],
+      ["partly-met", [], []],
+    ] as const)("draws %s with %j done", async (condition, gymDone, expected) => {
+      const decoration = goalDecoration({ conditions: [goal(condition)] });
+      expect(await cellsOf({ decoration, gymDone })).toEqual(expected);
+    });
+
+    it("draws nothing for a surface that does not ask for goals", async () => {
+      expect(await cellsOf({ decoration: goalDecoration(), gymDone: three, goals: false })).toEqual([]);
+    });
+
+    it("draws a monthly goal on the month alone", async () => {
+      expect(await cellsOf({ decoration: goalDecoration(), gymDone: three, routines: [monthlyGym] })).toEqual([MONTH]);
+    });
+
+    it("draws nothing once the routine has no expectation", async () => {
+      expect(await cellsOf({ decoration: goalDecoration(), gymDone: three, routines: [buildCheck()] })).toEqual([]);
+    });
+
+    it("draws a goal or a day condition each on its own cells", async () => {
+      const decoration = goalDecoration({ mode: "or", conditions: [goal("met"), done] });
+      expect(await cellsOf({ decoration, gymDone: three })).toEqual([WEEK, ...three.map((day) => `day:${day}`)]);
+    });
+
+    it("never draws a goal and a day condition together", async () => {
+      const decoration = goalDecoration({ conditions: [goal("met"), done] });
+      expect(await cellsOf({ decoration, gymDone: three })).toEqual([]);
+    });
+
+    it("does not let another condition answer for the week", async () => {
+      const decoration = goalDecoration({
+        mode: "or",
+        conditions: [goal("met"), buildCondition("has-note", { presence: "missing" })],
+      });
+      expect(await cellsOf({ decoration, gymDone: [] })).toEqual([]);
+    });
+
+    it.each([
+      [
+        "starts",
+        { start: "2026-08-05" as AnchorString, end: { kind: "never" as const } },
+        ["2026-08-05", "2026-08-06", "2026-08-07"],
+      ],
+      [
+        "ends",
+        { start: "" as AnchorString, end: { kind: "date" as const, date: "2026-08-05" as AnchorString } },
+        three,
+      ],
+    ])("draws a week the journal %s in", async (_label, timeline, gymDone) => {
+      expect(await cellsOf({ decoration: goalDecoration(), gymDone, overrides: { timeline } })).toEqual([WEEK]);
+    });
+
+    it("counts under the routine's name when the decoration has none", async () => {
+      const decoration = goalDecoration({ conditions: [goal("partly-met")] });
+      expect(await namesOf({ decoration, gymDone: two })).toEqual(["Gym: 2 of 3"]);
+    });
+
+    it("counts under the decoration's own name", async () => {
+      expect(await namesOf({ decoration: goalDecoration({ name: "Gym goal" }), gymDone: three })).toEqual([
+        "Gym goal: 3 of 3",
+      ]);
+    });
+
+    it("lists each routine's count after the name when a decoration follows several", async () => {
+      const decoration = goalDecoration({ name: "Habits", conditions: [goal("met"), goal("met", "reading-id")] });
+      expect(await namesOf({ decoration, gymDone: three })).toEqual(["Habits", "Gym: 3 of 3", "Reading: 5 of 5"]);
+    });
+
+    it("counts a routine once when both of its states are asked for", async () => {
+      const decoration = goalDecoration({ mode: "or", conditions: [goal("met"), goal("partly-met")] });
+      expect(await namesOf({ decoration, gymDone: two })).toEqual(["Gym: 2 of 3"]);
     });
   });
 

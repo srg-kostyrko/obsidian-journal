@@ -135,4 +135,14 @@ describe("RoutineCadenceService", () => {
 
     expect([...service.notesFor(target(WEDNESDAY), [buildCheck()])]).toEqual([pathOf(WEDNESDAY)]);
   });
+
+  it.each([
+    ["the routine's cadence", { type: "day" }, "gym-id", threeAWeek.cadence],
+    ["nothing for an unknown routine", { type: "day" }, "gone", undefined],
+    ["nothing outside a daily journal", { type: "week" }, "gym-id", undefined],
+  ] as const)("looks up %s by id", async (_label, write, routineId, expected) => {
+    const { service } = await setup({}, fixedJournal("Daily", write, { routines: [threeAWeek] }));
+
+    expect(service.lookupFor("Daily")(routineId)).toEqual(expected);
+  });
 });

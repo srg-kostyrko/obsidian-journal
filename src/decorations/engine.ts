@@ -1,6 +1,7 @@
 import { match } from "ts-pattern";
 
 import type { AnchorString, Period, PeriodKind } from "@/calendar";
+import { m } from "@/i18n";
 import { inject } from "@/infrastructure/di";
 import { NoteMetadataService, NoteSizeService, NoteStructureService } from "@/infrastructure/host";
 import type { NoteMetadata, NoteSize, VaultPath } from "@/infrastructure/host";
@@ -8,7 +9,10 @@ import type { Option } from "@/infrastructure/result";
 import { CreationDateIndex, CycleService, JournalsIndex, JournalsRepository, TimelineService } from "@/journals";
 import type { JournalConfig, JournalWrite } from "@/journals/config";
 import { LinkReferenceIndex } from "@/journals/link-references";
+import type { CadenceVerdict } from "@/journals/routines/cadence";
+import { RoutineCadenceService } from "@/journals/routines/cadence-service";
 import { classifyRoutineValue } from "@/journals/routines/classify";
+import type { Routine } from "@/journals/routines/config";
 import { answerTaskQuestion, TaskIndex, TaskVisibility } from "@/tasks";
 import type { TaskQuestionDependencies } from "@/tasks";
 
@@ -26,6 +30,7 @@ import {
 } from "./engine-checks";
 import { drawStyle, rampColorAt } from "./ramp";
 import { checkRoutine } from "./routine-condition";
+import { goalMatches, goalPeriods, isGoalCondition } from "./routine-goal";
 
 import type {
   CalendarDecoration,
@@ -75,6 +80,17 @@ export interface Contribution {
   readonly source: DecorationSource;
   readonly style: DrawableStyle;
   readonly name?: string;
+  /** What the cell's tooltip says for this decoration in place of its name. */
+  readonly labels?: readonly string[];
+}
+
+export interface EvaluateOptions {
+  /**
+   * Draws routine goals on the week and month cells they are about, which their daily journal does
+   * not otherwise decorate. Off by default: a surface that evaluates several journals over several
+   * periods at once, as a navigation block does, would paint cells its links do not point at.
+   */
+  readonly goals?: boolean;
 }
 
 export function periodMatchesWrite(kind: PeriodKind, writeType: JournalWrite["type"]): boolean {
@@ -117,6 +133,7 @@ export class DecorationEngine {
   readonly #structure = inject(NoteStructureService);
   readonly #links = inject(LinkReferenceIndex);
   readonly #created = inject(CreationDateIndex);
+  readonly #cadences = inject(RoutineCadenceService);
 
   // One structure read per path per evaluation: a note's structure answers every cell and every
   // tasks condition that touches it, and the metadataCache walk behind it is not free.
@@ -238,7 +255,42 @@ export class DecorationEngine {
       .exhaustive();
   }
 
-  explainRange(periods: readonly Period[], decorations: readonly DecorationBinding[]): Map<string, Contribution[]> {
+  /** The tooltip labels of the goals this decoration meets on a week or month cell, or null when it does not match. */
+  #goalLabels(
+    { decoration, journalName }: JournalDecorationBinding,
+    period: Period,
+    journal: JournalConfig,
+    verdictOf: (routine: Routine) => CadenceVerdict | undefined,
+  ): readonly string[] | null {
+    const kinds: ReadonlySet<PeriodKind> = goalPeriods(decoration, this.#cadences.lookupFor(journalName));
+    if (!kinds.has(period.kind)) return null;
+    const counts = new Map<string, { name: string; done: string; target: string }>();
+    const test = (condition: JournalDecorationCondition): boolean => {
+      if (!isGoalCondition(condition)) return false;
+      const routine = journal.routines.find((candidate) => candidate.id === condition.routineId);
+      if (routine === undefined) return false;
+      const verdict = verdictOf(routine);
+      if (verdict?.period !== period.kind || !goalMatches(condition, verdict)) return false;
+      counts.set(routine.id, { name: routine.name, done: String(verdict.done), target: String(verdict.target) });
+      return true;
+    };
+    // Every condition is tested, so an "or" of two goals counts both.
+    const answers = decoration.conditions.map(test);
+    if (!(decoration.mode === "or" ? answers.some(Boolean) : answers.every(Boolean))) return null;
+    const name = decorationName(decoration);
+    const [first, ...others] = counts.values();
+    if (others.length === 0) return [m.decoration_goal_count({ ...first, name: name ?? first.name })];
+    return [
+      ...(name === undefined ? [] : [name]),
+      ...[first, ...others].map((count) => m.decoration_goal_count(count)),
+    ];
+  }
+
+  explainRange(
+    periods: readonly Period[],
+    decorations: readonly DecorationBinding[],
+    options: EvaluateOptions = {},
+  ): Map<string, Contribution[]> {
     const result = new Map<string, Contribution[]>();
     if (periods.length === 0 || decorations.length === 0) return result;
 
@@ -335,6 +387,7 @@ export class DecorationEngine {
       period: Period,
       binding: DecorationBinding,
       colorOf: (ramp: RampColor) => ColorSettings | null,
+      labels?: readonly string[],
     ): void => {
       const styles = binding.decoration.styles.flatMap((style) => drawStyle(style, colorOf) ?? []);
       // A decoration that matches but contributes nothing should not make its cell read as
@@ -348,7 +401,15 @@ export class DecorationEngine {
       }
       const source = sourceOf(binding);
       const name = decorationName(binding.decoration);
-      for (const style of styles) bucket.push({ source, style, name });
+      for (const style of styles) bucket.push({ source, style, name, ...(labels !== undefined && { labels }) });
+    };
+
+    const verdicts = new Map<string, CadenceVerdict | undefined>();
+    const verdictFor = (journalName: string, period: Period, routine: Routine): CadenceVerdict | undefined => {
+      const anchor = period.anchor.toAnchor();
+      const key = `${journalName}::${routine.id}::${cellKey(period.kind, anchor)}`;
+      if (!verdicts.has(key)) verdicts.set(key, this.#cadences.verdictFor({ journalName, anchor }, routine));
+      return verdicts.get(key);
     };
 
     for (const binding of decorations) {
@@ -365,6 +426,12 @@ export class DecorationEngine {
       const config = configs.get(binding.journalName);
       if (!config) continue;
       for (const period of uniquePeriods) {
+        if (options.goals) {
+          const labels = this.#goalLabels(binding, period, config, (routine) =>
+            verdictFor(binding.journalName, period, routine),
+          );
+          if (labels !== null) push(period, binding, () => null, labels);
+        }
         if (!periodMatchesWrite(period.kind, config.write.type)) continue;
         const canonical = canonicalAnchor(binding.journalName, period);
         if (canonical === null) continue;
@@ -401,11 +468,15 @@ export class DecorationEngine {
   evaluateRange(
     periods: readonly Period[],
     decorations: readonly DecorationBinding[],
+    options: EvaluateOptions = {},
   ): Map<string, CellDecorationState> {
     const result = new Map<string, CellDecorationState>();
-    for (const [key, contributions] of this.explainRange(periods, decorations)) {
+    for (const [key, contributions] of this.explainRange(periods, decorations, options)) {
       const names = new Set<string>();
-      for (const { name } of contributions) if (name !== undefined) names.add(name);
+      for (const { name, labels } of contributions) {
+        const shown = labels ?? (name === undefined ? [] : [name]);
+        for (const label of shown) names.add(label);
+      }
       result.set(key, { styles: contributions.map((contribution) => contribution.style), names: [...names] });
     }
     return result;
