@@ -1,1 +1,1 @@
-sub {{journal_name}} <% "{{date}}" %>
+sub {{journal_name}} <% "{{date}}" %> / {{random_line(templates/pool)}}

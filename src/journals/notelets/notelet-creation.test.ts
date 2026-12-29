@@ -210,6 +210,17 @@ describe("NoteletCreationService", () => {
     expect(logged?.fields?.renderError).toBeInstanceOf(JournalDateFormatError);
   });
 
+  it("writes the pool line for its period's position in the year", async () => {
+    const harness = await boot(workWith({ templates: ["Templates/Standup"] }));
+    harness.host.putFile("Templates/Standup.md", "{{line_of_year(Prompts)}}");
+    harness.host.putFile("Prompts.md", Array.from({ length: 365 }, (_, index) => `line ${index + 1}`).join("\n"));
+
+    const created = await harness.resolve(NoteletCreationService).createNotelet("Work", TYPE, ANCHOR);
+
+    expectOk(created);
+    expect(harness.host.files.get(created.value.path)?.content).toContain("line 242");
+  });
+
   it("does not take the journal's own derived period path", async () => {
     const harness = await boot({
       journals: {

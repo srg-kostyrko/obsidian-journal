@@ -320,6 +320,23 @@ describe("TemplaterService.apply nested content", () => {
     expect(result.value).toBe("sub says {{date}}");
   });
 
+  it("waits for an asynchronous nested renderer, and keeps the nested content when it rejects", async () => {
+    const service = build(fakeApp({ plugin: includingPlugin({ Sub: "sub says {{date}}" }), files }));
+    const apply = (render: (raw: string) => Promise<string>) =>
+      service.apply("T.md" as VaultPath, "N.md" as VaultPath, body, render);
+
+    const rendered = await apply(async (raw) => raw.replaceAll("{{date}}", "2026-05-19"));
+    const rejected = await apply(async () => {
+      throw new Error("boom");
+    });
+
+    expectOk(rendered);
+    expect(rendered.value).toBe("sub says 2026-05-19");
+    // An escaped rejection would leave the include itself unexpanded.
+    expectOk(rejected);
+    expect(rejected.value).toBe("sub says {{date}}");
+  });
+
   it("restores Templater's own parser once the template is applied", async () => {
     const plugin = includingPlugin({ Sub: "sub" });
     const original = plugin.templater.parser.parse_commands;
