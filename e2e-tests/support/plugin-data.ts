@@ -12,7 +12,8 @@ export interface StoredJournal {
   name?: string;
   frontmatter?: { dateField?: string };
   numbering?: { sources?: { frontmatterKey?: string }[] };
-  decorations?: { mode?: string }[];
+  decorations?: { mode?: string; conditions?: Record<string, unknown>[] }[];
+  prompts?: { variable?: string }[];
   navBlock?: { lines?: { template?: string }[][] };
   notelets?: Record<string, { name?: string; confirmCreation?: boolean }>;
   routines?: { id?: string; name?: string; frontmatterKey?: string; kind?: string }[];

@@ -8,7 +8,8 @@ answer into the note, or name the note after it.
 
 Questions live in the **Questions** section of a journal's settings page. A [notelet type](/notelets)
 has its own questions, separate from its journal's. For a value you record after the note exists,
-such as a daily mood rating, use a [routine](/routines) instead.
+such as a daily mood rating, use a [routine](/routines) instead. A choice question you already
+have can be [converted to one](/routines#converting-a-choice-question), with its answers.
 
 ## Adding a question
 

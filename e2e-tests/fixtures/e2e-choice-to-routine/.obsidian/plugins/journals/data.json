@@ -1,0 +1,159 @@
+{
+  "version": 10,
+  "logging": {
+    "level": "debug"
+  },
+  "journals": {
+    "daily": {
+      "name": "daily",
+      "write": {
+        "type": "day"
+      },
+      "folder": "day",
+      "timeline": {
+        "start": "",
+        "end": {
+          "kind": "never"
+        }
+      },
+      "dateFormat": "YYYY-MM-DD",
+      "nameTemplate": "{{date}}",
+      "templates": [],
+      "frontmatter": {
+        "dateField": "journal-date",
+        "startDateField": "journal-start-date",
+        "endDateField": "journal-end-date",
+        "noteletField": "journal-notelet",
+        "addStartDate": false,
+        "addEndDate": false
+      },
+      "numbering": {
+        "enabled": false,
+        "anchorDate": "",
+        "allowBefore": false,
+        "sources": []
+      },
+      "routines": [],
+      "prompts": [
+        {
+          "variable": "mood",
+          "question": "How was the day?",
+          "frontmatterKey": "mood",
+          "required": false,
+          "type": "select",
+          "options": [
+            {
+              "label": "Great",
+              "value": "great"
+            },
+            {
+              "label": "Good",
+              "value": "good"
+            },
+            {
+              "label": "Awful",
+              "value": "awful"
+            }
+          ]
+        }
+      ],
+      "decorations": [
+        {
+          "mode": "and",
+          "name": "Great days",
+          "conditions": [
+            {
+              "type": "property",
+              "name": "mood",
+              "valueType": "text",
+              "condition": "eq",
+              "value": "great",
+              "source": "note",
+              "quantifier": "any",
+              "typeIds": []
+            }
+          ],
+          "styles": [
+            {
+              "type": "background",
+              "color": {
+                "type": "custom",
+                "color": "#336699"
+              }
+            }
+          ]
+        },
+        {
+          "mode": "and",
+          "name": "Bearable days",
+          "conditions": [
+            {
+              "type": "property",
+              "name": "mood",
+              "valueType": "text",
+              "condition": "neq",
+              "value": "awful",
+              "source": "note",
+              "quantifier": "any",
+              "typeIds": []
+            }
+          ],
+          "styles": [
+            {
+              "type": "shape",
+              "size": 0.4,
+              "shape": "circle",
+              "color": {
+                "type": "custom",
+                "color": "#993333"
+              },
+              "placement_x": "center",
+              "placement_y": "bottom"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "views": {
+    "6a1f3c52-7d4e-4b28-9e15-3c8a0d7b5f41": {
+      "id": "6a1f3c52-7d4e-4b28-9e15-3c8a0d7b5f41",
+      "name": "Calendar",
+      "icon": "calendar",
+      "defaultShelf": null,
+      "showInRibbon": true,
+      "leaf": "right",
+      "openOnStartup": false,
+      "followActiveDate": false,
+      "blocks": [
+        {
+          "id": "7b2e4d63-8e5f-4c39-8f26-4d9b1e8c6a52",
+          "key": "month-calendar",
+          "config": {
+            "before": 0,
+            "after": 0,
+            "hiddenWeekdays": [],
+            "weeks": "left",
+            "showHeading": "default",
+            "showWeekdays": "default",
+            "outsideDays": "default",
+            "monthRows": "default"
+          }
+        },
+        {
+          "id": "8c3f5e74-9f60-4d4a-9037-5eac2f9d7b63",
+          "key": "routines",
+          "config": {
+            "layout": "rows",
+            "routines": [
+              {
+                "journal": "daily",
+                "id": "mood-id"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
