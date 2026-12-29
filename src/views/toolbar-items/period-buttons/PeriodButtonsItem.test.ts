@@ -285,5 +285,9 @@ describe("PeriodButtonsItem", () => {
 
     expect(container.querySelector("[data-period='week'] .decoration-corner")).not.toBeNull();
     expect(container.querySelector("[data-period='month'] .decoration-corner")).toBeNull();
+
+    await fireEvent.contextMenu(container.querySelector("[data-period='week']")!);
+    await obsidianTesting.lastOpenMenu().pick(0);
+    expect(harness.modals.lastOpen<{ entry: unknown }, void>().props.entry).toMatchObject({ goals: true });
   });
 });

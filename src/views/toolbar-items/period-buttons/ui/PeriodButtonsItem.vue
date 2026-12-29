@@ -96,7 +96,7 @@ function pathsFor(badge: Badge): readonly VaultPath[] {
 function openContextMenu(badge: Badge, event: MouseEvent): void {
   workspace.openPathsMenu(pathsFor(badge), event, [
     ...recorder.menuItems(badge.period.anchor, badge.journals),
-    ...decorationItems({ kind: "fixed", period: badge.period }),
+    ...decorationItems({ kind: "fixed", period: badge.period, goals: true }),
   ]);
 }
 

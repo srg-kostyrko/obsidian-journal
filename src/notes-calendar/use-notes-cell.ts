@@ -91,7 +91,7 @@ export function useNotesCell(options: {
   const openContextMenu = (period: Period, event: MouseEvent): void => {
     workspace.openPathsMenu(existingPathsAt(period), event, [
       ...recorder.menuItems(period.anchor, toValue(options.journalNames)),
-      ...decorationItems({ kind: "fixed", period }),
+      ...decorationItems({ kind: "fixed", period, goals: true }),
     ]);
   };
 

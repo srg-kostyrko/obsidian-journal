@@ -988,6 +988,23 @@ describe("NotesMonthView", () => {
       },
     );
 
+    it("asks for goals when explaining a week it marked", async () => {
+      const harness = await bootHarness({ daily: gymJournal("daily") });
+      recordGym(harness, "daily", ["2026-08-04"]);
+      const { container } = harness.render(NotesMonthView, { props: { shelf: null, month } });
+      await nextTick();
+
+      await fireEvent.contextMenu(weekNumberBeside(container, "2026-08-04")!);
+      const picked = __testing.lastOpenMenu().pick(0);
+      await vi.advanceTimersByTimeAsync(100);
+      await picked;
+
+      expect(harness.modals.lastOpen<{ entry: unknown }, void>().props.entry).toMatchObject({
+        kind: "fixed",
+        goals: true,
+      });
+    });
+
     it("leaves out a journal the shown shelf does not hold", async () => {
       const harness = await testContainer({
         modules: MODULES,
