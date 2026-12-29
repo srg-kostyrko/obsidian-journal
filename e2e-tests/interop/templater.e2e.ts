@@ -69,6 +69,8 @@ describe("templater interop", () => {
     // The sub-template's date sits inside a Templater command, so it proves the variables were
     // rendered before Templater parsed the include rather than after it ran.
     expect(content).toContain(todayAnchor());
+    // Reading the pool note happens while Templater waits on the hook, which only the real parser proves.
+    expect(content).toContain("/ drawn for include");
     expect(content).not.toContain("{{");
     expect(content).not.toContain("<%");
   });

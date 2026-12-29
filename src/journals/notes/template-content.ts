@@ -10,6 +10,8 @@ import { JournalsRepository } from "../repository";
 import { JournalDateFormatError } from "./errors";
 import { FormatFailureLog } from "./format-failure-log";
 import { NotePathService } from "./note-path";
+import { PoolLineFunctions, poolPathsIn } from "./pool-line-functions";
+import { poolLinesOf } from "./pool-lines";
 
 import type { JournalNotFoundError } from "../errors";
 import type { JournalMetadata } from "../types";
@@ -21,6 +23,16 @@ export class TemplateContentService {
   readonly #path = inject(NotePathService);
   readonly #templater = inject(TemplaterService);
   readonly #formatFailures = inject(FormatFailureLog);
+
+  // Rendering is synchronous, so a body's pools are read before it. A pool that is missing or
+  // unreadable stays out, and its variable is left as written.
+  async #readPools(body: string, pools: PoolLineFunctions): Promise<void> {
+    for (const path of poolPathsIn(body)) {
+      if (pools.has(path) || this.#notes.find(path).isNone()) continue;
+      const content = await this.#notes.read(path);
+      if (content.isOk()) pools.add(path, poolLinesOf(content.value));
+    }
+  }
 
   /** Renders the first template with content, or "" when none matches. */
   renderTemplates(
@@ -35,6 +47,12 @@ export class TemplateContentService {
       this.#formatFailures.warnOnce(journalName, failure);
       return failure;
     };
+    const pools = new PoolLineFunctions(this.#journals.get(journalName).getOrUndefined()?.write.type);
+    const bodyContext = context.withFunctions(pools.handlers);
+    const renderBody = async (body: string): Promise<Result<string, UnrenderableDateFormatError>> => {
+      await this.#readPools(body, pools);
+      return this.#engine.renderDocument(body, bodyContext);
+    };
     return AsyncResult.fromPromise(
       (async (): Promise<Result<string, JournalDateFormatError>> => {
         for (const entry of templates) {
@@ -48,22 +66,23 @@ export class TemplateContentService {
           // An empty template falls through to the next candidate; only a template with
           // content wins the slot.
           if (readResult.value === "") continue;
-          const rendered = this.#engine.renderDocument(readResult.value, context);
+          const rendered = await renderBody(readResult.value);
           if (rendered.isErr()) return new Err(unrenderable(rendered.error));
           // Templater pulls a `tp.file.include` sub-template straight off disk, so the same
           // context has to travel with it or the sub-template keeps its variables literal.
           // Templater wants a string back, so a sub-template that cannot render is held aside
           // and fails the whole render once Templater returns.
           let nestedFailure: UnrenderableDateFormatError | undefined;
-          const applied = await this.#templater.apply(templatePath, targetPath, rendered.value, (raw) =>
-            this.#engine.renderDocument(raw, context).match({
+          const applied = await this.#templater.apply(templatePath, targetPath, rendered.value, async (raw) => {
+            const nested = await renderBody(raw);
+            return nested.match({
               ok: (content) => content,
               err: (error) => {
                 nestedFailure ??= error;
                 return raw;
               },
-            }),
-          );
+            });
+          });
           if (nestedFailure !== undefined) return new Err(unrenderable(nestedFailure));
           return new Ok(applied.match({ ok: (content) => content, err: () => rendered.value }));
         }

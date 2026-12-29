@@ -2458,6 +2458,8 @@
   "journal_edit_variable_date_format_description": "노트의 기준 날짜를 지정한 moment.js 형식 문자열로 표시합니다.",
   "journal_edit_variable_end_date_description": "이 노트가 다루는 기간의 마지막 날입니다.",
   "journal_edit_variable_journal_link_description": "템플릿 파일 안에서, 이 노트의 날짜에 해당하는 다른 저널 노트의 경로로 확정됩니다. 링크나 임베드(예: ![[ … ]])는 직접 감싸야 하며, +1w 같은 날짜 수정자를 붙이면 인접한 기간을 가리킬 수 있습니다.",
+  "journal_edit_variable_random_line_description": "템플릿 파일 안에서, 질문 목록과 같은 다른 노트의 행 하나를 무작위로 골라 적습니다. 노트의 경로를 지정하세요.",
+  "journal_edit_variable_line_of_year_description": "템플릿 파일 안에서, 다른 노트의 행 중 이 기간이 한 해에서 차지하는 순서에 해당하는 행을 적습니다. 일간 노트에는 매년 같은 날짜에 같은 행이 들어갑니다. 노트의 경로를 지정하세요.",
   "journal_edit_variable_journal_name_description": "저널 이름입니다(여기서는 {name}).",
   "journal_edit_variable_non_invertible_warning": "여기에 이 변수를 쓰면 저널이 파일 이름에서 날짜를 되찾지 못하게 됩니다.",
   "journal_edit_variable_note_name_description": "이 기간에 해당하는 노트의 이름입니다.",

@@ -89,6 +89,8 @@ template path:**.
   breaks is written over several lines when it is the whole of a property's value or of a list
   item, and as a single quoted string otherwise. Numbers, `true`/`false` values and lists keep
   their type.
+- A template can take a line from another note, such as a different question to reflect on each day — see
+  [A line from another note](/reference/variables#pool-lines).
 - A template only ever fills a new note, or an empty note being connected. A note with content is
   never overwritten.
 

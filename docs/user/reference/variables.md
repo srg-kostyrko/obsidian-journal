@@ -21,6 +21,7 @@ journal, with its own date format, numbering digits and questions filled in.
 | `{{note_name}}`, `{{title}}`                       |                    |         ✓          |         ✓          |         ✓          |
 | `{{relative_date}}`                                |                    |                    |                    |         ✓          |
 | `{{journal_link(name)}}`                           |        ✓ ²         |        ✓ ²         |         ✓          |         ✓          |
+| `{{line_of_year(note)}}`, `{{random_line(note)}}`  |                    |                    |         ✓          |                    |
 | `{{notelet_index}}`                                | notelet types only | notelet types only | notelet types only |                    |
 
 ¹ Not a yes/no, long text or note link answer — see
@@ -78,6 +79,68 @@ of the journal's, plus `{{notelet_index}}`. The **Markdown template** view block
 - `{{journal_link(daily)}}` — the vault path of the note in another journal for the same date, whether
   or not it exists yet. Most useful in template content and the markdown template view block. Wrap it in a link
   yourself: `[[{{journal_link(daily)}}]]`. A date that journal does not cover leaves it unresolved.
+
+- `{{line_of_year(Prompts/Evening)}}`, `{{random_line(Prompts/Evening)}}` — one line of another note,
+  written when the template fills a note. Not in the **Markdown template** view block. See
+  [A line from another note](#pool-lines).
+
+## A line from another note {#pool-lines}
+
+A template can take one line from a note that holds a list, such as questions to reflect on, quotes or
+affirmations. Between the parentheses goes the path of that note from the top of the vault, with or
+without `.md`:
+
+- `{{line_of_year(Prompts/Evening)}}` takes the line at the period's position in the year, so a daily
+  note gets the same line on the same date every year.
+- `{{random_line(Prompts/Evening)}}` takes any line.
+
+To keep a question from coming back too soon, use `line_of_year` in a daily, weekly, monthly, quarterly
+or yearly journal: it goes through the list in order, and starts over only at the list's end or on New
+Year, while a random pick can be the previous note's line again. In a custom interval journal
+`line_of_year` skips ahead by the interval's length and can land on the same line time after time, as
+with 14 lines and a two-week interval, so use `random_line` there.
+
+Several `random_line` variables naming the same note in one template take different lines until the list
+runs out.
+
+What `line_of_year` counts depends on the journal:
+
+| Journal   | Line                                                                   |
+| --------- | ---------------------------------------------------------------------- |
+| Daily     | the day of the year, 1 to 365; 29 February takes the line of the 28th  |
+| Weekly    | the week number, following **Week configuration**                      |
+| Monthly   | the month, 1 to 12                                                     |
+| Quarterly | the quarter, 1 to 4                                                    |
+| Yearly    | the year itself, so each year moves one line on                        |
+| Custom    | the day of the year the interval starts on, counted as for a daily one |
+
+When the list is shorter than that number, counting starts again from its first line. A notelet counts
+by the period it belongs to.
+
+Every line of the note counts except its properties, blank lines, headings and horizontal rules. A
+line directly above `---` counts, so rules can separate the lines. The marker of a list item or a task
+is left out, so a bulleted list works. Variables in the line are filled
+in as they are in the template — `What made this {{date:MMMM}} different?` — apart from these two, which
+stay as written there. With Templater installed, its commands in the line run too.
+
+The line becomes ordinary text in the note, so editing the list later never changes notes you already
+have. It does change what later notes get from `line_of_year`: a line added in the middle moves every
+line after it one place on. Add new lines at the end to leave the others where they are.
+
+The variable is left as written when the other note does not exist or has no lines to take, or when you
+add a date modification or a format. In a property, Obsidian does not read a variable left that way as
+text, so check that the path is right. Renaming or moving the other note does not update your templates,
+and a path containing `)` cannot be used.
+
+For example, with 365 questions in `Prompts/Evening.md`, one per line, and this in a daily journal's
+template:
+
+```markdown
+## {{line_of_year(Prompts/Evening)}}
+```
+
+the note for 1 March starts with the 60th question, in leap years too. In a template's properties,
+`question: {{line_of_year(Prompts/Evening)}}` stores the question as a property instead.
 
 ## Date modifications
 

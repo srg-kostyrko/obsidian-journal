@@ -1,7 +1,7 @@
 import { createNanoEvents } from "nanoevents";
 
 import type { Subscribable, TypedEmitter } from "@/infrastructure/events";
-import { AsyncResult, None, Some } from "@/infrastructure/result";
+import { AsyncResult, InvariantError, None, Some } from "@/infrastructure/result";
 import type { Option } from "@/infrastructure/result";
 
 import {
@@ -462,7 +462,10 @@ export class FakePluginData implements Pick<
 }
 
 /** `renderNested` stands in for Templater re-entering the parser with a `tp.file.include` body. */
-type TemplaterTransform = (content: string, renderNested?: (raw: string) => string) => string;
+type TemplaterTransform = (
+  content: string,
+  renderNested?: (raw: string) => string | Promise<string>,
+) => string | Promise<string>;
 
 export class FakeTemplaterService implements Pick<TemplaterService, "apply" | "cursorJump" | "isSupported"> {
   #supported = false;
@@ -482,10 +485,12 @@ export class FakeTemplaterService implements Pick<TemplaterService, "apply" | "c
     templatePath: VaultPath,
     targetPath: VaultPath,
     content: string,
-    renderNested?: (raw: string) => string,
+    renderNested?: (raw: string) => string | Promise<string>,
   ): AsyncResult<string, never> {
     this.applyCalls.push({ templatePath, targetPath, content });
-    return AsyncResult.ok(this.#transform(content, renderNested));
+    return AsyncResult.fromPromise((async () => this.#transform(content, renderNested))(), () => {
+      throw new InvariantError("unreachable: a test transform never rejects");
+    });
   }
 
   cursorJump(path: VaultPath): AsyncResult<void, never> {

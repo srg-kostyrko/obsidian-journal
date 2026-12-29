@@ -540,4 +540,16 @@ describe("VariableReferenceModal — answers that cannot be part of a path", () 
     renderIn("template-path");
     expect(screen.getByText("{{project}}")).toBeTruthy();
   });
+
+  it("lists the pool line variables for template content", () => {
+    renderIn("template-path");
+    expect(screen.getByText("{{line_of_year(note)}}")).toBeTruthy();
+    expect(screen.getByText("{{random_line(note)}}")).toBeTruthy();
+  });
+
+  it.each(["name-template", "folder-path", "nav-row"] as const)("omits the pool line variables from %s", (context) => {
+    renderIn(context);
+    expect(screen.queryByText("{{line_of_year(note)}}")).toBeNull();
+    expect(screen.queryByText("{{random_line(note)}}")).toBeNull();
+  });
 });

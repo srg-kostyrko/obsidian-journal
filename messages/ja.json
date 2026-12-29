@@ -2316,6 +2316,8 @@
   "journal_edit_variable_date_format_description": "ノートの参照日を、指定した moment.js の書式文字列で整形したもの。",
   "journal_edit_variable_end_date_description": "このノートが対象とする期間の最終日。",
   "journal_edit_variable_journal_link_description": "テンプレートファイルの中では、このノートの日付に対応する別のジャーナルのノートのパスに解決されます。リンクや埋め込み（例: ![[ … ]]）で自分で囲み、+1w のような日付修飾子を付けると隣接する期間を指せます。",
+  "journal_edit_variable_random_line_description": "テンプレートファイルの中で、質問のリストなど別のノートからランダムに選んだ 1 行を書き込みます。ノートのパスを指定してください。",
+  "journal_edit_variable_line_of_year_description": "テンプレートファイルの中で、別のノートの行のうち、この期間の年内での位置に対応する行を書き込みます。日次ノートでは、同じ日付に毎年同じ行が入ります。ノートのパスを指定してください。",
   "journal_edit_variable_journal_name_description": "ジャーナル名（ここでは {name}）。",
   "journal_edit_variable_non_invertible_warning": "ここでこれを使用すると、ジャーナルがファイル名から日付を復元できなくなります。",
   "journal_edit_variable_note_name_description": "この期間のノートの名前。",

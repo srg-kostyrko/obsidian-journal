@@ -1,5 +1,6 @@
 export { TemplateEngine } from "./engine";
 export { TemplateContext } from "./context";
+export { splitFrontmatter } from "./document";
 export { tokenize, parseModifiers, variableNames } from "./grammar";
 export { applyModifiers } from "./modifiers";
 export { formatToRegexp, momentTokens, unsupportedTokens } from "./format-regex";

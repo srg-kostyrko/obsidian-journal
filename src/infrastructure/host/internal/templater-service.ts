@@ -15,7 +15,7 @@ const RUN_MODE_CREATE_NEW_FROM_TEMPLATE = 0;
 interface NestedRender {
   /** Content already rendered by the caller; re-rendering it could substitute into a substitution. */
   readonly topLevel: string;
-  readonly render: (raw: string) => string;
+  readonly render: (raw: string) => string | Promise<string>;
 }
 
 interface ParserHook {
@@ -42,7 +42,7 @@ export class TemplaterService {
     templatePath: VaultPath,
     targetPath: VaultPath,
     content: string,
-    renderNested?: (raw: string) => string,
+    renderNested?: (raw: string) => string | Promise<string>,
   ): Promise<string> {
     if (!content.includes("<%") && !content.includes("%>")) return content;
     const plugin = this.#applyCapablePlugin();
@@ -92,15 +92,15 @@ export class TemplaterService {
     parser.parse_commands = async (raw: string, functionsObject: unknown): Promise<string> => {
       const path = targetPathOf(functionsObject);
       const entry = path === null ? undefined : hook.byTarget.get(path);
-      const rendered = entry && raw !== entry.topLevel ? this.#renderNested(entry.render, raw) : raw;
+      const rendered = entry && raw !== entry.topLevel ? await this.#renderNested(entry.render, raw) : raw;
       return hook.original.call(parser, rendered, functionsObject);
     };
     return hook;
   }
 
-  #renderNested(render: (raw: string) => string, raw: string): string {
+  async #renderNested(render: (raw: string) => string | Promise<string>, raw: string): Promise<string> {
     try {
-      return render(raw);
+      return await render(raw);
     } catch (error) {
       this.#logger.debug("nested template render failed", { cause: String(error) });
       return raw;
@@ -154,7 +154,7 @@ export class TemplaterService {
     templatePath: VaultPath,
     targetPath: VaultPath,
     content: string,
-    renderNested?: (raw: string) => string,
+    renderNested?: (raw: string) => string | Promise<string>,
   ): AsyncResult<string, never> {
     return AsyncResult.fromPromise(this.#apply(templatePath, targetPath, content, renderNested), () => {
       throw new InvariantError("unreachable: #apply never rejects");

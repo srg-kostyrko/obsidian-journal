@@ -75,7 +75,7 @@ export class TemplateEngine {
   }
 
   #renderFunction(token: Extract<Token, { kind: "function" }>, context: TemplateContext): string {
-    const handler = this.#handlers().get(token.name);
+    const handler = context.getFunction(token.name) ?? this.#handlers().get(token.name);
     if (!handler) return token.raw;
     const result = handler.render({
       arg: token.arg,

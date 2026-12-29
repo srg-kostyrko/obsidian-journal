@@ -402,7 +402,7 @@ fusable but aren't:
 > (`ReadonlyMap<string, BoundValue>`) is the result of a successful inversion.
 
 **`TemplateContext` / `TemplateEngine`** — `TemplateContext` is an immutable
-name→`VariableSpec` environment built fluently (`.string()/.number()/.date()/
+name→`VariableSpec` environment, plus any functions bound to that render, built fluently (`.string()/.number()/.date()/
 .clock()`), the single resolution point for both render and parse. `TemplateEngine`
 holds the `FunctionHandlerToken` registry and exposes `renderString`/`renderStream`
 (total), `validate` (collects `ValidationProblem[]` without throwing), and `parse`
@@ -417,9 +417,17 @@ distinct vocabularies.
 
 **FunctionHandler** — a `{{name(arg)}}` token invokes a named, DI-registered
 `FunctionHandler` (the `FunctionHandlerToken` multi-token). `src/templates` defines
-the protocol; consuming features supply behavior — the only real handler is
+the protocol; consuming features supply behavior — the only globally registered handler is
 journals' `journal_link`. A function token makes a template **not-invertible**, as
 do unknown variables and clock variables (`TemplateParseError{kind:"not-invertible"}`).
+A `TemplateContext` can also carry handlers of its own (`withFunctions`), consulted before the global
+ones, for a function that means something in one kind of render only.
+
+**pool note / pool line** — a note holding a list, and the one line of it a template writes into the
+note it fills, through `line_of_year(note)` or `random_line(note)`. Rendering is synchronous and reading
+a pool is not, so `TemplateContentService` reads the pools a body names first, then binds both
+functions to that body's context. Nothing else binds them: in a name, folder or navigation segment they
+stay as written.
 `formatToRegexp` converts a moment-style date format into the matcher `parse` uses,
 capturing locale data (month/weekday names) **once at module-import time** — plugin
 load fixes the locale before this module imports, so runtime locale changes don't

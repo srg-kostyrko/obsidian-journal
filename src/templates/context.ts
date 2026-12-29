@@ -1,5 +1,6 @@
 import type { CalendarDate, Clock } from "@/calendar";
 
+import type { FunctionHandler } from "./handlers";
 import type { VariableSpec } from "./types";
 
 export class TemplateContext {
@@ -8,15 +9,20 @@ export class TemplateContext {
   }
 
   readonly #variables: ReadonlyMap<string, VariableSpec>;
+  readonly #functions: ReadonlyMap<string, FunctionHandler>;
 
-  private constructor(variables: ReadonlyMap<string, VariableSpec>) {
+  private constructor(
+    variables: ReadonlyMap<string, VariableSpec>,
+    functions: ReadonlyMap<string, FunctionHandler> = new Map(),
+  ) {
     this.#variables = variables;
+    this.#functions = functions;
   }
 
   #with(name: string, spec: VariableSpec): TemplateContext {
     const next = new Map(this.#variables);
     next.set(name, spec);
-    return new TemplateContext(next);
+    return new TemplateContext(next, this.#functions);
   }
 
   // The fallback lets a template token spelled in a different case (e.g. `{{Date}}`) still
@@ -60,6 +66,21 @@ export class TemplateContext {
 
   withSpec(name: string, spec: VariableSpec): TemplateContext {
     return this.#with(name, spec);
+  }
+
+  /** Binds functions for this render only, ahead of the globally registered ones. */
+  withFunctions(handlers: readonly FunctionHandler[]): TemplateContext {
+    const next = new Map(this.#functions);
+    for (const handler of handlers) next.set(handler.name, handler);
+    return new TemplateContext(this.#variables, next);
+  }
+
+  withoutFunctions(): TemplateContext {
+    return new TemplateContext(this.#variables);
+  }
+
+  getFunction(name: string): FunctionHandler | undefined {
+    return this.#functions.get(name);
   }
 
   get(name: string): VariableSpec | undefined {
