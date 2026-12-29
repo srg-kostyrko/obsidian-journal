@@ -2481,6 +2481,8 @@
   "journal_edit_variable_date_format_description": "A data de referência da nota, formatada com a string de formato moment.js fornecida.",
   "journal_edit_variable_end_date_description": "Último dia do período abrangido por esta nota.",
   "journal_edit_variable_journal_link_description": "Dentro do conteúdo de um arquivo de modelo, o caminho aponta para a nota de outro diário na data desta nota. Você pode inserir o caminho em um link ou embuti-lo (por exemplo, ![[ … ]]) e adicionar modificadores de data como +1w para apontar para um período adjacente.",
+  "journal_edit_variable_random_line_description": "Dentro do conteúdo de um arquivo de modelo, escreve uma linha aleatória de outra nota, como uma lista de perguntas. Informe o caminho da nota.",
+  "journal_edit_variable_line_of_year_description": "Dentro do conteúdo de um arquivo de modelo, escreve a linha de outra nota que corresponde à posição deste período no ano, para que uma nota diária receba a mesma linha na mesma data todos os anos. Informe o caminho da nota.",
   "journal_edit_variable_journal_name_description": "O nome do diário (aqui: {name}).",
   "journal_edit_variable_non_invertible_warning": "Usar isso aqui impede que o diário recupere a data a partir do nome do arquivo.",
   "journal_edit_variable_note_name_description": "O nome da nota deste período.",

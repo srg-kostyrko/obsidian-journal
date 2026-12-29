@@ -2461,6 +2461,8 @@
   "journal_edit_variable_date_format_description": "La fecha de referencia de la nota, formateada con la cadena de formato moment.js proporcionada.",
   "journal_edit_variable_end_date_description": "El último día del período que abarca esta nota.",
   "journal_edit_variable_journal_link_description": "Dentro del contenido de un archivo de plantilla, se resuelve a la ruta de la nota de otro diario para la fecha de esta nota. Inclúyela en un enlace o incrustación (por ejemplo, ![[ … ]]) y agrega modificadores de fecha como +1w para apuntar a un período adyacente.",
+  "journal_edit_variable_random_line_description": "Dentro del contenido de un archivo de plantilla, escribe una línea al azar de otra nota, como una lista de preguntas. Indica la ruta de la nota.",
+  "journal_edit_variable_line_of_year_description": "Dentro del contenido de un archivo de plantilla, escribe la línea de otra nota que corresponde a la posición de este período en el año, de modo que una nota diaria recibe la misma línea en la misma fecha cada año. Indica la ruta de la nota.",
   "journal_edit_variable_journal_name_description": "El nombre del diario (aquí: {name}).",
   "journal_edit_variable_non_invertible_warning": "Usar esto aquí impide que el diario recupere la fecha a partir del nombre del archivo.",
   "journal_edit_variable_note_name_description": "El nombre de la nota de este período.",

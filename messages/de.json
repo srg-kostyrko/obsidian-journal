@@ -2474,6 +2474,8 @@
   "journal_edit_variable_date_format_description": "Das Referenzdatum der Notiz, formatiert mit der bereitgestellten moment.js-Formatzeichenfolge.",
   "journal_edit_variable_end_date_description": "Der letzte Tag des Zeitraums, den diese Notiz abdeckt.",
   "journal_edit_variable_journal_link_description": "Wird im Inhalt einer Vorlagendatei zum Pfad der Notiz eines anderen Journals für das Datum dieser Notiz aufgelöst. Setze ihn selbst in einen Link oder eine Einbettung (zum Beispiel ![[ … ]]) und ergänze Datumsmodifikatoren wie +1w, um auf einen benachbarten Zeitraum zu verweisen.",
+  "journal_edit_variable_random_line_description": "Schreibt im Inhalt einer Vorlagendatei eine zufällige Zeile aus einer anderen Notiz, zum Beispiel aus einer Liste von Fragen. Gib den Pfad der Notiz an.",
+  "journal_edit_variable_line_of_year_description": "Schreibt im Inhalt einer Vorlagendatei die Zeile einer anderen Notiz, die der Position dieses Zeitraums im Jahr entspricht, sodass eine tägliche Notiz am selben Datum jedes Jahr dieselbe Zeile erhält. Gib den Pfad der Notiz an.",
   "journal_edit_variable_journal_name_description": "Der Name des Journals (hier: {name}).",
   "journal_edit_variable_non_invertible_warning": "Wenn du das hier verwendest, kann das Journal das Datum nicht mehr aus dem Dateinamen ermitteln.",
   "journal_edit_variable_note_name_description": "Der Name der Notiz für diesen Zeitraum.",

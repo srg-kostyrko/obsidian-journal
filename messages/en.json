@@ -2479,6 +2479,8 @@
   "journal_edit_variable_date_format_description": "The note's reference date, formatted with the supplied moment.js format string.",
   "journal_edit_variable_end_date_description": "The last day of the period this note covers.",
   "journal_edit_variable_journal_link_description": "Inside a template file's content, resolves to the path of another journal's note for this note's date. Wrap it yourself in a link or embed (for example ![[ … ]]), and add date modifiers like +1w to point at a neighboring period.",
+  "journal_edit_variable_random_line_description": "Inside a template file's content, writes a random line from another note, such as a list of questions. Give the note's path.",
+  "journal_edit_variable_line_of_year_description": "Inside a template file's content, writes the line of another note that matches this period's position in the year, so a daily note gets the same line on the same date every year. Give the note's path.",
   "journal_edit_variable_journal_name_description": "The journal name (here: {name}).",
   "journal_edit_variable_non_invertible_warning": "Using this here prevents the journal from recovering the date from the filename.",
   "journal_edit_variable_note_name_description": "The name of the note for this period.",

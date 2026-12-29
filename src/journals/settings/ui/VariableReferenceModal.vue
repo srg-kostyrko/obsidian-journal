@@ -75,6 +75,16 @@ function handleModificationsClick(event: Event): void {
         <dd>{{ m.journal_edit_variable_journal_link_description() }}</dd>
       </div>
 
+      <div v-if="showTemplateContentVariables" class="variable-reference__row">
+        <dt><VariableChip name="line_of_year(note)" /></dt>
+        <dd>{{ m.journal_edit_variable_line_of_year_description() }}</dd>
+      </div>
+
+      <div v-if="showTemplateContentVariables" class="variable-reference__row">
+        <dt><VariableChip name="random_line(note)" /></dt>
+        <dd>{{ m.journal_edit_variable_random_line_description() }}</dd>
+      </div>
+
       <template v-if="showNoteNameVariables">
         <div class="variable-reference__row">
           <dt><VariableChip name="note_name" /></dt>
