@@ -2449,6 +2449,16 @@
       }
     }
   ],
+  "journal_prompt_convert_on_scale": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1件のノートには、すでにこのスケールの数値があります。そのまま残ります。",
+        "count=*": "{count}件のノートには、すでにこのスケールの数値があります。そのまま残ります。"
+      }
+    }
+  ],
   "journal_prompt_convert_unmatched": [
     {
       "declarations": ["input count"],

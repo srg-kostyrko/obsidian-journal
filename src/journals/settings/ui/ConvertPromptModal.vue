@@ -192,6 +192,11 @@ const onSubmit = handleSubmit(() => {
     <template v-if="survey">
       <UiSettingRow no-controls :name="m.journal_prompt_convert_answers({ count: survey.rewritten })" />
       <UiSettingRow
+        v-if="survey.onScale > 0"
+        no-controls
+        :name="m.journal_prompt_convert_on_scale({ count: survey.onScale })"
+      />
+      <UiSettingRow
         v-if="unmatchedNotes > 0"
         no-controls
         :name="m.journal_prompt_convert_unmatched({ count: unmatchedNotes })"

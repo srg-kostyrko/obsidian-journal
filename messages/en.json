@@ -2612,6 +2612,16 @@
       }
     }
   ],
+  "journal_prompt_convert_on_scale": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 note already holds a number on this scale. It stays as it is.",
+        "count=*": "{count} notes already hold a number on this scale. They stay as they are."
+      }
+    }
+  ],
   "journal_prompt_convert_unmatched": [
     {
       "declarations": ["input count"],
@@ -2655,7 +2665,7 @@
       "selectors": ["count"],
       "match": {
         "count=1": "Couldn't convert the answer in 1 note. It keeps its old text.",
-        "count=*": "Couldn't convert the answer in {count} notes. They keep their old text."
+        "count=*": "Couldn't convert the answers in {count} notes. They keep their old text."
       }
     }
   ],

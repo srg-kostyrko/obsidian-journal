@@ -66,7 +66,7 @@ async function mount({ overrides = {}, answers = [], ready = true }: Setup = {})
   }
   if (ready) index.markReady();
   const modal = harness.renderModal(ConvertPromptModal, { props: { journalName: "daily", variable: "mood" } });
-  return { ...modal, index };
+  return { ...modal, harness, index };
 }
 
 const convertButton = (): HTMLElement => screen.getByText(m.journal_prompt_convert_submit());
@@ -131,6 +131,23 @@ describe("ConvertPromptModal", () => {
       m.journal_prompt_convert_unmatched_item({ text: "Great!", count: 1 }),
     ]);
     expect(screen.getByText(m.journal_prompt_convert_template_warning({ variable: "{{mood}}" }))).toBeTruthy();
+  });
+
+  it("says how many notes already hold a number, since a different mapping would mix two scales", async () => {
+    await mount({ answers: ["great", 1, 3] });
+
+    expect(screen.getByText(m.journal_prompt_convert_on_scale({ count: 2 }))).toBeTruthy();
+    expect(listed()).toEqual([]);
+  });
+
+  it("counts a note indexed while the dialog is open", async () => {
+    const { harness, index } = await mount({ answers: ["great"] });
+    const path = "2026-06-02.md" as VaultPath;
+    harness.host.putFile(path, "", { journal: "daily", "journal-date": "2026-06-02", mood: "good" });
+
+    index.register({ journalName: "daily", anchor: anchor("2026-06-02"), path });
+
+    expect(await screen.findByText(m.journal_prompt_convert_answers({ count: 2 }))).toBeTruthy();
   });
 
   it("lists rules that stop being exact once two choices share a point", async () => {

@@ -2594,6 +2594,16 @@
       }
     }
   ],
+  "journal_prompt_convert_on_scale": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 nota ya tiene un número de esta escala. Se queda como está.",
+        "count=*": "{count} notas ya tienen un número de esta escala. Se quedan como están."
+      }
+    }
+  ],
   "journal_prompt_convert_unmatched": [
     {
       "declarations": ["input count"],

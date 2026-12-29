@@ -185,9 +185,12 @@ There is no undo, and some things are left for you:
 
 - **Answers that match no choice**, such as one typed by hand, stay as they are. The dialog lists
   them. The routine shows such a value as one it doesn't record until you set another.
+- **Whole numbers already on the scale** also stay as they are, and count as recorded. The dialog says
+  how many notes have one. If converting was interrupted, those are the answers already converted, so
+  choose the same points when you convert again.
 - **Other conditions that compare the text** no longer match a converted note, because it holds a
   number now. That goes for **does not equal** and **contains**, for **equals** a choice that shares its
-  point with another, and for conditions that also look at notelets. The dialog lists the
+  point with another, and for conditions that also look at notelets or match when **None** does. The dialog lists the
   decorations that have one; rebuild them with **Check routine**. **exists** and **does not exist** go on
   working.
 - **Templates** that use the question's variable, such as `{{mood}}`, write it into new notes as

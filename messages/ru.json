@@ -2689,6 +2689,18 @@
       }
     }
   ],
+  "journal_prompt_convert_on_scale": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "В {count} заметке уже есть число из этой шкалы. Оно останется без изменений.",
+        "countPlural=few": "В {count} заметках уже есть число из этой шкалы. Оно останется без изменений.",
+        "countPlural=many": "В {count} заметках уже есть число из этой шкалы. Оно останется без изменений.",
+        "countPlural=*": "В {count} заметки уже есть число из этой шкалы. Оно останется без изменений."
+      }
+    }
+  ],
   "journal_prompt_convert_unmatched": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

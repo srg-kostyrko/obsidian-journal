@@ -23,6 +23,8 @@ export type ConversionBlocker = "no-property" | "in-path" | "property-taken";
 
 export interface AnswerSurvey {
   readonly rewritten: number;
+  /** Numbers the scale already holds: left alone, and wrong if they were made with another mapping. */
+  readonly onScale: number;
   readonly unmatched: readonly { readonly text: string; readonly count: number }[];
 }
 
@@ -74,6 +76,7 @@ export function pointFor(raw: unknown, points: PointMap): number | undefined {
 
 export function surveyAnswers(values: Iterable<unknown>, draft: ConversionDraft): AnswerSurvey {
   let rewritten = 0;
+  let onScale = 0;
   const unmatched = new Map<string, number>();
   for (const raw of values) {
     if (isEmptyValue(raw)) continue;
@@ -81,12 +84,16 @@ export function surveyAnswers(values: Iterable<unknown>, draft: ConversionDraft)
       rewritten += 1;
       continue;
     }
-    if (typeof raw === "number" && Number.isSafeInteger(raw) && raw >= draft.start && raw <= draft.end) continue;
+    if (typeof raw === "number" && Number.isSafeInteger(raw) && raw >= draft.start && raw <= draft.end) {
+      onScale += 1;
+      continue;
+    }
     const text = typeof raw === "string" ? raw : JSON.stringify(raw);
     unmatched.set(text, (unmatched.get(text) ?? 0) + 1);
   }
   return {
     rewritten,
+    onScale,
     unmatched: [...unmatched].map(([text, count]) => ({ text, count })).toSorted((a, b) => b.count - a.count),
   };
 }

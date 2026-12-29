@@ -2611,6 +2611,16 @@
       }
     }
   ],
+  "journal_prompt_convert_on_scale": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 nota contiene già un numero di questa scala. Resta com'è.",
+        "count=*": "{count} note contengono già un numero di questa scala. Restano come sono."
+      }
+    }
+  ],
   "journal_prompt_convert_unmatched": [
     {
       "declarations": ["input count"],

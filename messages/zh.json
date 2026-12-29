@@ -2443,6 +2443,16 @@
       }
     }
   ],
+  "journal_prompt_convert_on_scale": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 篇笔记中已有此量表上的数字，将保持原样。",
+        "count=*": "{count} 篇笔记中已有此量表上的数字，将保持原样。"
+      }
+    }
+  ],
   "journal_prompt_convert_unmatched": [
     {
       "declarations": ["input count"],

@@ -67,6 +67,7 @@ describe("convertPropertyDecorations", () => {
     ["ends with", is("great", { condition: "ends-with" }), true],
     ["equals an unknown value", is("meh"), true],
     ["equals, over the note and its notelets", is("great", { source: "both" }), true],
+    ["equals, matching when none does", is("great", { quantifier: "none" }), true],
     ["exists", is("", { condition: "exists" }), false],
     ["does not exist", is("", { condition: "does-not-exist" }), false],
     ["equals, over notelets only", is("great", { source: "notelets" }), false],

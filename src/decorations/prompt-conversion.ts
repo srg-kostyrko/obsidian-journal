@@ -28,6 +28,8 @@ function convertCondition(
   if (condition.source === "notelets") return condition;
   if (condition.condition === "exists" || condition.condition === "does-not-exist") return condition;
   if (condition.condition !== "eq" || condition.source !== "note") return undefined;
+  // A routine condition has no "none of", so converting this one would mark the opposite days.
+  if (condition.quantifier === "none") return undefined;
   const value = soleValuePoint(condition.value, points);
   return value === undefined ? undefined : { type: "routine", routineId, condition: "eq", value };
 }

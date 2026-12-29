@@ -2591,6 +2591,16 @@
       }
     }
   ],
+  "journal_prompt_convert_on_scale": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "노트 1개에 이미 이 척도의 숫자가 있습니다. 그대로 남습니다.",
+        "count=*": "노트 {count}개에 이미 이 척도의 숫자가 있습니다. 그대로 남습니다."
+      }
+    }
+  ],
   "journal_prompt_convert_unmatched": [
     {
       "declarations": ["input count"],

@@ -2605,6 +2605,16 @@
       }
     }
   ],
+  "journal_prompt_convert_on_scale": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} note contient déjà un nombre de cette échelle. Elle reste telle quelle.",
+        "countPlural=*": "{count} notes contiennent déjà un nombre de cette échelle. Elles restent telles quelles."
+      }
+    }
+  ],
   "journal_prompt_convert_unmatched": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

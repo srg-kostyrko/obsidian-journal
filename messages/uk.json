@@ -2534,6 +2534,18 @@
       }
     }
   ],
+  "journal_prompt_convert_on_scale": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "У {count} нотатці вже є число з цієї шкали. Воно залишиться без змін.",
+        "countPlural=few": "У {count} нотатках уже є число з цієї шкали. Воно залишиться без змін.",
+        "countPlural=many": "У {count} нотатках уже є число з цієї шкали. Воно залишиться без змін.",
+        "countPlural=*": "У {count} нотатки вже є число з цієї шкали. Воно залишиться без змін."
+      }
+    }
+  ],
   "journal_prompt_convert_unmatched": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

@@ -117,9 +117,10 @@ describe("pointFor", () => {
 });
 
 describe("surveyAnswers", () => {
-  it("counts rewrites and lists what matches nothing, most frequent first", () => {
+  it("counts rewrites and numbers already on the scale, and lists what matches nothing, most frequent first", () => {
     expect(surveyAnswers([9, "great", "good", "meh", 2, null, "", "meh"], defaultDraft(mood))).toEqual({
       rewritten: 2,
+      onScale: 1,
       unmatched: [
         { text: "meh", count: 2 },
         { text: "9", count: 1 },

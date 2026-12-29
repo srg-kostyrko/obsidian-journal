@@ -2607,6 +2607,16 @@
       }
     }
   ],
+  "journal_prompt_convert_on_scale": [
+    {
+      "declarations": ["input count"],
+      "selectors": ["count"],
+      "match": {
+        "count=1": "1 Notiz enthält bereits eine Zahl auf dieser Skala. Sie bleibt unverändert.",
+        "count=*": "{count} Notizen enthalten bereits eine Zahl auf dieser Skala. Sie bleiben unverändert."
+      }
+    }
+  ],
   "journal_prompt_convert_unmatched": [
     {
       "declarations": ["input count"],
@@ -2639,8 +2649,8 @@
   ],
   "journal_prompt_convert_attention": "Diese Dekorationen musst du nach dem Umwandeln anpassen:",
   "journal_prompt_convert_template_warning": "Vorlagen, die {variable} verwenden, zeigen es in neuen Notizen als einfachen Text an.",
-  "journal_prompt_convert_blocked_no_property": "Diese Frage kann nicht umgewandelt werden: Ihre Antworten werden in keiner Eigenschaft gespeichert.",
-  "journal_prompt_convert_blocked_in_path": "Diese Frage kann nicht umgewandelt werden: Ihre Antwort ist Teil des Notiznamens oder Ordners.",
+  "journal_prompt_convert_blocked_no_property": "Diese Frage kann nicht umgewandelt werden: Die Antworten werden in keiner Eigenschaft gespeichert.",
+  "journal_prompt_convert_blocked_in_path": "Diese Frage kann nicht umgewandelt werden: Die Antwort ist Teil des Notiznamens oder Ordners.",
   "journal_prompt_convert_blocked_property_taken": "Diese Frage kann nicht umgewandelt werden: Ein anderes Feld dieses Journals verwendet die Eigenschaft „{property}“.",
   "journal_prompt_convert_indexing": "Die Notizen werden noch indiziert. Versuche es gleich noch einmal.",
   "journal_prompt_convert_unmapped": "Wähle für jede Auswahl einen Punkt.",
