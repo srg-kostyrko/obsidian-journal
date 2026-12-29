@@ -64,6 +64,7 @@ everything below. Adding a locale or a new domain noun means extending it there.
 | **checkbox**    | Kontrollkästchen | casilla       | case à cocher | casella      | チェックボックス | 체크박스   | caixa de seleção | чекбокс       | чекбокс        | 复选框      |
 | **tag**         | Tag              | etiqueta      | étiquette     | tag          | タグ             | 태그       | tag              | тег           | тег            | 标签        |
 | **routine**     | Routine          | rutina        | routine       | routine      | ルーティン       | 루틴       | rotina           | трекер        | трекер         | 追踪项      |
+| **goal**        | Ziel             | objetivo      | objectif      | obiettivo    | 目標             | 목표       | meta             | цель          | ціль           | 目标        |
 
 Grammatical gender, where it decides agreement: `Journal` n. / `Notiz` f. / `Regal` n.
 (de) · `diario` m. / `nota` f. / `estante` m. (es) · `journal` m. / `note` f. /
@@ -162,6 +163,10 @@ Grammatical gender, where it decides agreement: `Journal` n. / `Notiz` f. / `Reg
   missed is a day the thing was not done. A locale must not use one word for both: es, it, ru
   and uk say "not done" for missed (No hecho, Non fatto, Не сделано, Не зроблено), because
   their natural word for skipped had been taken by it. Agent choices, not native-verified.
+- **`goal`** (what a check routine's expectation asks of one week or month). A target the user
+  set for how often, never the goal scored in a match, which rules out de Tor, es/pt gol and
+  ko 골. It is **met** or **partly met**, and no locale says failed or missed for a goal: a
+  period short of it is described by its count. Agent choices, not native-verified.
 
 ## Literal tokens
 

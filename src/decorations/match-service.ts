@@ -6,6 +6,7 @@ import { inject } from "@/infrastructure/di";
 import { Option } from "@/infrastructure/result";
 import { CycleService, JournalsIndex, JournalsRepository, TimelineService } from "@/journals";
 import type { JournalConfig } from "@/journals/config";
+import { RoutineCadenceService } from "@/journals/routines/cadence-service";
 
 import { DecorationsStore } from "./decorations-store";
 import { DecorationEngine, hasOffsetCondition, periodKindForWrite, type DecorationBinding } from "./engine";
@@ -17,6 +18,7 @@ import {
   needsNotes,
   type WindowDirection,
 } from "./match-window";
+import { goalOnlyPeriod } from "./routine-goal";
 
 import type { CalendarDecoration, JournalDecoration } from "./config";
 import type { CalendarDecorationOwner, DecorationOwner } from "./owner";
@@ -48,6 +50,7 @@ export class DecorationMatchService {
   readonly #index = inject(JournalsIndex);
   readonly #cycle = inject(CycleService);
   readonly #timeline = inject(TimelineService);
+  readonly #cadences = inject(RoutineCadenceService);
 
   #describeJournal(journalName: string, index: number, decoration: JournalDecoration): MatchBadge {
     const configOpt = this.#journals.get(journalName);
@@ -67,6 +70,18 @@ export class DecorationMatchService {
       // before today ever entered the picture. Anchoring at today would clip its whole
       // history away; anchoring at its own end measures it against the data it actually ran on.
       referenceDate = endOpt.value;
+    }
+
+    // A decoration made of goals alone never marks a day, so it is counted in the weeks or months it can.
+    const goalPeriod = goalOnlyPeriod(decoration, this.#cadences.lookupFor(journalName));
+    if (goalPeriod !== undefined) {
+      const periods = fixedWindow(goalPeriod, referenceDate, direction).filter((period) =>
+        [...period.days()].some((day) => this.#timeline.contains(journalName, day.toAnchor())),
+      );
+      if (periods.length === 0) return { kind: "no-history" };
+      const binding: DecorationBinding = { kind: "journal", journalName, index, decoration };
+      const matched = this.#engine.explainRange(periods, [binding], { goals: true }).size;
+      return this.#badge(matched, periods.length, goalPeriod, direction);
     }
 
     const isCustom = config.write.type === "custom";
@@ -115,7 +130,10 @@ export class DecorationMatchService {
 
     const binding: DecorationBinding = { kind: "journal", journalName, index, decoration };
     const matched = this.#engine.explainRange(clipped, [binding]).size;
-    const total = clipped.length;
+    return this.#badge(matched, clipped.length, unit, direction);
+  }
+
+  #badge(matched: number, total: number, unit: BadgeUnit, direction: WindowDirection): MatchBadge {
     return matched > 0
       ? { kind: "matched", matched, total, unit, direction }
       : { kind: "silent", total, unit, direction };

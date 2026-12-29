@@ -429,6 +429,8 @@ describe("describeCondition", () => {
       [buildNumber({ unit: "" }), { condition: "eq", value: 8 }, "Water is 8"],
       [buildCheck(), { condition: "missed" }, "Gym is missed"],
       [buildCheck(), { condition: "skipped" }, "Gym is skipped"],
+      [buildCheck(), { condition: "met" }, "Gym's goal is met"],
+      [buildCheck(), { condition: "partly-met" }, "Gym's goal is partly met"],
       [undefined, { condition: "gte", value: 4 }, "unknown routine is at least 4"],
     ] as const)("reads %o with %o as %s", (routine, rest, expected) => {
       const names = { routine: (id: string) => (id === "r1" ? routine : undefined) };
