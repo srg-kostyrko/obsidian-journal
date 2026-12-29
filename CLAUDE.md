@@ -658,7 +658,8 @@ on it.
   (`met`, `partly-met`) draws a daily journal's decoration on the week or month cell the routine's
   cadence is judged over. It has its own branch in `explainRange`, off unless the caller passes
   `goals: true`; do not get there by loosening `periodMatchesWrite`. The calendar grids, the toolbar's
-  period buttons and the explain dialogs pass it. Navigation blocks and interval rows must not: they
+  period buttons and the by-date explain dialog pass it; the cell explain dialog follows the `goals` its
+  opener put on the entry. Navigation blocks and interval rows must not: they
   evaluate the union of their segments' journals over the union of their periods, so a day link beside
   a week link would put the daily goal on the week link. A week cell with goals also repaints on notes
   of days that are not on screen, which is what `addGoalKeys` in `use-cell-decorations.ts` registers.

@@ -182,7 +182,9 @@ week number or heading shows the count, such as "Gym: 2 of 3", under the decorat
 
 - The marks are drawn in calendars, in timelines and on a toolbar's period buttons, which show no
   count. Navigation blocks and interval lists do not draw them.
-- With week numbers hidden, a weekly goal shows only on the toolbar's week button.
+- With week numbers hidden, a weekly goal shows only on the toolbar's week button. With the month's
+  heading hidden, as in the Calendar view the plugin starts with, a monthly goal shows only on the
+  toolbar's month button.
 - Every other condition is about a day, so it never holds on a week number or a month's heading. Under
   **Decorate when any condition is fulfilled**, **Goal met** and **Done** together mark the week and
   each done day. Under **Decorate when all conditions are fulfilled** they never match, and neither do
@@ -483,7 +485,8 @@ thing — a birthday, a release, a deadline — so its mark says what it is:
 - **Settings and the breakdown.** The name heads the decoration's row, and **Explain decorations**
   shows it next to the owner. The conditions stay listed under it.
 
-An unnamed decoration adds nothing to a tooltip. On mobile there is no pointer to hover with, so the
+An unnamed decoration adds nothing to a tooltip, except that one on a [routine's goal](#routine-goal)
+still shows the count. On mobile there is no pointer to hover with, so the
 names show only through **Explain decorations**. A toolbar's period buttons do not show names.
 
 ## When several decorations apply
@@ -567,8 +570,9 @@ its row fills in one decoration:
 ### Weeks that went to plan
 
 The daily journal has a **Check** routine named Gym, with **Expected** set to **Times a week** and
-**Times** to `3`. **Create calendar decoration** on its row fills in a circle for **Done**; make two
-from it and change the comparison and the color of each:
+**Times** to `3`. **Create calendar decoration** on its row fills in a decoration named Gym,
+with a circle in the theme's success color for **Done**. Make two from it: change the comparison of the
+first to **Goal met**, and of the second to **Goal partly met** with a fainter color:
 
 | Decoration | Condition                                    | Style                                       |
 | ---------- | -------------------------------------------- | ------------------------------------------- |

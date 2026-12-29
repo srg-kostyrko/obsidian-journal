@@ -7,6 +7,7 @@ import {
   clickIcon,
   closeSettings,
   expandSection,
+  modalText,
   openSettings,
   selectModalDropdownByLabel,
   submitOverlaidModal,
@@ -16,8 +17,8 @@ import {
 import { seedNote, waitForFrontmatter } from "../support/vault.js";
 import { waitForState } from "../support/wait.js";
 
-import { dayAnchor, note } from "./decorations.js";
-import { MONTH_VIEW, openCalendarView } from "./view.js";
+import { dayAnchor, EXPLAIN_MENU_ITEM, menuItemTitles, note } from "./decorations.js";
+import { MONTH_VIEW, openCalendarView, TOOLBAR } from "./view.js";
 
 // A week number follows the notes of the days beside it, which no weekly note answers for; only a real
 // vault shows a day's file being parsed and the week's own cell following it.
@@ -63,6 +64,17 @@ async function decorateGoal(goal: "met" | "partly-met", color: string, saved: nu
   );
 }
 
+// Three days around today's week that sit in it on a Sunday and on a Monday grid alike.
+function currentWeek(): string[] {
+  const now = new Date();
+  // On a Sunday the two grids disagree about the week, so the days on both sides are recorded.
+  const offsets = now.getDay() === 0 ? [-3, -2, -1, 1, 2, 3] : [2, 3, 4].map((day) => day - now.getDay());
+  return offsets.map((offset) => {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+    return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+  });
+}
+
 describe("a decoration on a routine's goal", () => {
   before(async () => {
     await browser.reloadObsidian({ vault: "./e2e-tests/fixtures/e2e-routines", plugins: ["journals"] });
@@ -102,5 +114,26 @@ describe("a decoration on a routine's goal", () => {
     );
     const met = await weekNumber();
     expect(met?.dots).not.toEqual(partly?.dots);
+  });
+
+  // The week button looks at the current week, so this one records days around today.
+  it("explains the mark on the toolbar's week button, with no weekly journal to open", async () => {
+    for (const anchor of currentWeek()) await recordDone(anchor);
+
+    const button = $(`${TOOLBAR} [data-period="week"]`);
+    await button.$(".shape-decoration").waitForExist({ timeoutMsg: "the week button was never marked" });
+    expect(await button.getCSSProperty("opacity")).toMatchObject({ value: 1 });
+
+    await button.click({ button: "right" });
+    await waitForState(
+      menuItemTitles,
+      (titles) => titles.includes(EXPLAIN_MENU_ITEM),
+      "no explain item on the marked week button",
+    );
+    await $(`.menu-item-title=${EXPLAIN_MENU_ITEM}`).click();
+    await waitForModalOpen();
+    expect(await modalText()).toContain("Gym");
+    await browser.keys("Escape");
+    await waitForDialogClosed();
   });
 });

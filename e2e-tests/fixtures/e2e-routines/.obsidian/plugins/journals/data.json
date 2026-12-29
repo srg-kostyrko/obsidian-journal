@@ -82,6 +82,19 @@
           "id": "8c3f5e74-9f60-4d4a-9037-5eac2f9d7b63",
           "key": "routines",
           "config": { "layout": "rows", "routines": [{ "journal": "daily", "id": "mood-id" }] }
+        },
+        {
+          "id": "9d4a6f85-a071-4e5b-8148-6fbd3a0e8c74",
+          "key": "toolbar",
+          "config": {
+            "items": [
+              {
+                "id": "0e5b7a96-b182-4f6c-9259-7ace4b1f9d85",
+                "key": "period-buttons",
+                "config": { "week": true, "month": true, "quarter": false, "year": false }
+              }
+            ]
+          }
         }
       ]
     }

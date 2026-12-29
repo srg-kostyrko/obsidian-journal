@@ -285,6 +285,9 @@ describe("PeriodButtonsItem", () => {
 
     expect(container.querySelector("[data-period='week'] .decoration-corner")).not.toBeNull();
     expect(container.querySelector("[data-period='month'] .decoration-corner")).toBeNull();
+    // The class blocks the pointer, which would put Explain decorations out of reach.
+    expect(container.querySelector("[data-period='week']")!.classList).not.toContain("jv-period-inert");
+    expect(container.querySelector("[data-period='month']")!.classList).toContain("jv-period-inert");
 
     await fireEvent.contextMenu(container.querySelector("[data-period='week']")!);
     await obsidianTesting.lastOpenMenu().pick(0);
