@@ -117,8 +117,9 @@ What `line_of_year` counts depends on the journal:
 When the list is shorter than that number, counting starts again from its first line. A notelet counts
 by the period it belongs to.
 
-Every line of the note counts except its properties, blank lines, headings and horizontal rules. The
-marker of a list item or a task is left out, so a bulleted list works. Variables in the line are filled
+Every line of the note counts except its properties, blank lines, headings and horizontal rules. A
+line directly above `---` counts, so rules can separate the lines. The marker of a list item or a task
+is left out, so a bulleted list works. Variables in the line are filled
 in as they are in the template — `What made this {{date:MMMM}} different?` — apart from these two, which
 stay as written there. With Templater installed, its commands in the line run too.
 

@@ -41,6 +41,14 @@ describe("poolLinesOf", () => {
     expect(poolLinesOf("- [a](https://example.com) b")).toEqual(["[a](https://example.com) b"]);
   });
 
+  it("skips a heading underlined with equals signs", () => {
+    expect(poolLinesOf("Evening\n=======\nWhat went well?\nWho helped?")).toEqual(["What went well?", "Who helped?"]);
+  });
+
+  it("keeps lines separated by horizontal rules", () => {
+    expect(poolLinesOf("What went well?\n---\nWho helped?")).toEqual(["What went well?", "Who helped?"]);
+  });
+
   it("leaves no carriage return on a line from a CRLF note", () => {
     expect(poolLinesOf("---\r\na: 1\r\n---\r\n- One\r\nTwo\r\n")).toEqual(["One", "Two"]);
   });
