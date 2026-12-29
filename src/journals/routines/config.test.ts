@@ -57,6 +57,16 @@ describe("routinesSchema", () => {
     expect(parsed.success && parsed.output[0]).toMatchObject({ labels: { "1": "Awful", "5": "Great" } });
   });
 
+  it.each([
+    { type: "times", per: "week", times: 7 },
+    { type: "times", per: "month", times: 28 },
+    { type: "weekdays", weekdays: [1, 3, 5] },
+  ])("accepts the cadence %j", (cadence) => {
+    const parsed = v.safeParse(routinesSchema, [{ ...meditated(), cadence }]);
+
+    expect(parsed.success && parsed.output).toEqual([{ ...meditated(), cadence }]);
+  });
+
   it("rejects two routines with the same id", () => {
     expect(v.safeParse(routinesSchema, [mood(), { ...meditated(), id: "r_mood" }]).success).toBe(false);
   });
@@ -131,6 +141,22 @@ describe("journal routine repair on load", () => {
     const journal = await loadJournal(withRoutines([mood(), { ...sleep(), unit: 3 }]));
 
     expect(journal.routines).toEqual([mood(), { ...sleep(), unit: "" }]);
+  });
+
+  // A shortened weekday list or a default goal would judge the notes by a rule nobody chose.
+  it.each([
+    ["no times", { type: "times", per: "week", times: 0 }],
+    ["more times than a week has days", { type: "times", per: "week", times: 8 }],
+    ["more times than every month has days", { type: "times", per: "month", times: 29 }],
+    ["an unknown period", { type: "times", per: "year", times: 3 }],
+    ["no weekdays", { type: "weekdays", weekdays: [] }],
+    ["one bad weekday among good ones", { type: "weekdays", weekdays: [1, 9] }],
+    ["an unknown type", { type: "often" }],
+    ["no shape at all", 5],
+  ])("a cadence with %s is dropped whole, keeping the routine", async (_label, cadence) => {
+    const journal = await loadJournal(withRoutines([mood(), { ...meditated(), cadence }, sleep()]));
+
+    expect(journal.routines).toEqual([mood(), meditated(), sleep()]);
   });
 
   it("unreadable former names are dropped, keeping the routine", async () => {

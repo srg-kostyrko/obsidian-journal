@@ -1,6 +1,6 @@
 import type { Routine } from "./config";
 
-export type RecordableValue = number | "done" | "missed";
+export type RecordableValue = number | "done" | "missed" | "skipped";
 
 export type RoutineValue =
   { kind: "absent" } | { kind: "recorded"; value: RecordableValue } | { kind: "invalid"; raw: unknown };
@@ -22,7 +22,7 @@ export function classifyRoutineValue(routine: Routine, properties: Readonly<Reco
       break;
     }
     case "check": {
-      if (raw === "done" || raw === "missed") return { kind: "recorded", value: raw };
+      if (raw === "done" || raw === "missed" || raw === "skipped") return { kind: "recorded", value: raw };
       break;
     }
     case "number": {

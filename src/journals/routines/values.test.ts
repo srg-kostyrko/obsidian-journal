@@ -37,7 +37,7 @@ const weight: Routine = {
   unit: "kg",
 };
 
-const recorded = (value: number | "done" | "missed"): RoutineValue => ({ kind: "recorded", value });
+const recorded = (value: number | "done" | "missed" | "skipped"): RoutineValue => ({ kind: "recorded", value });
 const invalid = (raw: unknown): RoutineValue => ({ kind: "invalid", raw });
 const absent: RoutineValue = { kind: "absent" };
 
@@ -58,7 +58,8 @@ describe("classifyRoutineValue", () => {
     ["check boolean", slept, { slept: true }, invalid(true)],
     ["check number", slept, { slept: 7 }, invalid(7)],
     ["check wrong case", slept, { slept: "Done" }, invalid("Done")],
-    ["check unknown word", slept, { slept: "skipped" }, invalid("skipped")],
+    ["check skipped", slept, { slept: "skipped" }, recorded("skipped")],
+    ["check unknown word", slept, { slept: "partly" }, invalid("partly")],
     ["number fractional", weight, { weight: 7.5 }, recorded(7.5)],
     ["number negative", weight, { weight: -2 }, recorded(-2)],
     ["number zero", weight, { weight: 0 }, recorded(0)],

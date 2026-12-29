@@ -3,6 +3,8 @@ import * as v from "valibot";
 
 import { climb } from "@/settings/repair";
 
+import { cadenceSchema } from "./cadence";
+
 export const MAX_RATING_POINTS = 10;
 
 export type RoutineId = string & { readonly __routineId: true };
@@ -43,7 +45,11 @@ const ratingSchema = v.pipe(
 
 export const routineSchema = v.variant("kind", [
   ratingSchema,
-  v.object({ ...routineBase.entries, kind: v.pipe(v.literal("check"), climb("discriminant")) }),
+  v.object({
+    ...routineBase.entries,
+    kind: v.pipe(v.literal("check"), climb("discriminant")),
+    cadence: v.optional(cadenceSchema),
+  }),
   v.object({
     ...routineBase.entries,
     kind: v.pipe(v.literal("number"), climb("discriminant")),
