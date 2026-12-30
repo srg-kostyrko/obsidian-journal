@@ -18,6 +18,7 @@ applies.
 | Mark days by a routine you recorded                  | [Routine](#routine)                                                              |
 | Mark weeks or months a routine went to plan          | [A check's goal](#routine-goal)                                                  |
 | Mark periods a number reached its goal               | [A number's goal](#number-goal)                                                  |
+| Write a recorded value in the cell                   | [Text from a routine](#text)                                                     |
 | Show how much you wrote                              | [Note size](#note-size)                                                          |
 | Mark dates other notes link to, or that have no note | [Linked from notes](#linked), [Has note](#has-note)                              |
 | Mark days you created notes on                       | [Notes created](#created)                                                        |
@@ -451,6 +452,8 @@ first does not.
 - **Shape** — a square, circle or triangle in one of nine positions, sized relative to the font size:
   1 means the same size as a letter.
 - **Icon** — any Obsidian icon, in one of nine positions, sized the same way.
+- **Text** — a value recorded in a routine, such as `💧6`, in one of eight positions. See
+  [Text from a routine](#text).
 - **Corner** — a triangle in a corner; click a corner to add one.
 
 Every color can be transparent, a theme color, or a custom color, and in a journal with a rating
@@ -458,14 +461,51 @@ routine, or a number with an **At least** goal, it can also [follow the value](#
 theme colors include the theme's palette — red, orange, yellow, green, cyan, blue, purple and pink —
 which follow the theme and switch with light and dark mode.
 
-A shape or icon in a left or right position keeps clear of the date by reserving room on both sides
+A shape or icon in a left or right position, or a text beside the date, keeps clear of the date by reserving room on both sides
 of every cell in the calendar, week numbers included: about the mark's size plus a small gap. Every
 decoration the calendar can draw counts, even while no cell shows it. The columns do not shrink below
 that, so in a narrow pane a large mark at the side pushes the last column out of view. A timeline
 fits fewer months on each row instead, and a [custom day label](/views#label) is cut off. Make the
 mark smaller, move it to the center column — above, on or below the date — which reserves no width,
 or widen the pane. A mark in a top or bottom position reserves height the same way, which can make
-the rows taller.
+the rows taller; a text there reserves height only.
+
+### Text from a routine {#text}
+
+**Text** writes what you recorded into the cell. It is offered in a journal's own decorations once the
+journal has a [routine](/routines) of any kind. Click a position to add one; the center is left out,
+because a text there would cover the date. Then pick the **Routine** and write the **Text**, mixing your
+own characters with these variables:
+
+| Variable    | Rating                           | Number                          | Check                   |
+| ----------- | -------------------------------- | ------------------------------- | ----------------------- |
+| `{{value}}` | the point, such as `4`           | the number                      | Done, Missed or Skipped |
+| `{{label}}` | the point's label, or its number | the number                      | the same as `{{value}}` |
+| `{{unit}}`  | nothing                          | the unit                        | nothing                 |
+| `{{goal}}`  | nothing                          | the goal's value, if it has one | nothing                 |
+| `{{name}}`  | the routine's name               | the routine's name              | the routine's name      |
+
+A new text starts as `{{label}}` for a rating, `{{value}} {{unit}}` for a number and `{{value}}` for a
+check. The editor lists what each variable gives for the routine you picked and shows the whole text
+beneath the field, filled with a sample: a rating's highest point, a number's goal or 12, a check's Done.
+Variables take no format or shift here, and one that is not in the table has to be fixed before you can
+save.
+
+- **How much fits.** A cell in the sidebar has room for about six characters, or two short values side
+  by side. A longer text is cut with an ellipsis; it never widens the cell. To the left or right of the
+  date there is room for about one emoji.
+- **In narrow calendars** says what a [narrow calendar](/views#narrow-calendars) shows instead:
+  **Same text**, **Different text** — a shorter one of its own — or **Hidden**.
+- **Nothing recorded, nothing written.** A period with no note, no value, or a value the routine does not
+  record gets no text. A recorded 0 is a value and shows. The decoration's other styles are drawn as usual.
+- **Color.** A text can be [colored by a routine](#ramp) too, even by another one. When that routine has
+  no value for the period, the text is drawn in the default color instead of disappearing.
+- **One value per decoration.** To show several, make a decoration for each.
+
+A [check's goal](#routine-goal) marks a week or month, which has no value of its own, so a text in such a
+decoration is not drawn there. [Deleting the routine](/routines#deleting-a-routine) removes the text.
+
+Example: [Several values in one cell](#several-values-in-one-cell).
 
 ### Coloring by a routine {#ramp}
 
@@ -480,7 +520,8 @@ such a routine, for every style that has a color.
   point of a rating gets, or five steps on the way to a number's goal.
 - **Add middle color** puts a third color halfway along the scale, so the lower half blends from
   **Lowest** to **Middle** and the upper half from **Middle** to **Highest**.
-- A period with no note, no value, or a value outside a rating's scale gets nothing from that style. The
+- A period with no note, no value, or a value outside a rating's scale gets nothing from that style, except
+  that a [text](#text) falls back to the default color. The
   decoration's other styles are drawn as usual, and so are the other sides of a border colored per side.
 - The color is only what a match looks like. The decoration's conditions still decide which periods
   it applies to.
@@ -509,8 +550,12 @@ thing — a birthday, a release, a deadline — so its mark says what it is:
 - **Settings and the breakdown.** The name heads the decoration's row, and **Explain decorations**
   shows it next to the owner. The conditions stay listed under it.
 
-An unnamed decoration adds nothing to a tooltip, except that one on a [check's goal](#routine-goal)
-still shows the count. On mobile there is no pointer to hover with, so the
+A decoration with a [text](#text) adds the recorded value in full, whatever the cell has room for:
+"Water: 6 glasses". It reads the decoration's name, or the routine's when it has none, and a text hidden in
+narrow calendars is still there.
+
+An unnamed decoration adds nothing to a tooltip, except for such a value and for the count of a
+[check's goal](#routine-goal). On mobile there is no pointer to hover with, so the
 names show only through **Explain decorations**. A toolbar's period buttons do not show names.
 
 ## When several decorations apply
@@ -522,11 +567,11 @@ Decorations are applied vault-wide first, then the shelf's, then the journal's.
   color still counts, so a journal can clear what a shelf painted. A border side that is not shown
   does not count, so a decoration drawing only a left border leaves another decoration's top border in
   place.
-- **Shapes and icons** never replace each other; they collect in their position.
+- **Shapes, icons and texts** never replace each other; they collect in their position.
 
 ### Marks shown per position
 
-**Marks shown per position**, on the main settings page, caps how many shapes and icons each of a
+**Marks shown per position**, on the main settings page, caps how many shapes, icons and texts each of a
 cell's nine positions draws, collapsing the rest into a badge you can hover to see them all. 3 by
 default, or **Unlimited**. The badge reads `+N` and takes one of the places, so a cap of 3 shows two
 marks and `+N`. The marks kept are the most specific ones — the journal's before the shelf's, the
@@ -590,6 +635,24 @@ its row fills in one decoration:
 
 ![Days shaded from faint to the accent color by their rating, with the unrated days left plain](/assets/decorations-rating-light.png){.light-only}
 ![Days shaded from faint to the accent color by their rating, with the unrated days left plain](/assets/decorations-rating-dark.png){.dark-only}
+
+### Several values in one cell
+
+The daily journal has three routines: Water, a **Number** with the **Unit** `glasses`; Sleep, a **Number**;
+and Mood, a **Rating** from 1 to 5 whose points 4 and 5 are labeled `🙂` and `😄`. Each has a decoration of
+its own:
+
+| Decoration | Condition                               | Style                                                                         |
+| ---------- | --------------------------------------- | ----------------------------------------------------------------------------- |
+| 1          | **Check routine** — Water, **Recorded** | a **Text** at the bottom right, `💧{{value}}`, **Hidden** in narrow calendars |
+| 2          | **Check routine** — Sleep, **Recorded** | a **Text** at the top right, `{{value}} h`                                    |
+| 3          | **Check routine** — Mood, **Recorded**  | a **Text** at the bottom left, `{{label}}`                                    |
+
+| The note                            | The day's cell          | In a narrow calendar | Pointing at it adds                            |
+| ----------------------------------- | ----------------------- | -------------------- | ---------------------------------------------- |
+| `water: 6`, `sleep: 7.5`, `mood: 4` | `7.5 h`, `🙂` and `💧6` | `7.5 h` and `🙂`     | `Water: 6 glasses · Sleep: 7.5 · Mood: 4 (🙂)` |
+| `water: 0`                          | `💧0`                   | not decorated        | `Water: 0 glasses`                             |
+| none of them                        | not decorated           | not decorated        | nothing                                        |
 
 ### Weeks that went to plan
 
