@@ -215,15 +215,15 @@ export async function pickModalIcon(icon: string): Promise<void> {
 // metadataTypeManager's registry a beat after the vault write, and only a fresh input event
 // reopens the popup with the current candidates. The pick is retried with it: Obsidian closes the
 // popup on the input's blur, which a sibling worker's boot taking OS focus fires, and a WebDriver
-// click on the vanished row waits out 30s on the stale element before it throws (#541). So the
-// row's reachability is checked through WebDriver, but the click is dispatched in the page, where
-// finding the row and clicking it cannot be split by a blur.
+// click on the vanished row waits out 30s on the stale element before it throws (#541). So finding
+// the row and clicking it happen in one step in the page, where a blur cannot split them. Don't
+// gate the click on isClickable(): Obsidian fades the popup in from opacity 0, a window that is
+// short of frames never starts the fade, and every retry's typing reopens the popup and restarts it.
 export async function pickModalProperty(name: string): Promise<void> {
   const input = activeModal().$(".ui-property-suggest input");
   await browser.waitUntil(
     async () => {
       await input.setValue(name);
-      if (!(await $(`.journal-suggestion-property=${name}`).isClickable())) return false;
       return browser.execute((property) => {
         const row = [...document.querySelectorAll<HTMLElement>(".journal-suggestion-property")].find(
           (element) => element.textContent.trim() === property,
