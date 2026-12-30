@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import { fireEvent } from "@testing-library/vue";
+import { fireEvent, screen } from "@testing-library/vue";
 import { __testing as obsidianTesting } from "obsidian";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
@@ -7,7 +7,7 @@ import { defineComponent, h, nextTick, ref } from "vue";
 import type { AnchorString } from "@/calendar/types";
 import { decorationsModule } from "@/decorations/module";
 import { decorationsSettingsCoreModule } from "@/decorations/settings/module";
-import { buildCondition, buildDecoration, buildStyle } from "@/decorations/testing";
+import { buildCondition, buildDecoration, buildStyle, buildText } from "@/decorations/testing";
 import { m } from "@/i18n";
 import { Flows } from "@/infrastructure/flows";
 import type { VaultPath } from "@/infrastructure/host";
@@ -16,7 +16,7 @@ import { JournalsIndex, OpenDateFlow, type JournalConfig } from "@/journals";
 import { journalsCoreModule } from "@/journals/module";
 import type { Routine, RoutineId } from "@/journals/routines/config";
 import type { RecordableRoutines } from "@/journals/routines/routine-recorder";
-import { buildCheck } from "@/journals/routines/testing";
+import { buildCheck, buildNumber } from "@/journals/routines/testing";
 import { fixedJournal } from "@/journals/testing";
 import { notesCalendarModule } from "@/notes-calendar/module";
 import { shelvesCoreModule } from "@/shelves/module";
@@ -78,6 +78,20 @@ function markActive(harness: TestHarness, journalName: string, anchor: string): 
 beforeEach(() => obsidianTesting.reset());
 
 describe("PeriodButtonsItem", () => {
+  it("reads a routine's text as part of the button, which has no other name", async () => {
+    const path = "monthly/2026-05.md" as VaultPath;
+    const decoration = buildDecoration({ conditions: [buildCondition("has-note")], styles: [buildText()] });
+    const { harness } = await mountItem(
+      { monthly: fixedJournal("monthly", { type: "month" }, { decorations: [decoration], routines: [buildNumber()] }) },
+      { week: false, month: true, quarter: false, year: false },
+      { refDate: ref("2026-05-15" as AnchorString) },
+    );
+    harness.host.putFile(path, "", { water: 12 });
+    harness.resolve(JournalsIndex).register({ journalName: "monthly", anchor: "2026-05-01" as AnchorString, path });
+
+    expect(await screen.findByRole("button", { name: /12 glasses.*May/ })).toBeTruthy();
+  });
+
   describe("context menu and hover preview", () => {
     it("opens the period note's menu on right-click", async () => {
       const { harness, container } = await mountItem(

@@ -65,6 +65,7 @@ export {
   CellDecorationMapKey,
   createCellDecorationScope,
   defaultCellDecorationScope,
+  MarkTextReadKey,
   type CellDecorationRef,
   type CellDecorationScope,
 } from "./ui/cell-decoration-map-key";
