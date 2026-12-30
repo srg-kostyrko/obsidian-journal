@@ -16,8 +16,7 @@ import {
   storedMonthToDisplay,
   type DateConditionDay,
 } from "../../date-condition";
-
-import { routineValueText } from "./routine-value-text";
+import { routineValueText } from "../../routine-value-text";
 
 /** Resolves what a condition stores by id, in the journal that owns the decoration. */
 export interface ConditionNames {

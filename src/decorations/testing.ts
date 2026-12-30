@@ -1,10 +1,14 @@
-import { defaultCondition, defaultDecoration, defaultStyle } from "./defaults";
+import { buildNumber } from "@/journals/routines/testing";
+
+import { defaultCondition, defaultDecoration, defaultStyle, type PlainStyleType } from "./defaults";
+import { defaultTextStyle } from "./text-pattern";
 
 import type {
   CalendarDecoration,
   JournalDecoration,
   JournalDecorationCondition,
   DrawableStyle,
+  JournalDecorationText,
   RampColor,
 } from "./config";
 import type { CellDecorationState } from "./engine";
@@ -24,11 +28,16 @@ export function buildCondition<T extends JournalDecorationCondition["type"]>(
   return { ...defaultCondition(type), ...overrides };
 }
 
-export function buildStyle<T extends DrawableStyle["type"]>(
+export function buildStyle<T extends PlainStyleType>(
   type: T,
   overrides: Partial<Extract<DrawableStyle, { type: T }>> = {},
 ): Extract<DrawableStyle, { type: T }> {
   return { ...defaultStyle(type), ...overrides };
+}
+
+/** A text over `buildNumber`'s routine. */
+export function buildText(overrides: Partial<JournalDecorationText> = {}): JournalDecorationText {
+  return { ...defaultTextStyle(buildNumber()), ...overrides };
 }
 
 export function cellState(styles: readonly DrawableStyle[], names: readonly string[] = []): CellDecorationState {

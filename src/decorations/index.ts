@@ -36,6 +36,7 @@ export {
   type JournalDecorationStyle,
   type JournalDecorationTagCondition,
   type JournalDecorationTasksCondition,
+  type JournalDecorationText,
   type JournalDecorationTitleCondition,
   type JournalDecorationWeekdayCondition,
   type NotePropertyCondition,

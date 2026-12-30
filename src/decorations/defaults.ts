@@ -35,9 +35,12 @@ export function defaultDecoration(): JournalDecoration {
   return { mode: "and", conditions: [], styles: [] };
 }
 
-export function defaultStyle<T extends DrawableStyle["type"]>(type: T): Extract<DrawableStyle, { type: T }>;
-export function defaultStyle(type: DrawableStyle["type"]): DrawableStyle {
-  return match<DrawableStyle["type"], DrawableStyle>(type)
+/** Every style but a text, which cannot start without a routine. */
+export type PlainStyleType = Exclude<DrawableStyle["type"], "text">;
+
+export function defaultStyle<T extends PlainStyleType>(type: T): Extract<DrawableStyle, { type: T }>;
+export function defaultStyle(type: PlainStyleType): DrawableStyle {
+  return match<PlainStyleType, DrawableStyle>(type)
     .with("background", () => ({ type: "background", color: accentFill() }))
     .with("color", () => ({ type: "color", color: accentInk() }))
     .with("border", () => ({

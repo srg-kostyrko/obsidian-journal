@@ -11,6 +11,7 @@ import {
   decorationConditionSchema,
   decorationName,
   decorationSchema,
+  decorationStyleSchema,
   filterConditionSchema,
 } from "./config";
 import { buildStyle } from "./testing";
@@ -328,5 +329,44 @@ describe("ramp color", () => {
     const mark = { ...buildStyle("shape"), color: { ...ramp, routineId: "" } };
     const result = repairValue(v.array(decorationSchema), [{ ...decoration(plain), styles: [mark] }], defaultsFrom({}));
     expect(result?.value[0]?.styles).toEqual([{ ...mark, color: { type: "theme", name: "text-accent" } }]);
+  });
+});
+
+describe("text style", () => {
+  const required = { type: "text", routineId: "water-id", pattern: "{{value}}" };
+  const complete = {
+    ...required,
+    narrow: { type: "same" },
+    placement_x: "center",
+    placement_y: "bottom",
+    color: { type: "theme", name: "text-accent" },
+    size: 0.6,
+  };
+  const other = { type: "color", color: { type: "transparent" } };
+
+  function repairedStyles(style: unknown) {
+    const decoration = { mode: "and", conditions: [{ type: "has-note", presence: "exists" }], styles: [style, other] };
+    return repairValue(v.array(decorationSchema), [decoration], defaultsFrom({}))?.value[0]?.styles;
+  }
+
+  it("fills in everything but its routine and pattern", () => {
+    expect(v.parse(decorationStyleSchema, required)).toEqual(complete);
+  });
+
+  it.each([
+    ["no routine", { ...complete, routineId: undefined }],
+    ["an empty routine", { ...complete, routineId: "" }],
+    ["no pattern", { ...complete, pattern: undefined }],
+    ["an empty pattern", { ...complete, pattern: "" }],
+  ])("is dropped with %s", (_label, broken) => {
+    expect(repairedStyles(broken)).toEqual([other]);
+  });
+
+  it.each([
+    ["an unknown narrow setting", { ...complete, narrow: { type: "tiny" } }],
+    ["a narrow pattern that is lost", { ...complete, narrow: { type: "pattern" } }],
+    ["a broken size", { ...complete, size: -1 }],
+  ])("falls back to the default for %s", (_label, broken) => {
+    expect(repairedStyles(broken)).toEqual([complete, other]);
   });
 });
