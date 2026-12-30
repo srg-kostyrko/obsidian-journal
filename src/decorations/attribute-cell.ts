@@ -34,7 +34,7 @@ export function attributeCell(contributions: readonly Contribution[]): CellAttri
 
   for (const contribution of contributions) {
     const { style } = contribution;
-    if (style.type === "shape" || style.type === "icon") {
+    if (style.type === "shape" || style.type === "icon" || style.type === "text") {
       marks[`${style.placement_x}_${style.placement_y}`].push(contribution);
       continue;
     }

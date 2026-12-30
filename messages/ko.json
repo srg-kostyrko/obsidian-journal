@@ -1378,6 +1378,7 @@
   "decoration_mark_limit_unlimited": "무제한",
   "decoration_cell_label": "{date} · {names}",
   "decoration_goal_count": "{name}: {done}/{target}",
+  "decoration_text_entry": "{name}: {value}",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "조건 추가",
   "decoration_modal_add_style": "스타일 추가",

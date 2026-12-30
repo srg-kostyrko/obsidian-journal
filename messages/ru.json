@@ -1412,6 +1412,7 @@
   "decoration_mark_limit_unlimited": "Без ограничений",
   "decoration_cell_label": "{date} · {names}",
   "decoration_goal_count": "{name}: {done} из {target}",
+  "decoration_text_entry": "{name}: {value}",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "Добавить условие",
   "decoration_modal_add_style": "Добавить стиль",

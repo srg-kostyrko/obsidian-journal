@@ -22,10 +22,11 @@ import type { TaskCondition, TaskRule } from "@/tasks/conditions";
 import { tasksCoreModule } from "@/tasks/module";
 import { overrideWith, testContainer, type TestHarness } from "@/testing";
 
+import { accentInk } from "./config";
 import { cellKey, DecorationEngine } from "./engine";
 import { decorationsModule } from "./module";
 import { decorationsSettingsCoreModule } from "./settings/module";
-import { buildCalendarDecoration, buildCondition, buildDecoration, buildRamp, buildStyle } from "./testing";
+import { buildCalendarDecoration, buildCondition, buildDecoration, buildRamp, buildStyle, buildText } from "./testing";
 
 import type { JournalDecoration } from "./config";
 
@@ -1550,6 +1551,13 @@ describe("DecorationEngine", () => {
       installTestCalendar({ dow: 1, doy: 4 });
     });
 
+    it("draws no text on a week, which has no value of its own", async () => {
+      const text = buildText({ routineId: gym.id, pattern: "{{value}}" });
+      const background = buildStyle("background");
+      const cells = await evaluate({ decoration: goalDecoration({ styles: [background, text] }), gymDone: three });
+      expect(cells.get(WEEK)).toEqual({ styles: [background], names: ["Gym: 3 of 3"] });
+    });
+
     it.each([
       ["met", three, [WEEK]],
       ["met", two, []],
@@ -1828,6 +1836,80 @@ describe("DecorationEngine", () => {
           [{ kind: "calendar", owner: { kind: "global" }, index: 0, decoration }],
         );
       expect(result.size).toBe(0);
+    });
+  });
+
+  describe("text styles", () => {
+    const day = "2026-05-25";
+    const hasNote = buildCondition("has-note");
+
+    async function drawn(
+      properties: Record<string, unknown>,
+      {
+        decorations = [buildDecoration({ conditions: [hasNote], styles: [buildText()] })],
+        routines = [buildNumber()],
+      }: { decorations?: JournalDecoration[]; routines?: Routine[] } = {},
+    ) {
+      const { harness } = await buildHarness({
+        daily: fixedJournal("daily", { type: "day" }, { decorations, routines }),
+      });
+      const path = `${day}.md` as VaultPath;
+      harness.host.putFile(path, "", properties);
+      harness.resolve(JournalsIndex).register({ journalName: "daily", anchor: day as AnchorString, path });
+      return harness
+        .resolve(DecorationEngine)
+        .evaluateRange(
+          [DayPeriod.containing(date(day))],
+          decorations.map((decoration, index) => ({
+            kind: "journal" as const,
+            journalName: "daily",
+            index,
+            decoration,
+          })),
+        )
+        .get(`day:${day}`);
+    }
+
+    it.each([12, 0])("draws a recorded %d", async (water) => {
+      const cell = await drawn({ water });
+      expect(cell?.styles).toMatchObject([{ type: "text", text: `${String(water)} glasses`, color: accentInk() }]);
+    });
+
+    it.each([
+      ["nothing is recorded", {}, [buildNumber()]],
+      ["the property is empty", { water: null }, [buildNumber()]],
+      ["the value is not a number", { water: "12" }, [buildNumber()]],
+      ["the journal has no such routine", { water: 12 }, []],
+      ["the routine is a check now", { water: 12 }, [buildCheck({ id: buildNumber().id, frontmatterKey: "water" })]],
+    ])("leaves the cell undecorated when %s", async (_label, properties, routines) => {
+      expect(await drawn(properties, { routines })).toBeUndefined();
+    });
+
+    it("keeps a decoration's other styles and plain name when there is no text", async () => {
+      const icon = buildStyle("icon");
+      const decoration = buildDecoration({ name: "Drink", conditions: [hasNote], styles: [buildText(), icon] });
+      expect(await drawn({}, { decorations: [decoration] })).toEqual({ styles: [icon], names: ["Drink"] });
+    });
+
+    it.each([
+      ["the routine's name", {}, "Water: 12 glasses"],
+      ["the decoration's own name", { name: "Drink" }, "Drink: 12 glasses"],
+      ["the full value of a text hidden in narrow calendars", { hidden: true }, "Water: 12 glasses"],
+    ] as const)(
+      "puts the value in the cell's names under %s",
+      async (_label, { name, hidden }: { name?: string; hidden?: boolean }, expected) => {
+        const text = buildText({ pattern: "{{value}}", ...(hidden === true && { narrow: { type: "hidden" } }) });
+        const styles = [buildStyle("background"), text];
+        const decoration = buildDecoration({ conditions: [hasNote], styles, ...(name !== undefined && { name }) });
+        const cell = await drawn({ water: 12 }, { decorations: [decoration] });
+        expect(cell?.names).toEqual([expected]);
+      },
+    );
+
+    it("lists the same value once", async () => {
+      const decoration = buildDecoration({ conditions: [hasNote], styles: [buildText()] });
+      const cell = await drawn({ water: 12 }, { decorations: [decoration, decoration] });
+      expect(cell?.names).toEqual(["Water: 12 glasses"]);
     });
   });
 });

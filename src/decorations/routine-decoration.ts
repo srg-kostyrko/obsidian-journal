@@ -1,6 +1,7 @@
 import type { Routine } from "@/journals/routines/config";
 
 import { defaultRamp, defaultStyle } from "./defaults";
+import { defaultTextStyle } from "./text-pattern";
 
 import type { JournalDecoration, JournalDecorationRoutineCondition, JournalDecorationStyle } from "./config";
 
@@ -16,6 +17,8 @@ export function decorationForRoutine(routine: Routine): JournalDecoration {
     return { name: routine.name, mode: "and", conditions: [on("done")], styles: [dot] };
   }
   const style: JournalDecorationStyle =
-    routine.kind === "rating" ? { type: "background", color: defaultRamp("fill", routine.id) } : defaultStyle("shape");
+    routine.kind === "rating"
+      ? { type: "background", color: defaultRamp("fill", routine.id) }
+      : defaultTextStyle(routine);
   return { name: routine.name, mode: "and", conditions: [on("recorded")], styles: [style] };
 }

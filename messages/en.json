@@ -1314,6 +1314,7 @@
   "decoration_mark_limit_unlimited": "Unlimited",
   "decoration_cell_label": "{date} · {names}",
   "decoration_goal_count": "{name}: {done} of {target}",
+  "decoration_text_entry": "{name}: {value}",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "Add condition",
   "decoration_modal_add_style": "Add style",

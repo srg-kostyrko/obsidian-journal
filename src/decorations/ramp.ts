@@ -1,6 +1,7 @@
 import { ratingPoints, type Routine } from "@/journals/routines/config";
 
 import { accentInk } from "./config";
+import { drawText, sampleValue } from "./text-pattern";
 import { colorToString } from "./ui/color";
 
 import type {
@@ -8,7 +9,9 @@ import type {
   ColorSettings,
   DecorationColor,
   DrawableStyle,
+  DrawableText,
   JournalDecorationStyle,
+  JournalDecorationText,
   RampColor,
 } from "./config";
 
@@ -78,6 +81,8 @@ function recolorStyle(
   if (style.type !== "border") {
     const color = recolor(style.color);
     if (color === style.color) return style;
+    // What a text says is worth more than its color, so losing the color must not hide it.
+    if (color === null && style.type === "text") return { ...style, color: accentInk() };
     return color === null ? null : { ...style, color };
   }
 
@@ -100,21 +105,41 @@ function recolorStyle(
   return lostEverySide ? null : next;
 }
 
-/** A stored style with its ramps resolved, or null when that leaves nothing of it to draw. */
+/** A stored style with what it takes from routines resolved, or null when that leaves nothing of it to draw. */
 export function drawStyle(
   style: JournalDecorationStyle,
   colorOf: (ramp: RampColor) => ColorSettings | null,
+  textOf: (style: JournalDecorationText) => Omit<DrawableText, "color"> | null,
 ): DrawableStyle | null {
+  if (style.type === "text") {
+    const drawn = textOf(style);
+    const color = style.color.type === "ramp" ? colorOf(style.color) : style.color;
+    return drawn === null ? null : { ...drawn, color: color ?? accentInk() };
+  }
   // Every ramp went through colorOf, which only answers with plain colors.
   return recolorStyle(style, (color) => (color.type === "ramp" ? colorOf(color) : color)) as DrawableStyle | null;
 }
 
-/** A stored style without the colors it took from the routine, or null when nothing of it is left. */
-export function withoutRampsOf(style: JournalDecorationStyle, routineId: string): JournalDecorationStyle | null {
+/** A stored style without what it took from the routine, or null when nothing of it is left. */
+export function withoutRoutine(style: JournalDecorationStyle, routineId: string): JournalDecorationStyle | null {
+  if (style.type === "text" && style.routineId === routineId) return null;
   return recolorStyle(style, (color) => (color.type === "ramp" && color.routineId === routineId ? null : color));
 }
 
-/** A stored style for a surface with no note behind it: a ramp shows its highest color. */
-export function previewStyle(style: JournalDecorationStyle): DrawableStyle {
-  return drawStyle(style, (ramp) => ramp.highest) ?? (style as DrawableStyle);
+/**
+ * A stored style for a surface with no note behind it: a ramp shows its highest color, and a text a
+ * sample value of its routine, or no text at all when the routine is not known.
+ */
+export function previewStyle(
+  style: JournalDecorationStyle,
+  routineOf: (id: string) => Routine | undefined = () => undefined,
+): DrawableStyle {
+  const sampleOf = (text: JournalDecorationText): Omit<DrawableText, "color"> => {
+    const routine = routineOf(text.routineId);
+    const drawn = routine === undefined ? null : drawText(text, routine, sampleValue(routine));
+    const { placement_x, placement_y, size } = text;
+    const blank = { type: "text", text: "", narrowText: "", entry: { name: "", value: "" } } as const;
+    return drawn ?? { ...blank, placement_x, placement_y, size };
+  };
+  return drawStyle(style, (ramp) => ramp.highest, sampleOf) ?? (style as DrawableStyle);
 }
