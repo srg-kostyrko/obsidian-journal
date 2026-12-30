@@ -33,12 +33,12 @@ async function recordWater(glasses: number): Promise<void> {
   await waitForFrontmatter(path, (fm) => fm.water === glasses, `waited for ${path} to parse water`);
 }
 
-function dotsOn(anchor: string): Promise<string[] | null> {
+function textColorsOn(anchor: string): Promise<string[] | null> {
   return browser.execute(
     (root: string, at: string) => {
       const cell = document.querySelector(`${root} [data-anchor="${CSS.escape(at)}"]`);
       if (cell === null) return null;
-      return [...cell.querySelectorAll(".shape-decoration")].map((dot) => getComputedStyle(dot).backgroundColor);
+      return [...cell.querySelectorAll(".text-decoration")].map((text) => getComputedStyle(text).color);
     },
     MONTH_VIEW,
     anchor,
@@ -83,23 +83,23 @@ describe("a decoration on a number's goal", () => {
     await openCalendarView();
   });
 
-  it("swaps the mark of a day once its value reaches the goal", async () => {
+  it("recolors the text of a day once its value reaches the goal", async () => {
     await waitForState(
-      () => dotsOn(day),
-      (dots) => dots?.length === 1,
+      () => textColorsOn(day),
+      (colors) => colors?.length === 1,
       "the day short of its goal was never marked",
     );
-    const [partly] = (await dotsOn(day)) ?? [];
+    const [partly] = (await textColorsOn(day)) ?? [];
 
     await recordWater(8);
     await waitForState(
-      () => dotsOn(day),
-      (dots) => dots?.length === 1 && dots[0] !== partly,
+      () => textColorsOn(day),
+      (colors) => colors?.length === 1 && colors[0] !== partly,
       "the day's mark never followed the value to the goal",
     );
   });
 
   it("leaves a day with nothing recorded plain", async () => {
-    expect(await dotsOn(unrecorded)).toEqual([]);
+    expect(await textColorsOn(unrecorded)).toEqual([]);
   });
 });

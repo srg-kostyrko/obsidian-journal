@@ -303,6 +303,7 @@
         "type=color": "数字をクリックしてテキストの色を設定します。",
         "type=border": "枠線をクリックして枠線を追加します。",
         "type=shape": "位置をクリックして図形を追加します。",
+        "type=text": "位置をクリックしてテキストを追加します。",
         "type=icon": "位置をクリックしてアイコンを追加します。",
         "type=corner": "角をクリックして三角形を追加します。"
       }
@@ -351,6 +352,8 @@
         "type=border,state=occupied": "枠線（使用中）",
         "type=shape,state=empty": "図形",
         "type=shape,state=occupied": "図形（使用中）",
+        "type=text,state=empty": "テキスト",
+        "type=text,state=occupied": "テキスト（使用中）",
         "type=icon,state=empty": "アイコン",
         "type=icon,state=occupied": "アイコン（使用中）",
         "type=corner,state=empty": "角",
@@ -1233,6 +1236,26 @@
   "decoration_mark_limit_unlimited": "無制限",
   "decoration_cell_label": "{date}：{names}",
   "decoration_goal_count": "{name}: {done}/{target}",
+  "decoration_text_entry": "{name}: {value}",
+  "decoration_text_pattern_label": "テキスト",
+  "decoration_text_pattern_empty": "表示するテキストを入力してください。",
+  "decoration_text_pattern_unknown": "{variable}はこのテキストで使用できる変数ではありません。",
+  "decoration_text_pattern_unfilled": "このルーティンでは{variables}は空になります。",
+  "decoration_text_sample": "表示: {text}",
+  "decoration_text_sample_nothing": "何も表示されません。",
+  "decoration_text_narrow_label": "狭いカレンダーでの表示",
+  "decoration_text_narrow_option": [
+    {
+      "declarations": ["input option"],
+      "selectors": ["option"],
+      "match": {
+        "option=same": "同じテキスト",
+        "option=pattern": "別のテキスト",
+        "option=hidden": "非表示"
+      }
+    }
+  ],
+  "decoration_text_narrow_pattern_label": "狭いカレンダーでのテキスト",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "条件を追加",
   "decoration_modal_add_style": "スタイルを追加",
@@ -1320,6 +1343,7 @@
       "selectors": ["kind"],
       "match": {
         "kind=icon": "アイコンのサイズはフォントサイズに対する相対値です。1は文字と同じサイズを意味します。",
+        "kind=text": "テキストのサイズはフォントサイズに対する相対値です。1は日付と同じサイズを意味します。",
         "kind=shape": "図形のサイズはフォントサイズに対する相対値です。1は文字と同じサイズを意味します。"
       }
     }
@@ -1335,6 +1359,7 @@
         "type=color": "色",
         "type=shape": "図形",
         "type=corner": "角",
+        "type=text": "テキスト",
         "type=icon": "アイコン",
         "type=border": "枠線"
       }

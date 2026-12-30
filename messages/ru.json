@@ -316,6 +316,7 @@
         "type=color": "Нажмите на число, чтобы задать цвет текста.",
         "type=border": "Нажмите на контур, чтобы добавить границу.",
         "type=shape": "Нажмите на позицию, чтобы добавить фигуру.",
+        "type=text": "Нажмите на позицию, чтобы добавить текст.",
         "type=icon": "Нажмите на позицию, чтобы добавить значок.",
         "type=corner": "Нажмите на угол, чтобы добавить треугольник."
       }
@@ -364,6 +365,8 @@
         "type=border,state=occupied": "Граница, используется",
         "type=shape,state=empty": "Форма",
         "type=shape,state=occupied": "Форма, используется",
+        "type=text,state=empty": "Текст",
+        "type=text,state=occupied": "Текст, используется",
         "type=icon,state=empty": "Значок",
         "type=icon,state=occupied": "Значок, используется",
         "type=corner,state=empty": "Угол",
@@ -1412,6 +1415,26 @@
   "decoration_mark_limit_unlimited": "Без ограничений",
   "decoration_cell_label": "{date} · {names}",
   "decoration_goal_count": "{name}: {done} из {target}",
+  "decoration_text_entry": "{name}: {value}",
+  "decoration_text_pattern_label": "Текст",
+  "decoration_text_pattern_empty": "Введите текст для отображения.",
+  "decoration_text_pattern_unknown": "{variable} — не переменная, доступная в этом тексте.",
+  "decoration_text_pattern_unfilled": "В этом трекере нет значения для {variables}.",
+  "decoration_text_sample": "Показывает: {text}",
+  "decoration_text_sample_nothing": "Ничего не показывает.",
+  "decoration_text_narrow_label": "В узких календарях",
+  "decoration_text_narrow_option": [
+    {
+      "declarations": ["input option"],
+      "selectors": ["option"],
+      "match": {
+        "option=same": "Тот же текст",
+        "option=pattern": "Другой текст",
+        "option=hidden": "Скрыт"
+      }
+    }
+  ],
+  "decoration_text_narrow_pattern_label": "Текст в узких календарях",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "Добавить условие",
   "decoration_modal_add_style": "Добавить стиль",
@@ -1499,6 +1522,7 @@
       "selectors": ["kind"],
       "match": {
         "kind=icon": "Размер значка зависит от размера шрифта: значение 1 означает, что размер значка равен размеру буквы.",
+        "kind=text": "Размер текста зависит от размера шрифта: значение 1 означает тот же размер, что и у даты.",
         "kind=shape": "Размер фигуры зависит от размера шрифта: значение 1 означает, что фигура имеет тот же размер, что и буква."
       }
     }
@@ -1514,6 +1538,7 @@
         "type=color": "Цвет",
         "type=shape": "Форма",
         "type=corner": "Угол",
+        "type=text": "Текст",
         "type=icon": "Значок",
         "type=border": "Граница"
       }

@@ -440,6 +440,9 @@ Be precise about what that pass was, because "reviewed" overstates it for nine o
 - The `view_block_day_notes_*`, `day_notes_settings_*` and selected-date ring keys were
   translated by an agent working from this file and the surrounding feature design.
   They are context-aware but not native-verified.
+- The `decoration_text_*` keys and the `text` arms of the style messages were translated by an
+  agent working from this file, reusing each locale's wording for the Icon and Shape layers
+  beside them. Not native-verified.
 - The 23 `journal_sequence_*` and numbering-warning keys were translated by an agent
   working from this file — the same standard as the sweep below, not native-verified.
   Its choices worth a native eye: the word for an odometer **digit** (de `Stelle`, ru

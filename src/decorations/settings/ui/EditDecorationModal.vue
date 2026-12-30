@@ -27,6 +27,7 @@ import UiTextInput from "@/ui/UiTextInput.vue";
 import { SINGLETON_CONDITION_TYPES } from "./condition-types";
 import ConditionItem from "./ConditionItem.vue";
 import DecorationCanvas from "./DecorationCanvas.vue";
+import { textError } from "./pattern-error";
 
 const props = defineProps<{
   decoration?: JournalDecoration;
@@ -53,8 +54,12 @@ const unfinishedNarrowing = computed(() =>
   values.conditions.some((c) => c.type === "tasks" && taskRuleConditionErrors(c.filter).size > 0),
 );
 
+const brokenText = computed(() =>
+  values.styles.some((style) => style.type === "text" && textError(style) !== undefined),
+);
+
 const incomplete = computed(
-  () => values.conditions.length === 0 || values.styles.length === 0 || unfinishedNarrowing.value,
+  () => values.conditions.length === 0 || values.styles.length === 0 || unfinishedNarrowing.value || brokenText.value,
 );
 
 const cadences = useService(RoutineCadenceService);
@@ -75,7 +80,7 @@ function addCondition(type: string): void {
 }
 
 const onSubmit = handleSubmit((decoration) => {
-  if (decoration.conditions.length === 0 || decoration.styles.length === 0) return;
+  if (incomplete.value) return;
   const { name: _typed, ...rest } = decoration;
   const named = decorationName(decoration);
   api.submit({ decoration: named === undefined ? rest : { ...rest, name: named } });

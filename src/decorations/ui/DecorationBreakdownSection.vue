@@ -178,6 +178,7 @@ function clausesOf(source: DecorationSource): readonly Clause[] {
           <div v-for="(mark, i) in group.contributions" :key="i" class="decoration-breakdown__row">
             <span>{{ ownerLabel(mark.source.owner) }}</span>
             <span v-if="nameOf(mark.source)" class="decoration-breakdown__name">{{ nameOf(mark.source) }}</span>
+            <span v-if="mark.style.type === 'text'">{{ m.decoration_text_entry(mark.style.entry) }}</span>
             <template v-for="(clause, j) in clausesOf(mark.source)" :key="j">
               <span v-if="j > 0" class="mode-word">{{ m.decoration_describe_mode({ kind: clause.mode }) }}</span>
               <span>{{ clause.text }}</span>

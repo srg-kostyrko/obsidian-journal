@@ -314,6 +314,7 @@
         "type=color": "숫자를 클릭해 텍스트 색상을 지정하세요.",
         "type=border": "윤곽선을 클릭해 테두리를 추가하세요.",
         "type=shape": "위치를 클릭해 도형을 추가하세요.",
+        "type=text": "위치를 클릭해 텍스트를 추가하세요.",
         "type=icon": "위치를 클릭해 아이콘을 추가하세요.",
         "type=corner": "모서리를 클릭해 삼각형을 추가하세요."
       }
@@ -362,6 +363,8 @@
         "type=border,state=occupied": "테두리, 사용 중",
         "type=shape,state=empty": "도형",
         "type=shape,state=occupied": "도형, 사용 중",
+        "type=text,state=empty": "텍스트",
+        "type=text,state=occupied": "텍스트, 사용 중",
         "type=icon,state=empty": "아이콘",
         "type=icon,state=occupied": "아이콘, 사용 중",
         "type=corner,state=empty": "모서리",
@@ -1378,6 +1381,26 @@
   "decoration_mark_limit_unlimited": "무제한",
   "decoration_cell_label": "{date} · {names}",
   "decoration_goal_count": "{name}: {done}/{target}",
+  "decoration_text_entry": "{name}: {value}",
+  "decoration_text_pattern_label": "텍스트",
+  "decoration_text_pattern_empty": "표시할 텍스트를 입력하세요.",
+  "decoration_text_pattern_unknown": "이 텍스트에서 사용할 수 없는 변수입니다: {variable}",
+  "decoration_text_pattern_unfilled": "이 루틴에서 비어 있는 변수: {variables}",
+  "decoration_text_sample": "표시: {text}",
+  "decoration_text_sample_nothing": "아무것도 표시하지 않습니다.",
+  "decoration_text_narrow_label": "좁은 달력에서",
+  "decoration_text_narrow_option": [
+    {
+      "declarations": ["input option"],
+      "selectors": ["option"],
+      "match": {
+        "option=same": "같은 텍스트",
+        "option=pattern": "다른 텍스트",
+        "option=hidden": "숨김"
+      }
+    }
+  ],
+  "decoration_text_narrow_pattern_label": "좁은 달력의 텍스트",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "조건 추가",
   "decoration_modal_add_style": "스타일 추가",
@@ -1465,6 +1488,7 @@
       "selectors": ["kind"],
       "match": {
         "kind=icon": "아이콘 크기는 글꼴 크기에 대한 상댓값입니다. 1이면 아이콘이 글자와 같은 크기입니다.",
+        "kind=text": "텍스트 크기는 글꼴 크기에 대한 상댓값입니다. 1이면 날짜와 같은 크기입니다.",
         "kind=shape": "도형 크기는 글꼴 크기에 대한 상댓값입니다. 1이면 도형이 글자와 같은 크기입니다."
       }
     }
@@ -1480,6 +1504,7 @@
         "type=color": "색상",
         "type=shape": "도형",
         "type=corner": "모서리",
+        "type=text": "텍스트",
         "type=icon": "아이콘",
         "type=border": "테두리"
       }

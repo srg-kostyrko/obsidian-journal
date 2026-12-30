@@ -9,6 +9,7 @@ import {
   DecorationPreview,
   DecorationsStore,
   type DecorationOwner,
+  type DrawableStyle,
   type JournalDecoration,
   type MatchBadge,
 } from "@/decorations";
@@ -40,9 +41,16 @@ const matches = useService(DecorationMatchService);
 const modals = useModalService();
 const journals = useService(JournalsRepository);
 
-const names = conditionNamesFor(() =>
+const journal = computed(() =>
   owner.kind === "journal" ? journals.get(owner.journalName).getOrUndefined() : undefined,
 );
+const names = conditionNamesFor(() => journal.value);
+
+function previewsOf(decoration: JournalDecoration): DrawableStyle[] {
+  return decoration.styles.map((style) =>
+    previewStyle(style, (id) => journal.value?.routines.find((routine) => routine.id === id)),
+  );
+}
 
 const decorations = computed<readonly JournalDecoration[]>(() => store.list(owner));
 
@@ -138,7 +146,7 @@ function remove(index: number): void {
       <template #description>
         <div v-if="decorationName(decoration)" class="row-name">{{ decorationName(decoration) }}</div>
         <div class="row-preview">
-          <DecorationPreview :styles="decoration.styles.map((style) => previewStyle(style))">
+          <DecorationPreview :styles="previewsOf(decoration)">
             {{ previewDay }}
           </DecorationPreview>
         </div>

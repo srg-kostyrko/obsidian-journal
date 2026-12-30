@@ -13,9 +13,8 @@ import UiIconButton from "@/ui/UiIconButton.vue";
 
 import { defaultRamp, defaultRampMiddle, type RampRole } from "../../defaults";
 import { rampColorAt, rampSamples, rampScaleOf } from "../../ramp";
+import { routineValueText } from "../../routine-value-text";
 import { colorToString } from "../../ui/color";
-
-import { routineValueText } from "./routine-value-text";
 
 const { role, journalName = undefined } = defineProps<{ role: ThemeColorFieldRole; journalName?: string }>();
 const model = defineModel<DecorationColor>({ required: true });

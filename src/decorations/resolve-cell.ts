@@ -27,7 +27,7 @@ export const PLACEMENTS: readonly Placement[] = [
   "right_bottom",
 ];
 
-export type CellMark = DrawableStyleOf<"shape" | "icon">;
+export type CellMark = DrawableStyleOf<"shape" | "icon" | "text">;
 
 export interface CellBorder {
   readonly top: string;
@@ -126,9 +126,20 @@ function applyMarkPadding(padding: PaddingExtents, mark: CellMark): void {
   const reserved = markReservation(mark.size);
   if (mark.placement_y === "top") padding.top = Math.max(padding.top, reserved);
   else if (mark.placement_y === "bottom") padding.bottom = Math.max(padding.bottom, reserved);
-  if (mark.placement_x === "left") padding.left = Math.max(padding.left, reserved);
-  else if (mark.placement_x === "right") padding.right = Math.max(padding.right, reserved);
+  const beside = mark.type === "text" ? textReservation(mark) : reserved;
+  if (mark.placement_x === "left") padding.left = Math.max(padding.left, beside);
+  else if (mark.placement_x === "right") padding.right = Math.max(padding.right, beside);
 }
+
+// Above or below the date a text needs no width, and reserving some would widen every column. Beside it
+// the room is for one emoji, which is wider than its font size; it never depends on what the text says,
+// or recording a value would reflow the grid.
+function textReservation({ size, placement_y }: DrawableStyleOf<"text">): number {
+  return placement_y === "middle" && size > 0 ? Number((size * TEXT_BESIDE_EM + 0.1).toFixed(3)) : 0;
+}
+
+/** The most a text beside the date may take, in its own font size. */
+export const TEXT_BESIDE_EM = 1.4;
 
 // A small dot reads as crowding the number at the gap that suits a large one.
 function markReservation(size: number): number {
@@ -160,7 +171,7 @@ export function resolveCell(styles: readonly DrawableStyle[]): ResolvedCell {
       .with({ type: "corner" }, (s) => {
         corners.set(s.placement, s);
       })
-      .with({ type: "shape" }, { type: "icon" }, (s) => {
+      .with({ type: "shape" }, { type: "icon" }, { type: "text" }, (s) => {
         marks[`${s.placement_x}_${s.placement_y}`].push(s);
         applyMarkPadding(padding, s);
       })
@@ -240,6 +251,6 @@ export function declaredProperties(style: DrawableStyle): readonly ExclusiveProp
       return BORDER_SIDES.filter((side) => s[side].show).map((side) => `border.${side}` as ExclusiveProperty);
     })
     .with({ type: "corner" }, (s) => [`corner.${s.placement}` as ExclusiveProperty])
-    .with({ type: "shape" }, { type: "icon" }, () => [])
+    .with({ type: "shape" }, { type: "icon" }, { type: "text" }, () => [])
     .exhaustive();
 }

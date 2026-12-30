@@ -54,6 +54,24 @@ function markCount(cellSelector: string, place: string): Promise<number> {
   );
 }
 
+// What each text draws at this width: the wording for the other width stays in the document, undisplayed.
+function shownTexts(anchor: string): Promise<string[]> {
+  return browser.execute(
+    (sel: string) =>
+      [...document.querySelectorAll(`${sel} .text-decoration`)]
+        .filter((element) => element.getClientRects().length > 0)
+        .map((element) => {
+          const drawn = [...element.children].find((part) => part.getClientRects().length > 0) ?? element;
+          return drawn.textContent.trim();
+        }),
+    monthCellSelector(anchor),
+  );
+}
+
+function tooltipOf(anchor: string): Promise<string | null> {
+  return $(monthCellSelector(anchor)).getAttribute("aria-label");
+}
+
 function overflowBadgeText(cellSelector: string, place: string): Promise<string | null> {
   return browser.execute(
     (root: string, placeClass: string) =>
@@ -293,6 +311,62 @@ describe("decorations examples", () => {
         middle: await cellBackground("2026-09-01"),
         highest: await cellBackground("2026-09-06"),
         unrated: await cellBackground("2026-09-07"),
+      });
+    });
+  });
+
+  describe("several values in one cell (#364)", () => {
+    before(async () => {
+      await reloadObsidianOn(TODAY, {
+        vault: "./e2e-tests/fixtures/e2e-docs-decorations-text",
+        plugins: ["journals"],
+      });
+      await openSeededCalendarView();
+    });
+
+    it("writes water, sleep and mood around the date, and drops water in a narrow calendar", async () => {
+      const full = "2026-09-08";
+      const zero = "2026-09-09";
+      const empty = "2026-09-10";
+      await seedNote(`${full}.md`, note("daily", full, "", ["water: 6", "sleep: 7.5", "mood: 4"]));
+      await seedNote(`${zero}.md`, note("daily", zero, "", ["water: 0"]));
+      await seedNote(`${empty}.md`, note("daily", empty));
+      const others = [
+        ["2026-09-01", 8, 7, 4],
+        ["2026-09-02", 5, 6.5, undefined],
+        ["2026-09-03", 7, 8, 5],
+        ["2026-09-04", 10, 7, 4],
+        ["2026-09-05", undefined, 9, 5],
+        ["2026-09-06", 4, 8.5, 4],
+        ["2026-09-07", 6, 6, undefined],
+        ["2026-09-11", 9, 7.5, 5],
+        ["2026-09-12", 7, 8, 4],
+      ] as const;
+      for (const [day, water, sleep, mood] of others) {
+        const values = Object.entries({ water, sleep, mood }).flatMap(([key, value]) =>
+          value === undefined ? [] : [`${key}: ${value}`],
+        );
+        await seedNote(`${day}.md`, note("daily", day, "", values));
+      }
+      await waitForState(
+        () => shownTexts("2026-09-12"),
+        (texts) => texts.length === 2,
+        "waited for the last day's narrow texts",
+      );
+      await captureThemed(MONTH_VIEW, "decorations-text-narrow");
+      const narrow = { full: await shownTexts(full), zero: await shownTexts(zero), empty: await shownTexts(empty) };
+
+      await widenRightSidebar(560, MONTH_VIEW);
+      await waitForState(
+        () => shownTexts("2026-09-12"),
+        (texts) => texts.length === 3,
+        "waited for the last day's wide texts",
+      );
+      await captureThemed(MONTH_VIEW, "decorations-text");
+      await recordOutcome("decorations-text", {
+        narrow,
+        wide: { full: await shownTexts(full), zero: await shownTexts(zero), empty: await shownTexts(empty) },
+        tooltips: { full: await tooltipOf(full), zero: await tooltipOf(zero), empty: await tooltipOf(empty) },
       });
     });
   });

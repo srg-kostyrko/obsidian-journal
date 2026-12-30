@@ -1,5 +1,5 @@
 import { cascadeDecorations, type CascadeResult } from "./decoration-cascade";
-import { withoutRampsOf } from "./ramp";
+import { withoutRoutine } from "./ramp";
 
 import type { JournalDecoration } from "./config";
 
@@ -12,7 +12,7 @@ export function dropRoutine(decorations: readonly JournalDecoration[], routineId
         ? { kind: "dead" }
         : { kind: "keep", condition },
     (styles) => {
-      const next = styles.flatMap((style) => withoutRampsOf(style, routineId) ?? []);
+      const next = styles.flatMap((style) => withoutRoutine(style, routineId) ?? []);
       return next.length === styles.length && next.every((style, i) => style === styles[i]) ? styles : next;
     },
   );

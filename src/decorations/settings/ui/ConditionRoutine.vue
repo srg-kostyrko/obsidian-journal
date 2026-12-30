@@ -12,8 +12,7 @@ import UiDropdown from "@/ui/UiDropdown.vue";
 import UiNumberInput from "@/ui/UiNumberInput.vue";
 
 import { routineConditionFits } from "../../routine-condition";
-
-import { routineValueText } from "./routine-value-text";
+import { routineValueText } from "../../routine-value-text";
 
 type Op = JournalDecorationRoutineCondition["condition"];
 type Comparison = Extract<JournalDecorationRoutineCondition, { value: number }>["condition"];

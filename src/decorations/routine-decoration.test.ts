@@ -5,7 +5,7 @@ import { buildCheck, buildNumber, buildRating } from "@/journals/routines/testin
 
 import { decorationSchema } from "./config";
 import { decorationForRoutine } from "./routine-decoration";
-import { buildRamp, buildStyle } from "./testing";
+import { buildRamp, buildStyle, buildText } from "./testing";
 
 describe("decorationForRoutine", () => {
   it("marks a check's done days with a dot in the success color", () => {
@@ -17,12 +17,12 @@ describe("decorationForRoutine", () => {
     });
   });
 
-  it("marks the days a number was recorded on", () => {
+  it("writes a number's value on the days it was recorded", () => {
     expect(decorationForRoutine(buildNumber())).toEqual({
       name: "Water",
       mode: "and",
       conditions: [{ type: "routine", routineId: "water-id", condition: "recorded" }],
-      styles: [buildStyle("shape")],
+      styles: [buildText()],
     });
   });
 

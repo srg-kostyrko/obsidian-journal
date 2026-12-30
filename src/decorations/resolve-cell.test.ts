@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
+import { buildNumber } from "@/journals/routines/testing";
+
+import { previewStyle } from "./ramp";
 import { declaredProperties, formatPadding, mergePadding, resolveCell, type ResolvedCell } from "./resolve-cell";
-import { buildStyle } from "./testing";
+import { buildStyle, buildText } from "./testing";
 import { colorToString } from "./ui/color";
 
 import type { DrawableStyle } from "./config";
@@ -130,6 +133,30 @@ describe("resolveCell", () => {
       const earlier = buildStyle("shape", { placement_x: "center", placement_y: "bottom", size: 0.3 });
       const later = buildStyle("shape", { placement_x: "center", placement_y: "bottom", size: 0.5 });
       expect(resolveCell([earlier, later]).marks.center_bottom).toEqual([earlier, later]);
+    });
+  });
+
+  describe("a text", () => {
+    const water = buildNumber();
+    const textAt = (overrides: Parameters<typeof buildText>[0] = {}) => previewStyle(buildText(overrides), () => water);
+
+    it("is a mark in its position", () => {
+      const text = textAt({ placement_x: "right" });
+      expect(resolveCell([text]).marks.right_bottom).toEqual([text]);
+    });
+
+    it.each(["left", "center", "right"] as const)("reserves only height at the bottom %s", (placement_x) => {
+      expect(resolveCell([textAt({ placement_x })]).padding).toMatchObject({ bottom: 0.7, left: 0, right: 0 });
+    });
+
+    it("reserves room for one emoji beside the date", () => {
+      const { padding } = resolveCell([textAt({ placement_x: "left", placement_y: "middle" })]);
+      expect(padding).toMatchObject({ left: 0.94, top: 0, bottom: 0 });
+    });
+
+    it("reserves the same whatever it says", () => {
+      const long = resolveCell([textAt({ pattern: "a very long text" })]);
+      expect(long.padding).toEqual(resolveCell([textAt({ pattern: "x" })]).padding);
     });
   });
 

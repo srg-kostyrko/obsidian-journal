@@ -48,7 +48,7 @@ describe("decoration mark clearance", () => {
         found[0] = await browser.execute(() => {
           const cell = document.querySelector(".notes-month-view__day[data-selected]");
           if (cell == null) return null;
-          const places = [...cell.querySelectorAll(".cell-marks > .place")];
+          const places = [...cell.querySelectorAll(".cell-marks .place")];
           if (places.length < 8) return null;
           const ringLayer = cell.querySelector('[data-layer="selected-ring"]');
           if (ringLayer == null) return null;

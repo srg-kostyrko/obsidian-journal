@@ -1,0 +1,145 @@
+{
+  "version": 10,
+  "logging": {
+    "level": "debug"
+  },
+  "journals": {
+    "daily": {
+      "name": "daily",
+      "write": {
+        "type": "day"
+      },
+      "timeline": {
+        "start": "",
+        "end": {
+          "kind": "never"
+        }
+      },
+      "dateFormat": "YYYY-MM-DD",
+      "frontmatter": {
+        "dateField": "journal-date",
+        "startDateField": "journal-start-date",
+        "endDateField": "journal-end-date",
+        "addStartDate": false,
+        "addEndDate": false
+      },
+      "numbering": {
+        "enabled": false,
+        "anchorDate": "",
+        "allowBefore": false,
+        "sources": []
+      },
+      "decorations": [
+        {
+          "mode": "and",
+          "conditions": [
+            {
+              "type": "routine",
+              "routineId": "water-id",
+              "condition": "recorded"
+            }
+          ],
+          "styles": [
+            {
+              "type": "text",
+              "routineId": "water-id",
+              "pattern": "💧{{value}}",
+              "narrow": {
+                "type": "hidden"
+              },
+              "placement_x": "right",
+              "placement_y": "bottom",
+              "color": {
+                "type": "theme",
+                "name": "text-accent"
+              },
+              "size": 0.6
+            }
+          ]
+        },
+        {
+          "mode": "and",
+          "conditions": [
+            {
+              "type": "routine",
+              "routineId": "sleep-id",
+              "condition": "recorded"
+            }
+          ],
+          "styles": [
+            {
+              "type": "text",
+              "routineId": "sleep-id",
+              "pattern": "{{value}} h",
+              "narrow": {
+                "type": "same"
+              },
+              "placement_x": "right",
+              "placement_y": "top",
+              "color": {
+                "type": "theme",
+                "name": "text-accent"
+              },
+              "size": 0.6
+            }
+          ]
+        },
+        {
+          "mode": "and",
+          "conditions": [
+            {
+              "type": "routine",
+              "routineId": "mood-id",
+              "condition": "recorded"
+            }
+          ],
+          "styles": [
+            {
+              "type": "text",
+              "routineId": "mood-id",
+              "pattern": "{{label}}",
+              "narrow": {
+                "type": "same"
+              },
+              "placement_x": "left",
+              "placement_y": "bottom",
+              "color": {
+                "type": "theme",
+                "name": "text-accent"
+              },
+              "size": 0.6
+            }
+          ]
+        }
+      ],
+      "routines": [
+        {
+          "id": "water-id",
+          "name": "Water",
+          "frontmatterKey": "water",
+          "kind": "number",
+          "unit": "glasses"
+        },
+        {
+          "id": "sleep-id",
+          "name": "Sleep",
+          "frontmatterKey": "sleep",
+          "kind": "number",
+          "unit": ""
+        },
+        {
+          "id": "mood-id",
+          "name": "Mood",
+          "frontmatterKey": "mood",
+          "kind": "rating",
+          "start": 1,
+          "end": 5,
+          "labels": {
+            "4": "🙂",
+            "5": "😄"
+          }
+        }
+      ]
+    }
+  }
+}

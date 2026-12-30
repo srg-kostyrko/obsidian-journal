@@ -1,0 +1,201 @@
+{
+  "version": 10,
+  "logging": {
+    "level": "debug"
+  },
+  "journals": {
+    "daily": {
+      "name": "daily",
+      "write": {
+        "type": "day"
+      },
+      "timeline": {
+        "start": "",
+        "end": {
+          "kind": "never"
+        }
+      },
+      "dateFormat": "YYYY-MM-DD",
+      "frontmatter": {
+        "dateField": "journal-date",
+        "startDateField": "journal-start-date",
+        "endDateField": "journal-end-date",
+        "addStartDate": false,
+        "addEndDate": false
+      },
+      "numbering": {
+        "enabled": false,
+        "anchorDate": "",
+        "allowBefore": false,
+        "sources": []
+      },
+      "decorations": [
+        {
+          "mode": "and",
+          "conditions": [
+            {
+              "type": "routine",
+              "routineId": "steps-id",
+              "condition": "recorded"
+            }
+          ],
+          "styles": [
+            {
+              "type": "text",
+              "routineId": "steps-id",
+              "pattern": "{{value}}",
+              "narrow": {
+                "type": "same"
+              },
+              "placement_x": "right",
+              "placement_y": "bottom",
+              "color": {
+                "type": "theme",
+                "name": "text-accent"
+              },
+              "size": 0.6
+            }
+          ]
+        },
+        {
+          "mode": "and",
+          "conditions": [
+            {
+              "type": "routine",
+              "routineId": "pages-id",
+              "condition": "recorded"
+            }
+          ],
+          "styles": [
+            {
+              "type": "text",
+              "routineId": "pages-id",
+              "pattern": "{{value}} pages read",
+              "narrow": {
+                "type": "same"
+              },
+              "placement_x": "left",
+              "placement_y": "bottom",
+              "color": {
+                "type": "theme",
+                "name": "text-accent"
+              },
+              "size": 0.6
+            }
+          ]
+        },
+        {
+          "mode": "and",
+          "conditions": [
+            {
+              "type": "routine",
+              "routineId": "sleep-id",
+              "condition": "recorded"
+            }
+          ],
+          "styles": [
+            {
+              "type": "text",
+              "routineId": "sleep-id",
+              "pattern": "{{value}} hours",
+              "narrow": {
+                "type": "pattern",
+                "pattern": "{{value}}h"
+              },
+              "placement_x": "right",
+              "placement_y": "top",
+              "color": {
+                "type": "theme",
+                "name": "text-accent"
+              },
+              "size": 0.6
+            }
+          ]
+        },
+        {
+          "mode": "and",
+          "conditions": [
+            {
+              "type": "routine",
+              "routineId": "streak-id",
+              "condition": "recorded"
+            }
+          ],
+          "styles": [
+            {
+              "type": "shape",
+              "size": 0.4,
+              "shape": "circle",
+              "color": {
+                "type": "theme",
+                "name": "text-accent"
+              },
+              "placement_x": "left",
+              "placement_y": "bottom"
+            }
+          ]
+        },
+        {
+          "mode": "and",
+          "conditions": [
+            {
+              "type": "routine",
+              "routineId": "streak-id",
+              "condition": "recorded"
+            }
+          ],
+          "styles": [
+            {
+              "type": "shape",
+              "size": 0.4,
+              "shape": "circle",
+              "color": {
+                "type": "theme",
+                "name": "text-accent"
+              },
+              "placement_x": "right",
+              "placement_y": "bottom"
+            }
+          ]
+        }
+      ],
+      "routines": [
+        {
+          "id": "water-id",
+          "name": "Water",
+          "frontmatterKey": "water",
+          "kind": "number",
+          "unit": "glasses"
+        },
+        {
+          "id": "steps-id",
+          "name": "Steps",
+          "frontmatterKey": "steps",
+          "kind": "number",
+          "unit": ""
+        },
+        {
+          "id": "pages-id",
+          "name": "Pages",
+          "frontmatterKey": "pages",
+          "kind": "number",
+          "unit": ""
+        },
+        {
+          "id": "sleep-id",
+          "name": "Sleep",
+          "frontmatterKey": "sleep",
+          "kind": "number",
+          "unit": ""
+        },
+        {
+          "id": "streak-id",
+          "name": "Streak",
+          "frontmatterKey": "streak",
+          "kind": "number",
+          "unit": ""
+        }
+      ]
+    }
+  }
+}

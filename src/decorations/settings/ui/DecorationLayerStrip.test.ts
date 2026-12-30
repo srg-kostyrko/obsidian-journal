@@ -2,13 +2,15 @@ import userEvent from "@testing-library/user-event";
 import { render, screen } from "@testing-library/vue";
 import { describe, expect, it } from "vitest";
 
+import { STYLE_SLOT_KEYS, type StyleSlotKey } from "../../style-slots";
+
 import DecorationLayerStrip from "./DecorationLayerStrip.vue";
 
-import type { StyleSlotKey } from "../../style-slots";
+const PLAIN_KEYS = STYLE_SLOT_KEYS.filter((key) => key !== "text");
 
 function renderStrip(modelValue: StyleSlotKey, occupied: StyleSlotKey[] = []) {
   return render(DecorationLayerStrip, {
-    props: { modelValue, occupied: new Set(occupied), panelId: "inspector" },
+    props: { modelValue, occupied: new Set(occupied), panelId: "inspector", keys: PLAIN_KEYS },
   });
 }
 
@@ -19,7 +21,7 @@ async function pressFromBorder(key: string): Promise<void> {
 }
 
 describe("DecorationLayerStrip", () => {
-  it("offers a tab for every style slot", () => {
+  it("offers a tab for every slot it is given", () => {
     renderStrip("background");
     expect(screen.getAllByRole("tab")).toHaveLength(6);
   });

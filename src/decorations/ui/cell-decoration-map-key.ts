@@ -34,6 +34,10 @@ export type CellMarkLimitInjectionKey = InjectionKey<Ref<number>>;
 // nothing.
 export const CellMarkLimitKey: CellMarkLimitInjectionKey = Symbol("decorations:mark-limit");
 
+// True where nothing else on the surface says what a text mark says. Elsewhere the cell's own
+// name carries the value in full, and reading the mark too would say it twice.
+export const MarkTextReadKey: InjectionKey<boolean> = Symbol("decorations:mark-text-read");
+
 // A fresh scope for a surface that needs more than one independently-scoped grid in the same
 // subtree. `label` only names the symbols for debugging.
 export function createCellDecorationScope(label: string): CellDecorationScope {

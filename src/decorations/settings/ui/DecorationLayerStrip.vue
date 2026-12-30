@@ -5,11 +5,15 @@ import { m } from "@/i18n";
 import { icons } from "@/ui/icons";
 import UiIcon from "@/ui/UiIcon.vue";
 
-import { STYLE_SLOT_KEYS, type StyleSlotKey } from "../../style-slots";
-
+import type { StyleSlotKey } from "../../style-slots";
 import type { ComponentPublicInstance } from "vue";
 
-defineProps<{ occupied: ReadonlySet<StyleSlotKey>; panelId: string }>();
+const props = defineProps<{
+  keys: readonly StyleSlotKey[];
+  occupied: ReadonlySet<StyleSlotKey>;
+  panelId: string;
+  textError?: string;
+}>();
 const active = defineModel<StyleSlotKey>({ required: true });
 
 // A tablist takes one tab stop and moves between tabs with the arrows, so the chips need to
@@ -23,7 +27,7 @@ function registerTab(element: Element | ComponentPublicInstance | null, index: n
 // Automatic activation: arrowing to a tab selects it. The panel is one inspector that
 // re-renders from local state, so there is nothing costly enough to wait for a second gesture.
 function onKeydown(event: KeyboardEvent, index: number): void {
-  const last = STYLE_SLOT_KEYS.length - 1;
+  const last = props.keys.length - 1;
   const target = match(event.key)
     .with("ArrowRight", () => (index === last ? 0 : index + 1))
     .with("ArrowLeft", () => (index === 0 ? last : index - 1))
@@ -31,7 +35,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
     .with("End", () => last)
     .otherwise(() => null);
   if (target === null) return;
-  const key = STYLE_SLOT_KEYS.at(target);
+  const key = props.keys.at(target);
   if (key === undefined) return;
   event.preventDefault();
   active.value = key;
@@ -42,7 +46,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
 <template>
   <div class="layer-strip" role="tablist" :aria-label="m.decoration_canvas_layers_label()">
     <button
-      v-for="(key, index) of STYLE_SLOT_KEYS"
+      v-for="(key, index) of keys"
       :key="key"
       :ref="(element) => registerTab(element, index)"
       type="button"
@@ -52,11 +56,18 @@ function onKeydown(event: KeyboardEvent, index: number): void {
       :aria-controls="panelId"
       :tabindex="active === key ? 0 : -1"
       :aria-label="m.decoration_layer_chip_label({ type: key, state: occupied.has(key) ? 'occupied' : 'empty' })"
+      :aria-description="key === 'text' ? textError : undefined"
       @click="active = key"
       @keydown="onKeydown($event, index)"
     >
       {{ m.decoration_style_type_label({ type: key }) }}
-      <UiIcon v-if="occupied.has(key)" :name="icons.action.check" class="layer-badge" aria-hidden="true" />
+      <UiIcon
+        v-if="key === 'text' && textError !== undefined"
+        :name="icons.status.needsYou"
+        class="layer-badge layer-badge--error"
+        aria-hidden="true"
+      />
+      <UiIcon v-else-if="occupied.has(key)" :name="icons.action.check" class="layer-badge" aria-hidden="true" />
     </button>
   </div>
 </template>
@@ -68,7 +79,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
   gap: var(--size-2-3);
   border-bottom: 1px solid var(--background-modifier-border);
 }
-/* Obsidian's button chrome is what forced the six layers onto two rows, and its filled active
+/* Obsidian's button chrome is what forced the layers onto two rows, and its filled active
    state put the loudest thing on the pane above a canvas whose own defaults are accent-colored.
    A tab underlines instead: the accent left here is the active marker and the occupancy dots. */
 .layer-chip {
@@ -99,5 +110,8 @@ function onKeydown(event: KeyboardEvent, index: number): void {
   --icon-stroke: var(--icon-xs-stroke-width);
 
   color: var(--text-accent);
+}
+.layer-badge--error {
+  color: var(--text-error);
 }
 </style>

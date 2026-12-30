@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { dropRoutine } from "./routine-cascade";
-import { buildCondition, buildDecoration, buildRamp, buildStyle } from "./testing";
+import { buildCondition, buildDecoration, buildRamp, buildStyle, buildText } from "./testing";
 
 const styles = [buildStyle("background")];
 const onRoutine = (routineId: string) => buildCondition("routine", { routineId });
@@ -85,6 +85,25 @@ describe("dropRoutine", () => {
         buildDecoration({ conditions, styles: [] }),
       ];
       expect(dropRoutine(decorations, "gone").decorations).toBe(decorations);
+    });
+  });
+
+  describe("texts", () => {
+    const conditions = [hasNote];
+
+    it("removes a decoration that only wrote the routine's value", () => {
+      const decoration = buildDecoration({ conditions, styles: [buildText({ routineId: "gone" })] });
+      expect(dropRoutine([decoration], "gone")).toMatchObject({ decorations: [], removed: [decoration], altered: 0 });
+    });
+
+    it("counts a text that lost its color as altered", () => {
+      const text = buildText({ color: buildRamp({ routineId: "gone" }) });
+      const decoration = buildDecoration({ conditions, styles: [text] });
+      expect(dropRoutine([decoration], "gone")).toMatchObject({
+        decorations: [{ styles: [buildText()] }],
+        removed: [],
+        altered: 1,
+      });
     });
   });
 });

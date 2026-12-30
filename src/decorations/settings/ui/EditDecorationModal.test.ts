@@ -12,7 +12,7 @@ import { buildNoteletType, fixedJournal } from "@/journals/testing";
 import { calendarAppearanceCoreModule } from "@/notes-calendar/appearance/module";
 import { testContainer } from "@/testing";
 
-import { buildCondition, buildStyle } from "../../testing";
+import { buildCondition, buildStyle, buildText } from "../../testing";
 
 import { CALENDAR_CONDITION_TYPES, conditionTypeOptions } from "./condition-types";
 import EditDecorationModal from "./EditDecorationModal.vue";
@@ -83,7 +83,49 @@ const routine = (routineId: string, condition: "met" | "done"): JournalDecoratio
 });
 const warning = () => screen.queryByText(m.decoration_modal_goal_never());
 
+async function openWithStyle(style: JournalDecoration["styles"][number]) {
+  const harness = await testContainer({
+    modules: [journalsCoreModule, calendarAppearanceCoreModule],
+    data: { journals: { daily: fixedJournal("daily", { type: "day" }, { routines: [buildNumber()] }) } },
+  });
+  const draft = { ...minimalDecoration, styles: [style] };
+  const modal = harness.renderModal(EditDecorationModal, {
+    props: { conditionTypes: conditionTypeOptions.day, draft, journalName: "daily" },
+  });
+  const create = screen.getByRole<HTMLButtonElement>("button", { name: m.common_action_create() });
+  return { ...modal, draft, create };
+}
+
 describe("EditDecorationModal", () => {
+  describe("a text style", () => {
+    it("saves with a variable the routine leaves empty", async () => {
+      const { submit, draft, create } = await openWithStyle(buildText({ pattern: "{{value}}/{{goal}}", size: 0.1 }));
+      await userEvent.click(create);
+      await waitFor(() => {
+        expect(submit).toHaveBeenCalledWith({ decoration: draft });
+      });
+    });
+
+    it.each([
+      ["an unknown variable", { pattern: "{{foo}}" }],
+      ["no text", { pattern: "" }],
+      ["an unknown variable for narrow calendars", { narrow: { type: "pattern", pattern: "{{foo}}" } }],
+      ["no text for narrow calendars", { narrow: { type: "pattern", pattern: "" } }],
+    ] as const)("cannot be saved with %s", async (_label, overrides) => {
+      const { create } = await openWithStyle(buildText(overrides));
+      expect(create.disabled).toBe(true);
+    });
+
+    it("can be saved again once narrow calendars show the same text", async () => {
+      const { create } = await openWithStyle(buildText({ narrow: { type: "pattern", pattern: "" } }));
+      await userEvent.selectOptions(
+        screen.getByRole("combobox", { name: m.decoration_text_narrow_label() }),
+        m.decoration_text_narrow_option({ option: "same" }),
+      );
+      expect(create.disabled).toBe(false);
+    });
+  });
+
   it("creates from a draft without further edits", async () => {
     const harness = await testContainer({ modules: [journalsCoreModule, calendarAppearanceCoreModule] });
     const draft = { ...minimalDecoration, name: "Gym" };

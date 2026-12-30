@@ -314,6 +314,7 @@
         "type=color": "Haz clic en el número para establecer un color de texto.",
         "type=border": "Haz clic en el contorno para agregar un borde.",
         "type=shape": "Haz clic en una posición para agregar una forma.",
+        "type=text": "Haz clic en una posición para agregar texto.",
         "type=icon": "Haz clic en una posición para agregar un icono.",
         "type=corner": "Haz clic en una esquina para agregar un triángulo."
       }
@@ -362,6 +363,8 @@
         "type=border,state=occupied": "Borde, en uso",
         "type=shape,state=empty": "Forma",
         "type=shape,state=occupied": "Forma, en uso",
+        "type=text,state=empty": "Texto",
+        "type=text,state=occupied": "Texto, en uso",
         "type=icon,state=empty": "Icono",
         "type=icon,state=occupied": "Icono, en uso",
         "type=corner,state=empty": "Esquina",
@@ -1378,6 +1381,26 @@
   "decoration_mark_limit_unlimited": "Sin límite",
   "decoration_cell_label": "{date} · {names}",
   "decoration_goal_count": "{name}: {done} de {target}",
+  "decoration_text_entry": "{name}: {value}",
+  "decoration_text_pattern_label": "Texto",
+  "decoration_text_pattern_empty": "Introduce el texto que se mostrará.",
+  "decoration_text_pattern_unknown": "{variable} no es una variable que este texto pueda usar.",
+  "decoration_text_pattern_unfilled": "Esta rutina deja {variables} sin contenido.",
+  "decoration_text_sample": "Muestra: {text}",
+  "decoration_text_sample_nothing": "No muestra nada.",
+  "decoration_text_narrow_label": "En calendarios estrechos",
+  "decoration_text_narrow_option": [
+    {
+      "declarations": ["input option"],
+      "selectors": ["option"],
+      "match": {
+        "option=same": "Mismo texto",
+        "option=pattern": "Texto diferente",
+        "option=hidden": "Oculto"
+      }
+    }
+  ],
+  "decoration_text_narrow_pattern_label": "Texto en calendarios estrechos",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "Agregar condición",
   "decoration_modal_add_style": "Agregar estilo",
@@ -1465,6 +1488,7 @@
       "selectors": ["kind"],
       "match": {
         "kind=icon": "El tamaño del icono es relativo al tamaño de la fuente: 1 significa que el icono tiene el mismo tamaño que una letra.",
+        "kind=text": "El tamaño del texto es relativo al tamaño de la fuente: 1 significa el mismo tamaño que la fecha.",
         "kind=shape": "El tamaño de la forma es relativo al tamaño de la fuente: 1 significa que la forma tiene el mismo tamaño que una letra."
       }
     }
@@ -1480,6 +1504,7 @@
         "type=color": "Color",
         "type=shape": "Forma",
         "type=corner": "Esquina",
+        "type=text": "Texto",
         "type=icon": "Icono",
         "type=border": "Borde"
       }

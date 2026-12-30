@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { attributeCell } from "./attribute-cell";
-import { buildStyle } from "./testing";
+import { previewStyle } from "./ramp";
+import { buildStyle, buildText } from "./testing";
 
 import type { DrawableStyle } from "./config";
 import type { Contribution } from "./engine";
@@ -104,5 +105,10 @@ describe("attributeCell", () => {
     const { properties } = attributeCell([earlier, later]);
 
     expect(properties).toEqual([]);
+  });
+
+  it("collects a text in its position", () => {
+    const text = contribution(previewStyle(buildText({ placement_x: "right" })), "a");
+    expect(attributeCell([text]).marks.right_bottom).toEqual([text]);
   });
 });

@@ -4,14 +4,53 @@ import { computed, nextTick, ref, type ComponentPublicInstance } from "vue";
 import { m } from "@/i18n";
 
 import { capMarks } from "../cap-marks";
-import { MARK_INSET_PX, PLACEMENTS, type CellMark, type Placement } from "../resolve-cell";
+import { MARK_INSET_PX, TEXT_BESIDE_EM, type CellMark, type Placement } from "../resolve-cell";
 
-import DecorationIcon from "./DecorationIcon.vue";
-import DecorationShape from "./DecorationShape.vue";
+import DecorationMark from "./DecorationMark.vue";
 import { clipBoxOf, popoverOffset, type PopoverOffset } from "./popover-position";
 
 const props = defineProps<{ marks: Readonly<Record<Placement, readonly CellMark[]>>; limit: number }>();
 const markInset = `${MARK_INSET_PX}px`;
+const textBeside = `${TEXT_BESIDE_EM}em`;
+
+type RowFlow = "one" | "sides" | "centered";
+interface MarkRow {
+  readonly name: "top" | "middle" | "bottom";
+  readonly places: readonly [Placement, Placement, Placement];
+  /** How the row shares its width, when it holds a text; without one every slot keeps its third. */
+  readonly flow: RowFlow | undefined;
+  readonly columns: string | undefined;
+}
+
+const rows = computed<readonly MarkRow[]>(() =>
+  (["top", "middle", "bottom"] as const).map((name) => {
+    const places = [`left_${name}`, `center_${name}`, `right_${name}`] as const;
+    const flow = name === "middle" ? undefined : flowOf(places);
+    return { name, places, flow, columns: flow && columnsOf(places, flow) };
+  }),
+);
+
+function holdsText(place: Placement): boolean {
+  return props.marks[place].some((mark) => mark.type === "text");
+}
+
+function flowOf(places: MarkRow["places"]): RowFlow | undefined {
+  if (places.every((place) => !holdsText(place))) return undefined;
+  if (places.filter((place) => props.marks[place].length > 0).length === 1) return "one";
+  return props.marks[places[1]].length > 0 ? "centered" : "sides";
+}
+
+// Only a text can give way, so a slot of marks alone never gets less than they take up.
+function columnsOf([left, center, right]: MarkRow["places"], flow: RowFlow): string {
+  const track = (place: Placement, most: "auto" | "1fr"): string =>
+    `minmax(${holdsText(place) ? "0" : "min-content"}, ${most})`;
+  if (flow === "one") return "minmax(0, 1fr)";
+  if (flow === "sides") return `${track(left, "auto")} ${track(right, "auto")}`;
+  // Equal sides keep the center on the date, but take only what it leaves over, which can be nothing.
+  // A text at the side needs a share of its own, even where that moves the center a little.
+  const side = holdsText(center) && (holdsText(left) || holdsText(right)) ? "auto" : "1fr";
+  return `${track(left, side)} ${track(center, "auto")} ${track(right, side)}`;
+}
 
 const capped = computed(() => capMarks(props.marks, props.limit));
 const open = ref<Placement | null>(null);
@@ -62,39 +101,42 @@ function capturePopover(element: Element | ComponentPublicInstance | null): void
 
 <template>
   <span class="cell-marks">
-    <template v-for="place of PLACEMENTS" :key="place">
-      <span v-if="marks[place].length > 0" :class="`place place-${place}`">
-        <template v-for="(d, i) of capped[place].visible" :key="i">
-          <DecorationIcon v-if="d.type === 'icon'" :decoration="d" />
-          <DecorationShape v-else :decoration="d" />
-        </template>
-        <span
-          v-if="capped[place].hidden.length > 0"
-          class="mark-overflow"
-          data-testid="mark-overflow"
-          aria-hidden="true"
-          aria-label=""
-          @mouseenter="void openPopover(place, $event)"
-          @mouseleave="closePopover"
-        >
-          <span class="mark-overflow__count">{{
-            m.decoration_mark_overflow_badge({ count: capped[place].hidden.length })
-          }}</span>
+    <span
+      v-for="row of rows"
+      :key="row.name"
+      class="mark-row"
+      :class="`mark-row-${row.name}`"
+      :data-flow="row.flow"
+      :style="{ gridTemplateColumns: row.columns }"
+    >
+      <template v-for="place of row.places" :key="place">
+        <span v-if="marks[place].length > 0" :class="`place place-${place}`">
+          <DecorationMark v-for="(mark, i) of capped[place].visible" :key="i" :mark="mark" />
           <span
-            v-if="open === place"
-            :ref="capturePopover"
-            class="mark-overflow__popover"
-            :class="{ 'mark-overflow__popover--placed': offset !== null }"
-            data-testid="mark-overflow-popover"
+            v-if="capped[place].hidden.length > 0"
+            class="mark-overflow"
+            data-testid="mark-overflow"
+            aria-hidden="true"
+            aria-label=""
+            @mouseenter="void openPopover(place, $event)"
+            @mouseleave="closePopover"
           >
-            <template v-for="(d, i) of capped[place].hidden" :key="i">
-              <DecorationIcon v-if="d.type === 'icon'" :decoration="d" />
-              <DecorationShape v-else :decoration="d" />
-            </template>
+            <span class="mark-overflow__count">{{
+              m.decoration_mark_overflow_badge({ count: capped[place].hidden.length })
+            }}</span>
+            <span
+              v-if="open === place"
+              :ref="capturePopover"
+              class="mark-overflow__popover"
+              :class="{ 'mark-overflow__popover--placed': offset !== null }"
+              data-testid="mark-overflow-popover"
+            >
+              <DecorationMark v-for="(mark, i) of capped[place].hidden" :key="i" :mark="mark" full />
+            </span>
           </span>
         </span>
-      </span>
-    </template>
+      </template>
+    </span>
   </span>
 </template>
 
@@ -117,6 +159,11 @@ function capturePopover(element: Element | ComponentPublicInstance | null): void
   display: flex;
   gap: 2px;
   align-items: center;
+}
+/* A side text in the middle row stands next to the date, so it is held to the width reserved for it. */
+.place-left_middle > :deep(.text-decoration),
+.place-right_middle > :deep(.text-decoration) {
+  max-width: v-bind(textBeside);
 }
 .place-left_top {
   grid-area: 1/1;
@@ -162,6 +209,47 @@ function capturePopover(element: Element | ComponentPublicInstance | null): void
   grid-area: 3/3;
   justify-content: flex-end;
   align-self: end;
+}
+
+/* Without a text a row is not there at all, and its slots sit in the cell's own grid. */
+.mark-row {
+  display: contents;
+}
+/* A text is wider than a third of a narrow cell, so its row spans the cell and gives each slot
+   what it needs instead. */
+.mark-row[data-flow] {
+  display: grid;
+  column-gap: 2px;
+  justify-content: space-between;
+  min-width: 0;
+}
+.mark-row-top[data-flow] {
+  grid-area: 1 / 1 / 2 / -1;
+  align-self: start;
+}
+.mark-row-bottom[data-flow] {
+  grid-area: 3 / 1 / 4 / -1;
+  align-self: end;
+}
+.mark-row[data-flow] > .place {
+  grid-area: auto;
+  min-width: 0;
+}
+.mark-row[data-flow="centered"] > .place {
+  grid-row: 1;
+}
+.mark-row[data-flow="centered"] > :is(.place-left_top, .place-left_bottom) {
+  grid-column: 1;
+}
+.mark-row[data-flow="centered"] > :is(.place-center_top, .place-center_bottom) {
+  grid-column: 2;
+}
+.mark-row[data-flow="centered"] > :is(.place-right_top, .place-right_bottom) {
+  grid-column: 3;
+}
+/* Only the text gives way when a row is short of room. */
+.mark-row[data-flow] > .place > :deep(:not(.text-decoration)) {
+  flex: none;
 }
 
 /* The mark grid is pointer-transparent so a click still reaches the cell underneath. The badge

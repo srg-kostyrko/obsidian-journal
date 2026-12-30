@@ -36,6 +36,7 @@ export {
   type JournalDecorationStyle,
   type JournalDecorationTagCondition,
   type JournalDecorationTasksCondition,
+  type JournalDecorationText,
   type JournalDecorationTitleCondition,
   type JournalDecorationWeekdayCondition,
   type NotePropertyCondition,
@@ -64,6 +65,7 @@ export {
   CellDecorationMapKey,
   createCellDecorationScope,
   defaultCellDecorationScope,
+  MarkTextReadKey,
   type CellDecorationRef,
   type CellDecorationScope,
 } from "./ui/cell-decoration-map-key";

@@ -303,6 +303,7 @@
         "type=color": "Натисніть на число, щоб задати колір тексту.",
         "type=border": "Натисніть на контур, щоб додати межу.",
         "type=shape": "Натисніть на позицію, щоб додати фігуру.",
+        "type=text": "Натисніть на позицію, щоб додати текст.",
         "type=icon": "Натисніть на позицію, щоб додати значок.",
         "type=corner": "Натисніть на кут, щоб додати трикутник."
       }
@@ -351,6 +352,8 @@
         "type=border,state=occupied": "Межа, використовується",
         "type=shape,state=empty": "Фігура",
         "type=shape,state=occupied": "Фігура, використовується",
+        "type=text,state=empty": "Текст",
+        "type=text,state=occupied": "Текст, використовується",
         "type=icon,state=empty": "Значок",
         "type=icon,state=occupied": "Значок, використовується",
         "type=corner,state=empty": "Кут",
@@ -1265,6 +1268,26 @@
   "decoration_mark_limit_unlimited": "Без обмежень",
   "decoration_cell_label": "{date} · {names}",
   "decoration_goal_count": "{name}: {done} з {target}",
+  "decoration_text_entry": "{name}: {value}",
+  "decoration_text_pattern_label": "Текст",
+  "decoration_text_pattern_empty": "Введіть текст для показу.",
+  "decoration_text_pattern_unknown": "{variable} — не змінна, доступна в цьому тексті.",
+  "decoration_text_pattern_unfilled": "У цьому трекері немає значення для {variables}.",
+  "decoration_text_sample": "Показує: {text}",
+  "decoration_text_sample_nothing": "Нічого не показує.",
+  "decoration_text_narrow_label": "У вузьких календарях",
+  "decoration_text_narrow_option": [
+    {
+      "declarations": ["input option"],
+      "selectors": ["option"],
+      "match": {
+        "option=same": "Той самий текст",
+        "option=pattern": "Інший текст",
+        "option=hidden": "Прихований"
+      }
+    }
+  ],
+  "decoration_text_narrow_pattern_label": "Текст у вузьких календарях",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "Додати умову",
   "decoration_modal_add_style": "Додати стиль",
@@ -1352,6 +1375,7 @@
       "selectors": ["kind"],
       "match": {
         "kind=icon": "Розмір значка залежить від розміру шрифту: 1 означає, що значок має такий самий розмір, як і літера.",
+        "kind=text": "Розмір тексту залежить від розміру шрифту: 1 означає такий самий розмір, як у дати.",
         "kind=shape": "Розмір фігури залежить від розміру шрифту: 1 означає, що фігура має такий самий розмір, як і літера."
       }
     }
@@ -1367,6 +1391,7 @@
         "type=color": "Колір",
         "type=shape": "Фігура",
         "type=corner": "Кут",
+        "type=text": "Текст",
         "type=icon": "Значок",
         "type=border": "Межа"
       }

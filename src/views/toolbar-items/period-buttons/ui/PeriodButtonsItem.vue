@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, provide } from "vue";
 
 import { CalendarDate, periodOfKind } from "@/calendar";
 import type { Period } from "@/calendar";
-import { CellDecoration, useCellDecorations, useDecorationMenuItems } from "@/decorations";
+import { CellDecoration, MarkTextReadKey, useCellDecorations, useDecorationMenuItems } from "@/decorations";
 import { useService } from "@/infrastructure/di";
 import { Flows } from "@/infrastructure/flows";
 import { defineOpenMode, WorkspaceService } from "@/infrastructure/host";
@@ -63,6 +63,8 @@ const badges = computed<readonly Badge[]>(() => {
   return out;
 });
 
+// The button's name is what is inside it, unlike a calendar cell's.
+provide(MarkTextReadKey, true);
 const cells = useCellDecorations({
   periods: () => badges.value.map((badge) => badge.period),
   journalNames: () => scope.fixed.value,

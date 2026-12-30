@@ -314,6 +314,7 @@
         "type=color": "Auf die Zahl klicken, um eine Textfarbe festzulegen.",
         "type=border": "Auf den Umriss klicken, um einen Rahmen hinzuzufügen.",
         "type=shape": "Auf eine Position klicken, um eine Form hinzuzufügen.",
+        "type=text": "Auf eine Position klicken, um Text hinzuzufügen.",
         "type=icon": "Auf eine Position klicken, um ein Symbol hinzuzufügen.",
         "type=corner": "Auf eine Ecke klicken, um ein Dreieck hinzuzufügen."
       }
@@ -362,6 +363,8 @@
         "type=border,state=occupied": "Rahmen, belegt",
         "type=shape,state=empty": "Form",
         "type=shape,state=occupied": "Form, belegt",
+        "type=text,state=empty": "Text",
+        "type=text,state=occupied": "Text, belegt",
         "type=icon,state=empty": "Symbol",
         "type=icon,state=occupied": "Symbol, belegt",
         "type=corner,state=empty": "Ecke",
@@ -1378,6 +1381,26 @@
   "decoration_mark_limit_unlimited": "Unbegrenzt",
   "decoration_cell_label": "{date} · {names}",
   "decoration_goal_count": "{name}: {done} von {target}",
+  "decoration_text_entry": "{name}: {value}",
+  "decoration_text_pattern_label": "Text",
+  "decoration_text_pattern_empty": "Den anzuzeigenden Text eingeben.",
+  "decoration_text_pattern_unknown": "{variable} ist keine Variable, die dieser Text verwenden kann.",
+  "decoration_text_pattern_unfilled": "Diese Routine lässt {variables} leer.",
+  "decoration_text_sample": "Zeigt: {text}",
+  "decoration_text_sample_nothing": "Zeigt nichts an.",
+  "decoration_text_narrow_label": "In schmalen Kalendern",
+  "decoration_text_narrow_option": [
+    {
+      "declarations": ["input option"],
+      "selectors": ["option"],
+      "match": {
+        "option=same": "Gleicher Text",
+        "option=pattern": "Anderer Text",
+        "option=hidden": "Ausgeblendet"
+      }
+    }
+  ],
+  "decoration_text_narrow_pattern_label": "Text in schmalen Kalendern",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "Bedingung hinzufügen",
   "decoration_modal_add_style": "Stil hinzufügen",
@@ -1465,6 +1488,7 @@
       "selectors": ["kind"],
       "match": {
         "kind=icon": "Die Symbolgröße ist relativ zur Schriftgröße: 1 bedeutet, dass das Symbol die gleiche Größe wie ein Buchstabe hat.",
+        "kind=text": "Die Textgröße ist relativ zur Schriftgröße: 1 bedeutet die gleiche Größe wie das Datum.",
         "kind=shape": "Die Größe der Form ist relativ zur Schriftgröße: 1 bedeutet, dass die Form die gleiche Größe wie ein Buchstabe hat."
       }
     }
@@ -1480,6 +1504,7 @@
         "type=color": "Farbe",
         "type=shape": "Form",
         "type=corner": "Ecke",
+        "type=text": "Text",
         "type=icon": "Symbol",
         "type=border": "Rahmen"
       }

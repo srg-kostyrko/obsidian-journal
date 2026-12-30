@@ -110,6 +110,24 @@ const iconStyle = v.object({
   size: v.optional(v.pipe(v.number(), v.minValue(0)), 0.5),
 });
 
+const narrowText = v.variant("type", [
+  v.object({ type: discriminant("same") }),
+  v.object({ type: discriminant("pattern"), pattern: v.pipe(v.string(), climb("a text is its pattern")) }),
+  v.object({ type: discriminant("hidden") }),
+]);
+
+const textStyle = v.object({
+  type: discriminant("text"),
+  routineId: v.pipe(v.string(), v.minLength(1), climb("a text is about one routine")),
+  pattern: v.pipe(v.string(), v.minLength(1), climb("a text is its pattern")),
+  narrow: v.optional(narrowText, () => ({ type: "same" as const })),
+  placement_x: v.optional(placementX, "center"),
+  placement_y: v.optional(placementY, "bottom"),
+  color: v.optional(decorationColorSchema, accentInk),
+  size: v.optional(v.pipe(v.number(), v.minValue(0)), 0.6),
+});
+export type JournalDecorationText = v.InferOutput<typeof textStyle>;
+
 export const decorationStyleSchema = v.variant("type", [
   backgroundStyle,
   colorStyle,
@@ -117,6 +135,7 @@ export const decorationStyleSchema = v.variant("type", [
   shapeStyle,
   cornerStyle,
   iconStyle,
+  textStyle,
 ]);
 export type JournalDecorationStyle = v.InferOutput<typeof decorationStyleSchema>;
 
@@ -127,8 +146,21 @@ type Drawable<T> = {
       ? Drawable<T[K]>
       : T[K];
 };
-/** A style with every ramp resolved, which is all that anything painting a cell accepts. */
-export type DrawableStyle = Drawable<JournalDecorationStyle>;
+/** A text with its patterns already filled in. */
+export interface DrawableText {
+  readonly type: "text";
+  readonly text: string;
+  /** What a narrow calendar draws in place of `text`; empty when it draws nothing. */
+  readonly narrowText: string;
+  /** The routine and its recorded value in full, whatever the pattern shows of them. */
+  readonly entry: { readonly name: string; readonly value: string };
+  readonly placement_x: JournalDecorationText["placement_x"];
+  readonly placement_y: JournalDecorationText["placement_y"];
+  readonly color: ColorSettings;
+  readonly size: number;
+}
+/** A style with everything it takes from a routine resolved, which is all that anything painting a cell accepts. */
+export type DrawableStyle = Drawable<Exclude<JournalDecorationStyle, JournalDecorationText>> | DrawableText;
 export type DrawableBorderSide = Drawable<BorderSide>;
 export type DrawableStyleOf<K extends DrawableStyle["type"]> = Extract<DrawableStyle, { type: K }>;
 

@@ -286,7 +286,7 @@ converted.
 
 **Create calendar decoration** on a routine's row opens a new [decoration](/decorations) already
 filled in and named after the routine. A **Check** puts a small circle on each period it is done, and
-a **Number** on each period it is recorded. A **Rating** colors the background of each period it is
+a **Number** [writes its value](/decorations#text) on each period it is recorded. A **Rating** colors the background of each period it is
 recorded, [from the lowest point's color to the highest's](/decorations#ramp). A **Number** with an **At least** goal can be
 [colored by how far it got](/decorations#ramp) too, if you change the color. Change what you like and choose **Create**;
 closing the dialog adds nothing. The decoration is an ordinary one, listed under **Journal
@@ -323,6 +323,8 @@ If one of the journal's decorations uses the routine, a dialog first says what h
   when any condition is fulfilled only loses that condition.
 - A style [colored by it](/decorations#ramp) goes too, and a decoration left with no style is removed.
   A border colored per side loses only the sides the routine colored.
+- A [text](/decorations#text) showing its value goes as well. A text that only takes its color from the
+  routine stays, in the default color.
 
 When no decoration uses the routine, it is deleted at once.
 

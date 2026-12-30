@@ -1,11 +1,13 @@
 import userEvent from "@testing-library/user-event";
-import { render, screen } from "@testing-library/vue";
+import { render, screen, within } from "@testing-library/vue";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { initLocale } from "@/i18n";
+import { buildNumber } from "@/journals/routines/testing";
 
+import { previewStyle } from "../ramp";
 import { PLACEMENTS, type CellMark, type Placement } from "../resolve-cell";
-import { buildStyle } from "../testing";
+import { buildStyle, buildText } from "../testing";
 
 import CellMarks from "./CellMarks.vue";
 
@@ -21,6 +23,10 @@ function slots(count: number): Record<Placement, readonly CellMark[]> {
 }
 
 beforeAll(() => initLocale("en"));
+
+const text = (overrides: Parameters<typeof buildText>[0] = {}) =>
+  previewStyle(buildText(overrides), () => buildNumber()) as CellMark;
+const row = (container: Element, place: Placement) => container.querySelector(`.place-${place}`)?.parentElement;
 
 describe("CellMarks", () => {
   it("draws no badge when a slot holds exactly the limit", () => {
@@ -101,5 +107,33 @@ describe("CellMarks", () => {
     render(CellMarks, { props: { marks: slots(5), limit: 3 } });
 
     expect(screen.getByTestId("mark-overflow").getAttribute("aria-hidden")).toBe("true");
+  });
+
+  describe("with a text", () => {
+    it("counts it toward the limit", async () => {
+      const marks = { ...slots(0), right_top: [text({ narrow: { type: "hidden" } }), shape(), shape(), shape()] };
+      render(CellMarks, { props: { marks, limit: 3 } });
+
+      await userEvent.hover(screen.getByTestId("mark-overflow"));
+
+      expect(screen.getByTestId("mark-overflow").textContent).toContain("+2");
+      expect(within(screen.getByTestId("mark-overflow-popover")).getByText("12 glasses")).toBeTruthy();
+    });
+
+    it.each([
+      ["one", { right_bottom: [text()] }],
+      ["sides", { left_bottom: [shape()], right_bottom: [text()] }],
+      ["centered", { center_bottom: [text()], right_bottom: [shape()] }],
+    ] as const)("lays its row out for %s", (flow, filled) => {
+      const { container } = render(CellMarks, { props: { marks: { ...slots(0), ...filled }, limit: 3 } });
+      expect(row(container, "right_bottom")?.dataset.flow ?? "").toBe(flow);
+    });
+
+    it("leaves a row without one, and the middle row, as they were", () => {
+      const marks = { ...slots(1), left_middle: [text()], center_bottom: [text()] };
+      const { container } = render(CellMarks, { props: { marks, limit: 3 } });
+      expect(row(container, "right_top")?.dataset.flow).toBeUndefined();
+      expect(row(container, "left_middle")?.dataset.flow).toBeUndefined();
+    });
   });
 });

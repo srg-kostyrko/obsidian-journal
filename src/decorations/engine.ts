@@ -11,7 +11,7 @@ import type { JournalConfig, JournalWrite } from "@/journals/config";
 import { LinkReferenceIndex } from "@/journals/link-references";
 import type { CadenceVerdict } from "@/journals/routines/cadence";
 import { RoutineCadenceService } from "@/journals/routines/cadence-service";
-import { classifyRoutineValue } from "@/journals/routines/classify";
+import { classifyRoutineValue, type RecordableValue } from "@/journals/routines/classify";
 import type { Routine } from "@/journals/routines/config";
 import { answerTaskQuestion, TaskIndex, TaskVisibility } from "@/tasks";
 import type { TaskQuestionDependencies } from "@/tasks";
@@ -31,6 +31,7 @@ import {
 import { drawStyle, rampColorAt, rampScaleOf } from "./ramp";
 import { checkRoutine } from "./routine-condition";
 import { goalMatches, goalPeriods, isGoalCondition } from "./routine-goal";
+import { drawText } from "./text-pattern";
 
 import type {
   CalendarDecoration,
@@ -119,6 +120,23 @@ export function hasOffsetCondition(decoration: JournalDecoration): boolean {
 // daily decoration onto the colliding week cell and vice versa.
 export function cellKey(kind: PeriodKind, anchor: AnchorString): string {
   return `${kind}:${anchor}`;
+}
+
+/** Hands a routine of the journal and its value on the period's note to `use`, or gives null without one. */
+type RecordedOn = <T>(routineId: string, use: (routine: Routine, value: RecordableValue) => T | null) => T | null;
+
+function rampColorFrom(ramp: RampColor): (routine: Routine, value: RecordableValue) => ColorSettings | null {
+  return (routine, value) => {
+    const scale = rampScaleOf(routine);
+    return scale === undefined || typeof value !== "number" ? null : rampColorAt(ramp, scale, value);
+  };
+}
+
+// The value in full stands in for the plain name, so a cell never lists both.
+function textLabels(styles: readonly DrawableStyle[], name: string | undefined): readonly string[] | undefined {
+  const text = styles.find((style) => style.type === "text");
+  if (text === undefined) return undefined;
+  return [m.decoration_text_entry({ name: name ?? text.entry.name, value: text.entry.value })];
 }
 
 export class DecorationEngine {
@@ -386,10 +404,17 @@ export class DecorationEngine {
     const push = (
       period: Period,
       binding: DecorationBinding,
-      colorOf: (ramp: RampColor) => ColorSettings | null,
-      labels?: readonly string[],
+      recorded: RecordedOn | null,
+      goalLabels?: readonly string[],
     ): void => {
-      const styles = binding.decoration.styles.flatMap((style) => drawStyle(style, colorOf) ?? []);
+      const styles = binding.decoration.styles.flatMap(
+        (style) =>
+          drawStyle(
+            style,
+            (ramp) => recorded?.(ramp.routineId, rampColorFrom(ramp)) ?? null,
+            (text) => recorded?.(text.routineId, (routine, value) => drawText(text, routine, value)) ?? null,
+          ) ?? [],
+      );
       // A decoration that matches but contributes nothing should not make its cell read as
       // decorated, so a match with nothing to draw produces no entry rather than an empty bucket.
       if (styles.length === 0) return;
@@ -401,6 +426,7 @@ export class DecorationEngine {
       }
       const source = sourceOf(binding);
       const name = decorationName(binding.decoration);
+      const labels = goalLabels ?? textLabels(styles, name);
       for (const style of styles) bucket.push({ source, style, name, ...(labels !== undefined && { labels }) });
     };
 
@@ -419,7 +445,7 @@ export class DecorationEngine {
           // "day"-kind periods, so surfaces that render them simply do not opt in.
           if (period.kind !== "day") continue;
           if (!this.#matchesCalendar(binding.decoration, period)) continue;
-          push(period, binding, () => null);
+          push(period, binding, null);
         }
         continue;
       }
@@ -430,7 +456,7 @@ export class DecorationEngine {
           const labels = this.#goalLabels(binding, period, config, (routine) =>
             verdictFor(binding.journalName, period, routine),
           );
-          if (labels !== null) push(period, binding, () => null, labels);
+          if (labels !== null) push(period, binding, null, labels);
         }
         if (!periodMatchesWrite(period.kind, config.write.type)) continue;
         const canonical = canonicalAnchor(binding.journalName, period);
@@ -451,15 +477,12 @@ export class DecorationEngine {
           (scope) => scopeFor(binding.journalName, canonical, scope),
         );
         if (!matched) continue;
-        push(period, binding, (ramp) => {
-          const routine = config.routines.find((candidate) => candidate.id === ramp.routineId);
-          const scale = routine === undefined ? undefined : rampScaleOf(routine);
-          if (routine === undefined || scale === undefined) return null;
+        push(period, binding, (routineId, use) => {
+          const routine = config.routines.find((candidate) => candidate.id === routineId);
           const note = metadataFor(binding.journalName, canonical).getOrUndefined();
-          if (note === undefined) return null;
+          if (routine === undefined || note === undefined) return null;
           const recorded = classifyRoutineValue(routine, note.properties);
-          if (recorded.kind !== "recorded" || typeof recorded.value !== "number") return null;
-          return rampColorAt(ramp, scale, recorded.value);
+          return recorded.kind === "recorded" ? use(routine, recorded.value) : null;
         });
       }
     }

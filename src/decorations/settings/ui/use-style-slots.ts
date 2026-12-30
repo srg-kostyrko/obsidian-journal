@@ -1,7 +1,7 @@
 import { useFieldArray } from "vee-validate";
 import { computed, type ComputedRef } from "vue";
 
-import { defaultStyle } from "../../defaults";
+import { defaultStyle, type PlainStyleType } from "../../defaults";
 import { occupiedSlots, slotIndex, type StyleFor, type StyleSlotKey } from "../../style-slots";
 
 import type { JournalDecorationStyle } from "../../config";
@@ -9,7 +9,7 @@ import type { JournalDecorationStyle } from "../../config";
 export interface StyleSlots {
   get: <K extends StyleSlotKey>(type: K) => StyleFor<K> | undefined;
   put: <K extends StyleSlotKey>(type: K, style: StyleFor<K>) => void;
-  add: <K extends StyleSlotKey>(type: K) => StyleFor<K>;
+  add: <K extends PlainStyleType>(type: K) => StyleFor<K>;
   remove: (type: StyleSlotKey) => void;
   occupied: ComputedRef<ReadonlySet<StyleSlotKey>>;
 }
@@ -31,8 +31,8 @@ export function useStyleSlots(name: string, current: () => readonly JournalDecor
     else array.update(index, style);
   }
 
-  function add<K extends StyleSlotKey>(type: K): StyleFor<K> {
-    const style = defaultStyle(type);
+  function add<K extends PlainStyleType>(type: K): StyleFor<K> {
+    const style: StyleFor<K> = defaultStyle(type);
     put(type, style);
     return style;
   }

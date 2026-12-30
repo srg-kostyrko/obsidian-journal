@@ -314,6 +314,7 @@
         "type=color": "Cliquez sur le nombre pour définir une couleur de texte.",
         "type=border": "Cliquez sur le contour pour ajouter une bordure.",
         "type=shape": "Cliquez sur une position pour ajouter une forme.",
+        "type=text": "Cliquez sur une position pour ajouter du texte.",
         "type=icon": "Cliquez sur une position pour ajouter une icône.",
         "type=corner": "Cliquez sur un coin pour ajouter un triangle."
       }
@@ -362,6 +363,8 @@
         "type=border,state=occupied": "Bordure, utilisée",
         "type=shape,state=empty": "Forme",
         "type=shape,state=occupied": "Forme, utilisée",
+        "type=text,state=empty": "Texte",
+        "type=text,state=occupied": "Texte, utilisé",
         "type=icon,state=empty": "Icône",
         "type=icon,state=occupied": "Icône, utilisée",
         "type=corner,state=empty": "Coin",
@@ -1378,6 +1381,26 @@
   "decoration_mark_limit_unlimited": "Illimité",
   "decoration_cell_label": "{date} · {names}",
   "decoration_goal_count": "{name} ({done} sur {target})",
+  "decoration_text_entry": "{name} : {value}",
+  "decoration_text_pattern_label": "Texte",
+  "decoration_text_pattern_empty": "Saisissez le texte à afficher.",
+  "decoration_text_pattern_unknown": "{variable} n’est pas une variable utilisable dans ce texte.",
+  "decoration_text_pattern_unfilled": "Cette routine laisse {variables} sans contenu.",
+  "decoration_text_sample": "Affiche : {text}",
+  "decoration_text_sample_nothing": "N’affiche rien.",
+  "decoration_text_narrow_label": "Dans les calendriers étroits",
+  "decoration_text_narrow_option": [
+    {
+      "declarations": ["input option"],
+      "selectors": ["option"],
+      "match": {
+        "option=same": "Même texte",
+        "option=pattern": "Texte différent",
+        "option=hidden": "Masqué"
+      }
+    }
+  ],
+  "decoration_text_narrow_pattern_label": "Texte dans les calendriers étroits",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "Ajouter une condition",
   "decoration_modal_add_style": "Ajouter un style",
@@ -1465,6 +1488,7 @@
       "selectors": ["kind"],
       "match": {
         "kind=icon": "La taille de l’icône est relative à la taille de la police : 1 signifie que l’icône a la même taille qu’une lettre.",
+        "kind=text": "La taille du texte est relative à la taille de la police : 1 signifie la même taille que la date.",
         "kind=shape": "La taille de la forme est relative à la taille de la police : 1 signifie que la forme a la même taille qu’une lettre."
       }
     }
@@ -1480,6 +1504,7 @@
         "type=color": "Couleur",
         "type=shape": "Forme",
         "type=corner": "Coin",
+        "type=text": "Texte",
         "type=icon": "Icône",
         "type=border": "Bordure"
       }

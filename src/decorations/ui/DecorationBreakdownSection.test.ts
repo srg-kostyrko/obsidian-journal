@@ -8,15 +8,16 @@ import { m } from "@/i18n";
 import type { TypeId } from "@/journals";
 import type { JournalConfig } from "@/journals/config";
 import { journalsCoreModule } from "@/journals/module";
-import { buildRating } from "@/journals/routines/testing";
+import { buildNumber, buildRating } from "@/journals/routines/testing";
 import { buildNoteletType, fixedJournal } from "@/journals/testing";
 import { shelvesCoreModule } from "@/shelves/module";
 import { testContainer, type TestHarness } from "@/testing";
 
 import { attributeCell } from "../attribute-cell";
 import { decorationsModule } from "../module";
+import { previewStyle } from "../ramp";
 import { decorationsSettingsCoreModule } from "../settings/module";
-import { buildCalendarDecoration, buildCondition, buildDecoration, buildStyle } from "../testing";
+import { buildCalendarDecoration, buildCondition, buildDecoration, buildStyle, buildText } from "../testing";
 
 import DecorationBreakdownSection from "./DecorationBreakdownSection.vue";
 
@@ -176,6 +177,22 @@ describe("DecorationBreakdownSection", () => {
     expect(screen.getByText(m.decoration_condition_has_note_describe())).toBeTruthy();
     expect(screen.getByText(ANY_DATE_TEXT)).toBeTruthy();
     expect(screen.queryByText(m.decoration_breakdown_overridden_heading())).toBeNull();
+  });
+
+  it("says in full what a text mark stands for", async () => {
+    const text = buildText({ pattern: "{{value}}" });
+    await mountSection({
+      journalDecorations: [buildDecoration({ conditions: [buildCondition("has-note")], styles: [text] })],
+      contributions: [
+        {
+          source: { owner: { kind: "journal", journalName: "daily" }, index: 0 },
+          style: previewStyle(text, () => buildNumber()),
+        },
+      ],
+    });
+
+    const group = screen.getByRole("group", { name: m.decoration_breakdown_slot({ slot: "center_bottom" }) });
+    expect(within(group).getByText(m.decoration_text_entry({ name: "Water", value: "12 glasses" }))).toBeTruthy();
   });
 
   it("keeps its accessible name intact for a journal name containing a space", async () => {
