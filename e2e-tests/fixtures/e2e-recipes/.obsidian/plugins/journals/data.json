@@ -1,0 +1,233 @@
+{
+  "version": 10,
+  "logging": {
+    "level": "debug"
+  },
+  "calendar": {
+    "mode": "custom",
+    "dow": 1,
+    "doy": 4,
+    "global": false
+  },
+  "journals": {
+    "Daily": {
+      "name": "Daily",
+      "write": {
+        "type": "day"
+      },
+      "folder": "Daily",
+      "timeline": {
+        "start": "",
+        "end": {
+          "kind": "never"
+        }
+      },
+      "dateFormat": "YYYY-MM-DD",
+      "nameTemplate": "{{date}}",
+      "templates": ["Templates/Daily.md"],
+      "frontmatter": {
+        "dateField": "journal-date",
+        "startDateField": "journal-start-date",
+        "endDateField": "journal-end-date",
+        "noteletField": "journal-notelet",
+        "addStartDate": false,
+        "addEndDate": false
+      },
+      "numbering": {
+        "enabled": false,
+        "anchorDate": "",
+        "allowBefore": false,
+        "sources": []
+      },
+      "routines": [
+        {
+          "id": "mood-id",
+          "name": "Mood",
+          "frontmatterKey": "mood",
+          "kind": "rating",
+          "start": 1,
+          "end": 5,
+          "labels": {}
+        },
+        {
+          "id": "sleep-id",
+          "name": "Sleep",
+          "frontmatterKey": "sleep-hours",
+          "kind": "number",
+          "unit": "h"
+        },
+        {
+          "id": "running-id",
+          "name": "Running",
+          "frontmatterKey": "running",
+          "kind": "number",
+          "unit": "km"
+        },
+        {
+          "id": "gym-id",
+          "name": "Gym",
+          "frontmatterKey": "gym",
+          "kind": "check"
+        }
+      ]
+    },
+    "Weekly": {
+      "name": "Weekly",
+      "write": {
+        "type": "week"
+      },
+      "folder": "Weekly",
+      "timeline": {
+        "start": "",
+        "end": {
+          "kind": "never"
+        }
+      },
+      "dateFormat": "YYYY-MM-DD",
+      "nameTemplate": "{{date:GGGG-[W]WW}}",
+      "templates": ["Templates/Weekly.md"],
+      "frontmatter": {
+        "dateField": "journal-date",
+        "startDateField": "journal-start-date",
+        "endDateField": "journal-end-date",
+        "noteletField": "journal-notelet",
+        "addStartDate": false,
+        "addEndDate": false
+      },
+      "numbering": {
+        "enabled": false,
+        "anchorDate": "",
+        "allowBefore": false,
+        "sources": []
+      },
+      "routines": []
+    },
+    "Monthly": {
+      "name": "Monthly",
+      "write": {
+        "type": "month"
+      },
+      "folder": "Monthly",
+      "timeline": {
+        "start": "",
+        "end": {
+          "kind": "never"
+        }
+      },
+      "dateFormat": "YYYY-MM-DD",
+      "nameTemplate": "{{date:YYYY-MM}}",
+      "templates": ["Templates/Monthly.md"],
+      "frontmatter": {
+        "dateField": "journal-date",
+        "startDateField": "journal-start-date",
+        "endDateField": "journal-end-date",
+        "noteletField": "journal-notelet",
+        "addStartDate": false,
+        "addEndDate": false
+      },
+      "numbering": {
+        "enabled": false,
+        "anchorDate": "",
+        "allowBefore": false,
+        "sources": []
+      },
+      "routines": []
+    },
+    "Yearly": {
+      "name": "Yearly",
+      "write": {
+        "type": "year"
+      },
+      "folder": "Yearly",
+      "timeline": {
+        "start": "",
+        "end": {
+          "kind": "never"
+        }
+      },
+      "dateFormat": "YYYY-MM-DD",
+      "nameTemplate": "{{date:YYYY}}",
+      "templates": ["Templates/Yearly.md"],
+      "frontmatter": {
+        "dateField": "journal-date",
+        "startDateField": "journal-start-date",
+        "endDateField": "journal-end-date",
+        "noteletField": "journal-notelet",
+        "addStartDate": false,
+        "addEndDate": false
+      },
+      "numbering": {
+        "enabled": false,
+        "anchorDate": "",
+        "allowBefore": false,
+        "sources": []
+      },
+      "routines": []
+    },
+    "Quarterly": {
+      "name": "Quarterly",
+      "write": {
+        "type": "quarter"
+      },
+      "folder": "Quarterly",
+      "timeline": {
+        "start": "",
+        "end": {
+          "kind": "never"
+        }
+      },
+      "dateFormat": "YYYY-MM-DD",
+      "nameTemplate": "{{date:YYYY-[Q]Q}}",
+      "templates": ["Templates/Quarterly.md"],
+      "frontmatter": {
+        "dateField": "journal-date",
+        "startDateField": "journal-start-date",
+        "endDateField": "journal-end-date",
+        "noteletField": "journal-notelet",
+        "addStartDate": false,
+        "addEndDate": false
+      },
+      "numbering": {
+        "enabled": false,
+        "anchorDate": "",
+        "allowBefore": false,
+        "sources": []
+      },
+      "routines": []
+    },
+    "Sprints": {
+      "name": "Sprints",
+      "write": {
+        "type": "custom",
+        "every": "week",
+        "duration": 2,
+        "anchorDate": "2024-07-01"
+      },
+      "folder": "Sprints",
+      "timeline": {
+        "start": "",
+        "end": {
+          "kind": "never"
+        }
+      },
+      "dateFormat": "YYYY-MM-DD",
+      "nameTemplate": "{{start_date}}",
+      "templates": ["Templates/Sprints.md"],
+      "frontmatter": {
+        "dateField": "journal-date",
+        "startDateField": "journal-start-date",
+        "endDateField": "journal-end-date",
+        "noteletField": "journal-notelet",
+        "addStartDate": false,
+        "addEndDate": false
+      },
+      "numbering": {
+        "enabled": false,
+        "anchorDate": "",
+        "allowBefore": false,
+        "sources": []
+      },
+      "routines": []
+    }
+  }
+}

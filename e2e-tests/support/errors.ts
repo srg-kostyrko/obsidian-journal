@@ -125,3 +125,10 @@ export class PointerBlockedError extends Error {
     this.name = "PointerBlockedError";
   }
 }
+
+export class ManualRecipeMissingError extends Error {
+  constructor(heading: string, matches: number) {
+    super(`expected one template under "${heading}" in the manual, found ${matches}`);
+    this.name = "ManualRecipeMissingError";
+  }
+}

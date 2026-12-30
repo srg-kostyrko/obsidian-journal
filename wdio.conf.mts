@@ -466,6 +466,7 @@ export const config: WebdriverIO.Config = {
         // (measured), and its spec fails outright if getPlugin() ever comes back null.
         // TaskNotes 4.13.9 likewise declares 1.12.2 and loads on 1.8.7 (measured); its spec asserts
         // getPlugin() first for the same reason.
+        // Dataview 0.5.68 is the community-store version; the manual's recipes run against it.
         plugins: [
           "./build",
           { id: "templater-obsidian", version: "2.18.0", enabled: false },
@@ -473,6 +474,7 @@ export const config: WebdriverIO.Config = {
           { id: "calendar", version: "1.5.10", enabled: false },
           { id: "obsidian-local-rest-api", version: "5.1.0", enabled: false },
           { id: "tasknotes", version: "4.13.9", enabled: false },
+          { id: "dataview", version: "0.5.68", enabled: false },
         ],
         vault: "./e2e-tests/fixtures/e2e-empty",
       },

@@ -6,6 +6,7 @@
   "include": [
     "wdio.conf.mts",
     "e2e-tests/**/*.ts",
+    "scripts/docs-markdown.mjs",
     "src/i18n/paraglide/**/*.js",
     "src/notes-calendar/appearance/appearance-catalog.ts",
     "src/notes-calendar/appearance/gate-snippet.ts",

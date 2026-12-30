@@ -38,6 +38,12 @@ export function markdownFiles(dir) {
 /**
  * Classifies every line of a page as `{ lineno, line, fenced, inVPre, vPreMarker }`, a trailing
  * `\r` already stripped; `unclosedVPre` is set when a v-pre container never closes.
+ *
+ * @param {string} text
+ * @returns {{
+ *   lines: { lineno: number, line: string, fenced: boolean, inVPre: boolean, vPreMarker: boolean }[],
+ *   unclosedVPre: boolean,
+ * }}
  */
 export function scanMarkdown(text) {
   const lines = [];
@@ -133,6 +139,10 @@ export function isDarkOnlyImage(line) {
   return /^\s*!\[[^\]]*\]\([^)]*\)\{\.dark-only\}\s*$/.test(line);
 }
 
+/**
+ * @param {string} line
+ * @returns {string}
+ */
 export function stripHeadingId(line) {
   return line.replace(/^(#{1,6}\s.*?)\s+\{#[\w-]+\}\s*$/, "$1");
 }
