@@ -10,16 +10,43 @@ const READING_VIEW = `${VISIBLE_LEAF} .markdown-reading-view`;
 
 // The recipes are read off docs/user/recipes.md rather than copied here, so the text a reader copies
 // is the text that ran. Each test uses its own period, so entries never leak between them.
+const seeded = new Set<string>();
+
+async function seedEntry(path: string, content: string): Promise<void> {
+  await seedNote(path, content);
+  seeded.add(path);
+}
+
+// A note that must stay out of a result proves nothing until Dataview knows it exists.
+function waitForIndexed(): Promise<void> {
+  return waitForState(
+    () =>
+      browser.executeObsidian(
+        ({ app }, paths) => {
+          const { plugins } = app as unknown as {
+            plugins: { getPlugin(id: string): { api: { page(path: string): unknown } } | null };
+          };
+          const api = plugins.getPlugin("dataview")?.api;
+          return paths.filter((path) => !api?.page(path));
+        },
+        [...seeded],
+      ),
+    (missing) => missing.length === 0,
+    "Dataview never indexed every seeded note",
+  );
+}
+
 async function createFrom(template: string, journal: string, date: string, note: string): Promise<void> {
   await seedNote(`Templates/${journal}.md`, template);
   await openViaUri({ journal, date });
   await waitForJournalFrontmatter(note, { journal, date });
+  await waitForIndexed();
   await closeAllLeaves();
   await openInReadingMode(note);
 }
 
 function seedDay(date: string, body: string): Promise<void> {
-  return seedNote(`Daily/${date}.md`, hostNote("Daily", date, body));
+  return seedEntry(`Daily/${date}.md`, hostNote("Daily", date, body));
 }
 
 function renderedRows(): Promise<string[][]> {
@@ -109,7 +136,33 @@ describe("manual recipes", () => {
     expect(loaded).toBe(true);
   });
 
+  describe("Writing it down", () => {
+    it("gives the daily note lines a weekly query finds once they are filled in", async () => {
+      await createFrom(recipe("Writing it down"), "Daily", "2025-06-02", "Daily/2025-06-02.md");
+      const note = "Daily/2025-06-02.md";
+      await seedEntry(note, ((await contentOf(note)) ?? "").replace("gratitude::", "gratitude:: warm bread"));
+
+      await createFrom(recipe("The week's gratitude"), "Weekly", "2025-06-02", "Weekly/2025-W23.md");
+
+      await expectRows([["2025-06-02", "warm bread"]]);
+    });
+  });
+
   describe("The week's gratitude", () => {
+    it("covers a whole month from a monthly template", async () => {
+      await seedDay("2025-04-30", "gratitude:: before");
+      await seedDay("2025-05-01", "gratitude:: first");
+      await seedDay("2025-05-31", "gratitude:: last");
+      await seedDay("2025-06-01", "gratitude:: after");
+
+      await createFrom(recipe("The week's gratitude"), "Monthly", "2025-05-01", "Monthly/2025-05.md");
+
+      await expectRows([
+        ["2025-05-01", "first"],
+        ["2025-05-31", "last"],
+      ]);
+    });
+
     it("lists the entries of the note's own week and no others", async () => {
       await seedDay("2026-09-13", "gratitude:: before");
       await seedDay("2026-09-14", "gratitude:: first");
@@ -138,7 +191,7 @@ describe("manual recipes", () => {
 
     it("counts a notelet's entries until the query leaves notelets out", async () => {
       await seedDay("2026-07-06", "gratitude:: from the day");
-      await seedNote(
+      await seedEntry(
         "Daily/Standup.md",
         "---\njournal: Daily\njournal-date: 2026-07-07\njournal-notelet: Meeting\n---\ngratitude:: from a notelet\n",
       );
@@ -165,20 +218,42 @@ describe("manual recipes", () => {
 
   describe("Average mood", () => {
     it("averages the recorded numbers and skips days without one", async () => {
-      await seedNote("Daily/2026-06-01.md", "---\njournal: Daily\njournal-date: 2026-06-01\nmood: 2\n---\n");
-      await seedNote("Daily/2026-06-02.md", "---\njournal: Daily\njournal-date: 2026-06-02\nmood: 5\n---\n");
-      await seedNote("Daily/2026-06-03.md", "---\njournal: Daily\njournal-date: 2026-06-03\nmood: great\n---\n");
+      await seedEntry("Daily/2026-06-01.md", "---\njournal: Daily\njournal-date: 2026-06-01\nmood: 2\n---\n");
+      await seedEntry("Daily/2026-06-02.md", "---\njournal: Daily\njournal-date: 2026-06-02\nmood: 5\n---\n");
+      await seedEntry("Daily/2026-06-03.md", "---\njournal: Daily\njournal-date: 2026-06-03\nmood: great\n---\n");
       await seedDay("2026-06-04", "No mood today.");
 
       await createFrom(recipe("Average mood"), "Weekly", "2026-06-01", "Weekly/2026-W23.md");
 
       await expectRows([["3.5", "2"]]);
     });
+
+    it("counts days, not the notelets kept on them", async () => {
+      await seedEntry("Daily/2025-08-04.md", "---\njournal: Daily\njournal-date: 2025-08-04\nmood: 4\n---\n");
+      await seedEntry(
+        "Daily/Check-in.md",
+        "---\njournal: Daily\njournal-date: 2025-08-04\njournal-notelet: Meeting\nmood: 1\n---\n",
+      );
+
+      await createFrom(recipe("Average mood"), "Weekly", "2025-08-04", "Weekly/2025-W32.md");
+
+      await expectRows([["4", "1"]]);
+    });
   });
 
   describe("This week's intention", () => {
+    it("reads the weekly note even when a folder has the same name", async () => {
+      await seedEntry("Weekly/2025-W28.md", hostNote("Weekly", "2025-07-07", "intention:: Plant the beans"));
+      await seedEntry("Weekly/2025-W28/Aside.md", "intention:: something else\n");
+
+      await createFrom(recipe("This week's intention"), "Daily", "2025-07-08", "Daily/2025-07-08.md");
+
+      await waitForText("Plant the beans");
+      expect(await readingText()).not.toContain("something else");
+    });
+
     it("shows the weekly note's intention in the daily note", async () => {
-      await seedNote("Weekly/2026-W19.md", hostNote("Weekly", "2026-05-04", "intention:: Finish the draft"));
+      await seedEntry("Weekly/2026-W19.md", hostNote("Weekly", "2026-05-04", "intention:: Finish the draft"));
 
       await createFrom(recipe("This week's intention"), "Daily", "2026-05-06", "Daily/2026-05-06.md");
 
@@ -190,7 +265,7 @@ describe("manual recipes", () => {
       await $(`${READING_VIEW} .block-language-dataview > *`).waitForExist({ timeoutMsg: "Dataview never rendered" });
       expect(await errorCount()).toBe(0);
 
-      await seedNote("Weekly/2026-W16.md", hostNote("Weekly", "2026-04-13", "intention:: Rest more"));
+      await seedEntry("Weekly/2026-W16.md", hostNote("Weekly", "2026-04-13", "intention:: Rest more"));
 
       await waitForText("Rest more");
     });
@@ -201,6 +276,8 @@ describe("manual recipes", () => {
       for (const date of ["2024-03-10", "2025-03-10", "2025-03-11", "2027-03-10"]) {
         await seedDay(date, `oneline:: about ${date}`);
       }
+      await seedDay("2023-03-10", "A day without a line.");
+      await seedDay("2022-03-10", "oneline::");
 
       await createFrom(recipe("This day in earlier years"), "Daily", "2026-03-10", "Daily/2026-03-10.md");
 
@@ -215,7 +292,7 @@ describe("manual recipes", () => {
     // Every other test's gratitude is in the vault too, so the pick is narrowed to one entry by
     // pointing the recipe at a journal name only this note carries.
     it("shows an entry with a link to its note", async () => {
-      await seedNote("Jar.md", "---\njournal: Jar\njournal-date: 2020-01-01\n---\ngratitude:: a long walk\n");
+      await seedEntry("Jar.md", "---\njournal: Jar\njournal-date: 2020-01-01\n---\ngratitude:: a long walk\n");
 
       await createFrom(
         recipe("A random past gratitude").replace('"Daily"', '"Jar"'),
@@ -226,6 +303,19 @@ describe("manual recipes", () => {
 
       await waitForText("a long walk");
       await expect($(`${READING_VIEW} .block-language-dataviewjs a.internal-link`)).toHaveText("Jar");
+    });
+
+    it("shows an entry that is a date the way Dataview shows dates", async () => {
+      await seedEntry("Dates.md", "---\njournal: Dates\njournal-date: 2020-01-02\n---\ngratitude:: 2019-05-04\n");
+
+      await createFrom(
+        recipe("A random past gratitude").replace('"Daily"', '"Dates"'),
+        "Monthly",
+        "2025-12-01",
+        "Monthly/2025-12.md",
+      );
+
+      await waitForText("May 04, 2019");
     });
 
     it("says so when there is nothing yet", async () => {
@@ -259,7 +349,7 @@ describe("manual recipes", () => {
     });
 
     it("Weekly review shows the week's mood and highlights", async () => {
-      await seedNote(
+      await seedEntry(
         "Daily/2025-10-06.md",
         "---\njournal: Daily\njournal-date: 2025-10-06\nmood: 4\n---\nhighlight:: the lake\n",
       );
@@ -283,7 +373,11 @@ describe("manual recipes", () => {
 
       await createFrom(recipe("Yearly review"), "Yearly", "2023-01-01", "Yearly/2023.md");
 
-      await waitForState(renderedLists, (rows) => rows.length === 2, "the year's months never rendered");
+      await waitForState(
+        renderedLists,
+        (rows) => rows.length === 2 && rows.flat().includes("snow"),
+        "the year's months never rendered",
+      );
       expect(await renderedLists()).toEqual([
         ["2023-01", "new start", "snow"],
         ["2023-12", "fireworks"],

@@ -25,8 +25,8 @@ oneline::
 ```
 
 Write the text after the colons. For a second entry, repeat the line, name included. Dataview calls
-these inline fields. It cannot look inside plain bullets under a heading, so text without a name in
-front stays out of every query below.
+these inline fields. The queries below look for the names, so plain bullets under a heading stay out of
+them.
 
 Daily gratitude can turn into a chore. If it does, put the line in the weekly template instead and
 change `Daily` to `Weekly` in the queries.
@@ -39,18 +39,23 @@ These queries need the Dataview plugin. The dates in them are [variables](/refer
 in when the note is created, so each weekly note asks about its own week and not about the last seven
 days. Three things follow:
 
-- A note you already have does not get the query from its template. Paste the query into it and write the
-  dates yourself, as in `date(2026-09-14)`.
-- With Obsidian in Arabic, Bengali, Persian, Khmer, Nepali or Tamil, dates are filled in with that
-  language's digits, which Dataview cannot read, so the queries that use a date do not work there.
+- A note you already have does not get the query from its template. Paste the query into it and replace
+  each variable with what it stands for: `date(2026-09-14)` for a date, `"09-14"` for the month and day,
+  and the weekly note's path, such as `"Weekly/2026-W38.md"`, for the intention.
+- With Obsidian in Arabic, Bengali, Persian, Khmer, Nepali or Tamil, dates can be filled in with that
+  language's digits, which Dataview cannot read, so the queries that use a date find nothing. In
+  Obsidian 1.16 and later, set **Digits** in Obsidian's **General** settings to `0123456789` before
+  creating the note. Earlier versions have no such setting.
 - In a custom interval journal, a query keeps the end date it was created with, even if you move the
   interval's end later.
 
 The queries for a week work unchanged in a monthly, quarterly or yearly template. If you renamed the
 journal's [date property](/journals#frontmatter), use your name in place of `journal-date`.
 
-[Notelets](/notelets) carry their journal's name and date too, so their entries count. To leave them out,
-add `AND !journal-notelet` after `journal = "Daily"`.
+[Notelets](/notelets) carry their journal's name and date too, so what you write in them is found as well,
+except for the mood, which is about the day. To leave notelets out of another query, add
+`AND !journal-notelet` after `journal = "Daily"`; in the random pick, add `&& !page["journal-notelet"]`
+after `"Daily"`. If you renamed the [notelet type property](/journals#frontmatter), use your name.
 
 ### The week's gratitude
 
@@ -72,12 +77,13 @@ SORT journal-date ASC
 ### Average mood
 
 The average of a [rating or number routine](/routines) stored under `mood`, and how many days it covers.
-Days with nothing recorded are left out rather than counted as zero. In the weekly template:
+Days with nothing recorded, or with something other than a number, are left out rather than counted as
+zero. In the weekly template:
 
 ````markdown
 ```dataview
 TABLE WITHOUT ID round(average(rows.mood), 1) AS "Average mood", length(rows) AS "Days"
-WHERE journal = "Daily"
+WHERE journal = "Daily" AND !journal-notelet
   AND journal-date >= date({{start_date:YYYY-MM-DD}})
   AND journal-date <= date({{end_date:YYYY-MM-DD}})
   AND typeof(mood) = "number"
@@ -93,12 +99,12 @@ the weekly note has one. In the daily template:
 ````markdown
 ```dataview
 LIST WITHOUT ID intention
-FROM "{{journal_link(Weekly)}}"
+FROM "{{journal_link(Weekly)}}.md"
 WHERE intention
 ```
 ````
 
-For the month's intention, use `{{journal_link(Monthly)}}`.
+For the month's intention, use `{{journal_link(Monthly)}}` instead, and keep the `.md`.
 
 ### This day in earlier years
 
@@ -110,6 +116,7 @@ TABLE WITHOUT ID file.link AS "Day", oneline AS "One line"
 WHERE journal = "Daily"
   AND dateformat(journal-date, "MM-dd") = "{{date:MM-DD}}"
   AND journal-date < date({{date:YYYY-MM-DD}})
+  AND oneline
 SORT journal-date DESC
 ```
 ````
@@ -127,7 +134,8 @@ const entries = dv
   .flatMap((page) => dv.array(page.gratitude).map((text) => ({ text, link: page.file.link })))
   .where((entry) => entry.text);
 const pick = entries[Math.floor(Math.random() * entries.length)];
-dv.paragraph(pick ? `${pick.text} (${pick.link})` : "Nothing yet.");
+dv.paragraph(pick ? pick.text : "Nothing yet.");
+if (pick) dv.paragraph(pick.link);
 ```
 ````
 
@@ -137,8 +145,9 @@ Starting points to cut down. A short template you fill in beats a long one you s
 
 ### Daily shutdown
 
-Close the day: see what is still open, decide about it, and name where tomorrow starts. The block lists
-the note's own unfinished [tasks](/tasks#listing-tasks-in-a-note). In the daily template:
+Close the day: see what is still open, decide about it, and name where tomorrow starts. The block
+[lists the day's unfinished tasks](/tasks#listing-tasks-in-a-note): those in the note and its notelets,
+and those dated that day elsewhere. In the daily template:
 
 ````markdown
 ## Shutdown
@@ -152,10 +161,10 @@ status: open
 tomorrow::
 ````
 
-What you leave open can [roll into tomorrow's note](/tasks#rolling-tasks-forward) by command or by
+What you leave open in the note itself can [roll into tomorrow's note](/tasks#rolling-tasks-forward) by command or by
 itself. Keep the steps of the ritual as plain text rather than checkboxes, or they are listed and rolled
-like any other task. To see on the calendar which days you did it, add a **Check**
-[routine](/routines).
+like any other task. To see on the calendar which days you did it, add a **Check** [routine](/routines) and
+[a decoration for it](/routines#showing-a-routine-on-the-calendar).
 
 ### Evening reflection
 
@@ -184,7 +193,7 @@ need Dataview. In the weekly template:
 
 ```dataview
 TABLE WITHOUT ID round(average(rows.mood), 1) AS "Average mood", length(rows) AS "Days"
-WHERE journal = "Daily"
+WHERE journal = "Daily" AND !journal-notelet
   AND journal-date >= date({{start_date:YYYY-MM-DD}})
   AND journal-date <= date({{end_date:YYYY-MM-DD}})
   AND typeof(mood) = "number"
