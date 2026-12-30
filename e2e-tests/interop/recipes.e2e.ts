@@ -281,7 +281,9 @@ describe("manual recipes", () => {
   describe("Best and worst days", () => {
     before(async () => {
       const moods = [3, 1, 5, 2, 4, 2, 3];
-      for (const [index, mood] of moods.entries()) await seedDay(`2026-01-0${index + 1}`, `mood: ${mood}`);
+      for (const month of ["2026-01", "2024-05"]) {
+        for (const [index, mood] of moods.entries()) await seedDay(`${month}-0${index + 1}`, `mood: ${mood}`);
+      }
       await seedDay("2026-01-08", "sleep-hours: 4");
     });
 
@@ -300,17 +302,17 @@ describe("manual recipes", () => {
     it("lists the highest once ASC becomes DESC for the mood, as the page says", async () => {
       await createFrom(
         recipe("Best and worst days").replace("SORT mood ASC", "SORT mood DESC"),
-        "Yearly",
-        "2026-01-01",
-        "Yearly/2026.md",
+        "Monthly",
+        "2024-05-01",
+        "Monthly/2024-05.md",
       );
 
       await expectRows([
-        ["2026-01-03", "5"],
-        ["2026-01-05", "4"],
-        ["2026-01-01", "3"],
-        ["2026-01-07", "3"],
-        ["2026-01-04", "2"],
+        ["2024-05-03", "5"],
+        ["2024-05-05", "4"],
+        ["2024-05-01", "3"],
+        ["2024-05-07", "3"],
+        ["2024-05-04", "2"],
       ]);
     });
   });
