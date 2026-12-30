@@ -648,11 +648,19 @@ its own:
 | 2          | **Check routine** — Sleep, **Recorded** | a **Text** at the top right, `{{value}} h`                                    |
 | 3          | **Check routine** — Mood, **Recorded**  | a **Text** at the bottom left, `{{label}}`                                    |
 
-| The note                            | The day's cell          | In a narrow calendar | Pointing at it adds                            |
-| ----------------------------------- | ----------------------- | -------------------- | ---------------------------------------------- |
-| `water: 6`, `sleep: 7.5`, `mood: 4` | `7.5 h`, `🙂` and `💧6` | `7.5 h` and `🙂`     | `Water: 6 glasses · Sleep: 7.5 · Mood: 4 (🙂)` |
-| `water: 0`                          | `💧0`                   | not decorated        | `Water: 0 glasses`                             |
-| none of them                        | not decorated           | not decorated        | nothing                                        |
+| The note                            | The day's cell          | In a narrow calendar | Pointing at it adds                              |
+| ----------------------------------- | ----------------------- | -------------------- | ------------------------------------------------ |
+| `water: 6`, `sleep: 7.5`, `mood: 4` | `7.5 h`, `🙂` and `💧6` | `7.5 h` and `🙂`     | `Water: 6 glasses, Sleep: 7.5, and Mood: 4 (🙂)` |
+| `water: 0`                          | `💧0`                   | not decorated        | `Water: 0 glasses`                               |
+| none of them                        | not decorated           | not decorated        | nothing                                          |
+
+![Days with hours of sleep at the top right, a smiley at the bottom left and a droplet with a number at the bottom right](/assets/decorations-text-light.png){.light-only}
+![Days with hours of sleep at the top right, a smiley at the bottom left and a droplet with a number at the bottom right](/assets/decorations-text-dark.png){.dark-only}
+
+The same days in the sidebar, narrow enough to hide the water:
+
+![Narrow calendar days with hours of sleep at the top right and a smiley at the bottom left](/assets/decorations-text-narrow-light.png){.light-only}
+![Narrow calendar days with hours of sleep at the top right and a smiley at the bottom left](/assets/decorations-text-narrow-dark.png){.dark-only}
 
 ### Weeks that went to plan
 
