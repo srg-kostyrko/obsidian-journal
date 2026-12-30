@@ -36,6 +36,16 @@ describe("DecorationText", () => {
     expect(container.querySelector(".text-decoration__narrow")?.textContent).toBe("12");
   });
 
+  it("shows the narrow text in full when there is no main one", () => {
+    render(DecorationText, {
+      props: {
+        decoration: drawn({ pattern: "{{goal}}", narrow: { type: "pattern", pattern: "{{value}}" } }),
+        full: true,
+      },
+    });
+    expect(screen.getByText("12")).toBeTruthy();
+  });
+
   it("shows only the main text in full, even when narrow calendars hide it", () => {
     const { container } = render(DecorationText, {
       props: { decoration: drawn({ narrow: { type: "hidden" } }), full: true },

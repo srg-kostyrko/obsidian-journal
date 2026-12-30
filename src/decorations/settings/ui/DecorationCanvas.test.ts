@@ -196,6 +196,22 @@ describe("DecorationCanvas", () => {
       expect(within(screen.getByTestId("decoration-preview")).getByText("💧12")).toBeTruthy();
     });
 
+    it.each([
+      ["the text", { pattern: "{{foo}}" }],
+      ["the text for narrow calendars", { narrow: { type: "pattern", pattern: "{{foo}}" } }],
+    ] as const)("says on its tab what is wrong with %s, from any layer", async (_label, overrides) => {
+      await mount([buildText(overrides)], undefined, [buildNumber()]);
+      await userEvent.click(screen.getByRole("tab", { name: "Background" }));
+      expect(textTab()?.getAttribute("aria-description")).toBe(
+        m.decoration_text_pattern_unknown({ variable: "{{foo}}" }),
+      );
+    });
+
+    it("has nothing to say on its tab about a text that can be saved", async () => {
+      await mount([buildText()], undefined, [buildNumber()]);
+      expect(textTab()?.hasAttribute("aria-description")).toBe(false);
+    });
+
     it("stays until removed when its routine is gone, then hands over to another layer", async () => {
       await mount([buildText()], undefined, []);
       expect(textTab()?.getAttribute("aria-selected")).toBe("true");

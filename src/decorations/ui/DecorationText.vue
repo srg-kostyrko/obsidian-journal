@@ -11,6 +11,10 @@ const props = defineProps<{ decoration: DrawableText; full?: boolean }>();
 const read = inject(MarkTextReadKey, false);
 const color = computed(() => colorToString(props.decoration.color));
 const size = computed(() => `${props.decoration.size}em`);
+// Shown in full there is only one text, so one drawn in narrow calendars alone has to stand in.
+const main = computed(() =>
+  props.full && props.decoration.text === "" ? props.decoration.narrowText : props.decoration.text,
+);
 const swaps = computed(() => !props.full && props.decoration.narrowText !== props.decoration.text);
 </script>
 
@@ -27,7 +31,7 @@ const swaps = computed(() => !props.full && props.decoration.narrowText !== prop
       <span class="text-decoration__wide">{{ decoration.text }}</span>
       <span class="text-decoration__narrow">{{ decoration.narrowText }}</span>
     </template>
-    <template v-else>{{ decoration.text }}</template>
+    <template v-else>{{ main }}</template>
   </span>
 </template>
 

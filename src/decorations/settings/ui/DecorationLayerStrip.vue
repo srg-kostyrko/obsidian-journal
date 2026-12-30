@@ -8,7 +8,12 @@ import UiIcon from "@/ui/UiIcon.vue";
 import type { StyleSlotKey } from "../../style-slots";
 import type { ComponentPublicInstance } from "vue";
 
-const { keys } = defineProps<{ keys: readonly StyleSlotKey[]; occupied: ReadonlySet<StyleSlotKey>; panelId: string }>();
+const props = defineProps<{
+  keys: readonly StyleSlotKey[];
+  occupied: ReadonlySet<StyleSlotKey>;
+  panelId: string;
+  textError?: string;
+}>();
 const active = defineModel<StyleSlotKey>({ required: true });
 
 // A tablist takes one tab stop and moves between tabs with the arrows, so the chips need to
@@ -22,7 +27,7 @@ function registerTab(element: Element | ComponentPublicInstance | null, index: n
 // Automatic activation: arrowing to a tab selects it. The panel is one inspector that
 // re-renders from local state, so there is nothing costly enough to wait for a second gesture.
 function onKeydown(event: KeyboardEvent, index: number): void {
-  const last = keys.length - 1;
+  const last = props.keys.length - 1;
   const target = match(event.key)
     .with("ArrowRight", () => (index === last ? 0 : index + 1))
     .with("ArrowLeft", () => (index === 0 ? last : index - 1))
@@ -30,7 +35,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
     .with("End", () => last)
     .otherwise(() => null);
   if (target === null) return;
-  const key = keys.at(target);
+  const key = props.keys.at(target);
   if (key === undefined) return;
   event.preventDefault();
   active.value = key;
@@ -51,11 +56,18 @@ function onKeydown(event: KeyboardEvent, index: number): void {
       :aria-controls="panelId"
       :tabindex="active === key ? 0 : -1"
       :aria-label="m.decoration_layer_chip_label({ type: key, state: occupied.has(key) ? 'occupied' : 'empty' })"
+      :aria-description="key === 'text' ? textError : undefined"
       @click="active = key"
       @keydown="onKeydown($event, index)"
     >
       {{ m.decoration_style_type_label({ type: key }) }}
-      <UiIcon v-if="occupied.has(key)" :name="icons.action.check" class="layer-badge" aria-hidden="true" />
+      <UiIcon
+        v-if="key === 'text' && textError !== undefined"
+        :name="icons.status.needsYou"
+        class="layer-badge layer-badge--error"
+        aria-hidden="true"
+      />
+      <UiIcon v-else-if="occupied.has(key)" :name="icons.action.check" class="layer-badge" aria-hidden="true" />
     </button>
   </div>
 </template>
@@ -98,5 +110,8 @@ function onKeydown(event: KeyboardEvent, index: number): void {
   --icon-stroke: var(--icon-xs-stroke-width);
 
   color: var(--text-accent);
+}
+.layer-badge--error {
+  color: var(--text-error);
 }
 </style>

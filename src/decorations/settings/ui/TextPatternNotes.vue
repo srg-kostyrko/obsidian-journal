@@ -4,17 +4,13 @@ import { computed } from "vue";
 import { formatConjunction, m } from "@/i18n";
 import type { Routine } from "@/journals/routines/config";
 
-import { patternProblem, renderPattern, sampleValue, unfilledVariables } from "../../text-pattern";
+import { renderPattern, sampleValue, unfilledVariables } from "../../text-pattern";
+
+import { patternError } from "./pattern-error";
 
 const props = defineProps<{ pattern: string; routine: Routine | undefined }>();
 
-const error = computed(() => {
-  const problem = patternProblem(props.pattern);
-  if (problem === undefined) return undefined;
-  return problem.kind === "empty"
-    ? m.decoration_text_pattern_empty()
-    : m.decoration_text_pattern_unknown({ variable: problem.raw });
-});
+const error = computed(() => patternError(props.pattern));
 const unfilled = computed(() =>
   props.routine === undefined
     ? []

@@ -22,6 +22,7 @@ import CanvasRegionCorners from "./CanvasRegionCorners.vue";
 import CanvasRegionSlots from "./CanvasRegionSlots.vue";
 import CanvasRegionWhole from "./CanvasRegionWhole.vue";
 import DecorationLayerStrip from "./DecorationLayerStrip.vue";
+import { textError } from "./pattern-error";
 import StyleBackground from "./StyleBackground.vue";
 import StyleBorder from "./StyleBorder.vue";
 import StyleColor from "./StyleColor.vue";
@@ -53,6 +54,11 @@ const routines = computed(() =>
 const layers = computed(() =>
   STYLE_SLOT_KEYS.filter((key) => key !== "text" || routines.value.length > 0 || slots.occupied.value.has("text")),
 );
+// A broken text blocks saving from every layer, while its inspector shows on one.
+const brokenText = computed(() => {
+  const text = slots.get("text");
+  return text && textError(text);
+});
 watch(layers, (keys) => {
   if (!keys.includes(activeLayer.value)) activeLayer.value = "background";
 });
@@ -213,6 +219,7 @@ function removeActive(): void {
     <DecorationLayerStrip
       v-model="activeLayer"
       :keys="layers"
+      :text-error="brokenText"
       :occupied="slots.occupied.value"
       :panel-id="inspectorId"
     />

@@ -11,7 +11,6 @@ import {
 } from "@/decorations/config";
 import { defaultCondition } from "@/decorations/defaults";
 import { goalsNeverMatch } from "@/decorations/routine-goal";
-import { hasPatternProblem } from "@/decorations/text-pattern";
 import { m } from "@/i18n";
 import { useService } from "@/infrastructure/di";
 import { useModal } from "@/infrastructure/host/modals";
@@ -28,6 +27,7 @@ import UiTextInput from "@/ui/UiTextInput.vue";
 import { SINGLETON_CONDITION_TYPES } from "./condition-types";
 import ConditionItem from "./ConditionItem.vue";
 import DecorationCanvas from "./DecorationCanvas.vue";
+import { textError } from "./pattern-error";
 
 const props = defineProps<{
   decoration?: JournalDecoration;
@@ -54,7 +54,9 @@ const unfinishedNarrowing = computed(() =>
   values.conditions.some((c) => c.type === "tasks" && taskRuleConditionErrors(c.filter).size > 0),
 );
 
-const brokenText = computed(() => values.styles.some((style) => style.type === "text" && hasPatternProblem(style)));
+const brokenText = computed(() =>
+  values.styles.some((style) => style.type === "text" && textError(style) !== undefined),
+);
 
 const incomplete = computed(
   () => values.conditions.length === 0 || values.styles.length === 0 || unfinishedNarrowing.value || brokenText.value,
