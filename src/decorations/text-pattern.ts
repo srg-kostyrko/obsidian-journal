@@ -72,6 +72,12 @@ export function patternProblem(pattern: string): PatternProblem | undefined {
   return undefined;
 }
 
+/** Whether a text has a pattern that cannot be drawn as written. */
+export function hasPatternProblem({ pattern, narrow }: JournalDecorationText): boolean {
+  if (patternProblem(pattern) !== undefined) return true;
+  return narrow.type === "pattern" && patternProblem(narrow.pattern) !== undefined;
+}
+
 /** The variables a pattern uses that this routine never has anything for. */
 export function unfilledVariables(pattern: string, routine: Routine): TextVariable[] {
   const used = new Set(partsOf(pattern).flatMap((part) => (part.kind === "variable" ? [part.name] : [])));

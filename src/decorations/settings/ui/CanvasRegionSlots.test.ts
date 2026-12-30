@@ -10,6 +10,12 @@ describe("CanvasRegionSlots", () => {
     expect(screen.getAllByRole("button")).toHaveLength(9);
   });
 
+  it("leaves the center out where a mark there would cover the date", () => {
+    render(CanvasRegionSlots, { props: { withoutCenter: true } });
+    expect(screen.getAllByRole("button")).toHaveLength(8);
+    expect(screen.queryByRole("button", { name: "Center" })).toBeNull();
+  });
+
   it("emits the placement that was clicked", async () => {
     const { emitted } = render(CanvasRegionSlots, { props: {} });
     await userEvent.click(screen.getByRole("button", { name: "Bottom center" }));

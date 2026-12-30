@@ -303,6 +303,7 @@
         "type=color": "点击数字设置文本颜色。",
         "type=border": "点击轮廓添加边框。",
         "type=shape": "点击某个位置添加形状。",
+        "type=text": "点击某个位置添加文本。",
         "type=icon": "点击某个位置添加图标。",
         "type=corner": "点击某个角添加三角形。"
       }
@@ -351,6 +352,8 @@
         "type=border,state=occupied": "边框（已使用）",
         "type=shape,state=empty": "形状",
         "type=shape,state=occupied": "形状（已使用）",
+        "type=text,state=empty": "文本",
+        "type=text,state=occupied": "文本（已使用）",
         "type=icon,state=empty": "图标",
         "type=icon,state=occupied": "图标（已使用）",
         "type=corner,state=empty": "角标",
@@ -1234,6 +1237,25 @@
   "decoration_cell_label": "{date}：{names}",
   "decoration_goal_count": "{name}：{done}/{target}",
   "decoration_text_entry": "{name}：{value}",
+  "decoration_text_pattern_label": "文本",
+  "decoration_text_pattern_empty": "请输入要显示的文本。",
+  "decoration_text_pattern_unknown": "{variable} 不是此文本可用的变量。",
+  "decoration_text_pattern_unfilled": "此追踪项的 {variables} 为空。",
+  "decoration_text_sample": "显示：{text}",
+  "decoration_text_sample_nothing": "不显示任何内容。",
+  "decoration_text_narrow_label": "在窄日历中",
+  "decoration_text_narrow_option": [
+    {
+      "declarations": ["input option"],
+      "selectors": ["option"],
+      "match": {
+        "option=same": "相同文本",
+        "option=pattern": "不同文本",
+        "option=hidden": "隐藏"
+      }
+    }
+  ],
+  "decoration_text_narrow_pattern_label": "窄日历中的文本",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "添加条件",
   "decoration_modal_add_style": "添加样式",
@@ -1321,6 +1343,7 @@
       "selectors": ["kind"],
       "match": {
         "kind=icon": "图标大小相对于字体大小：1 表示图标与一个字母同样大。",
+        "kind=text": "文本大小相对于字体大小：1 表示与日期同样大。",
         "kind=shape": "形状大小相对于字体大小：1 表示形状与一个字母同样大。"
       }
     }
@@ -1336,6 +1359,7 @@
         "type=color": "颜色",
         "type=shape": "形状",
         "type=corner": "角标",
+        "type=text": "文本",
         "type=icon": "图标",
         "type=border": "边框"
       }

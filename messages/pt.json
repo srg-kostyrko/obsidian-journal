@@ -314,6 +314,7 @@
         "type=color": "Clique no número para definir uma cor de texto.",
         "type=border": "Clique no contorno para adicionar uma borda.",
         "type=shape": "Clique em uma posição para adicionar uma forma.",
+        "type=text": "Clique em uma posição para adicionar texto.",
         "type=icon": "Clique em uma posição para adicionar um ícone.",
         "type=corner": "Clique em um canto para adicionar um triângulo."
       }
@@ -362,6 +363,8 @@
         "type=border,state=occupied": "Borda, em uso",
         "type=shape,state=empty": "Forma",
         "type=shape,state=occupied": "Forma, em uso",
+        "type=text,state=empty": "Texto",
+        "type=text,state=occupied": "Texto, em uso",
         "type=icon,state=empty": "Ícone",
         "type=icon,state=occupied": "Ícone, em uso",
         "type=corner,state=empty": "Canto",
@@ -1391,6 +1394,25 @@
   "decoration_cell_label": "{date} · {names}",
   "decoration_goal_count": "{name}: {done} de {target}",
   "decoration_text_entry": "{name}: {value}",
+  "decoration_text_pattern_label": "Texto",
+  "decoration_text_pattern_empty": "Digite o texto a ser exibido.",
+  "decoration_text_pattern_unknown": "{variable} não é uma variável que este texto possa usar.",
+  "decoration_text_pattern_unfilled": "Esta rotina deixa {variables} sem conteúdo.",
+  "decoration_text_sample": "Mostra: {text}",
+  "decoration_text_sample_nothing": "Não mostra nada.",
+  "decoration_text_narrow_label": "Em calendários estreitos",
+  "decoration_text_narrow_option": [
+    {
+      "declarations": ["input option"],
+      "selectors": ["option"],
+      "match": {
+        "option=same": "Mesmo texto",
+        "option=pattern": "Texto diferente",
+        "option=hidden": "Oculto"
+      }
+    }
+  ],
+  "decoration_text_narrow_pattern_label": "Texto em calendários estreitos",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "Adicionar condição",
   "decoration_modal_add_style": "Adicionar estilo",
@@ -1478,6 +1500,7 @@
       "selectors": ["kind"],
       "match": {
         "kind=icon": "O tamanho do ícone é relativo ao tamanho da fonte: 1 significa que o ícone tem o mesmo tamanho que uma letra.",
+        "kind=text": "O tamanho do texto é relativo ao tamanho da fonte: 1 significa o mesmo tamanho que a data.",
         "kind=shape": "O tamanho da forma é relativo ao tamanho da fonte: 1 significa que a forma tem o mesmo tamanho que uma letra."
       }
     }
@@ -1493,6 +1516,7 @@
         "type=color": "Cor",
         "type=shape": "Forma",
         "type=corner": "Canto",
+        "type=text": "Texto",
         "type=icon": "Ícone",
         "type=border": "Borda"
       }

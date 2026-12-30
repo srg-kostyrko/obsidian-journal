@@ -314,6 +314,7 @@
         "type=color": "Fai clic sul numero per impostare un colore del testo.",
         "type=border": "Fai clic sul contorno per aggiungere un bordo.",
         "type=shape": "Fai clic su una posizione per aggiungere una forma.",
+        "type=text": "Fai clic su una posizione per aggiungere del testo.",
         "type=icon": "Fai clic su una posizione per aggiungere un'icona.",
         "type=corner": "Fai clic su un angolo per aggiungere un triangolo."
       }
@@ -362,6 +363,8 @@
         "type=border,state=occupied": "Bordo, in uso",
         "type=shape,state=empty": "Forma",
         "type=shape,state=occupied": "Forma, in uso",
+        "type=text,state=empty": "Testo",
+        "type=text,state=occupied": "Testo, in uso",
         "type=icon,state=empty": "Icona",
         "type=icon,state=occupied": "Icona, in uso",
         "type=corner,state=empty": "Angolo",
@@ -1385,6 +1388,25 @@
   "decoration_cell_label": "{date} · {names}",
   "decoration_goal_count": "{name}: {done} su {target}",
   "decoration_text_entry": "{name}: {value}",
+  "decoration_text_pattern_label": "Testo",
+  "decoration_text_pattern_empty": "Inserisci il testo da mostrare.",
+  "decoration_text_pattern_unknown": "{variable} non è una variabile utilizzabile in questo testo.",
+  "decoration_text_pattern_unfilled": "Questa routine lascia {variables} senza contenuto.",
+  "decoration_text_sample": "Mostra: {text}",
+  "decoration_text_sample_nothing": "Non mostra nulla.",
+  "decoration_text_narrow_label": "Nei calendari stretti",
+  "decoration_text_narrow_option": [
+    {
+      "declarations": ["input option"],
+      "selectors": ["option"],
+      "match": {
+        "option=same": "Stesso testo",
+        "option=pattern": "Testo diverso",
+        "option=hidden": "Nascosto"
+      }
+    }
+  ],
+  "decoration_text_narrow_pattern_label": "Testo nei calendari stretti",
   "decoration_mark_overflow_badge": "+{count}",
   "decoration_modal_add_condition": "Aggiungi condizione",
   "decoration_modal_add_style": "Aggiungi stile",
@@ -1472,6 +1494,7 @@
       "selectors": ["kind"],
       "match": {
         "kind=icon": "La dimensione dell'icona è relativa alla dimensione del carattere: 1 significa che l'icona ha le stesse dimensioni di una lettera.",
+        "kind=text": "La dimensione del testo è relativa alla dimensione del carattere: 1 significa la stessa dimensione della data.",
         "kind=shape": "La dimensione della forma è relativa alla dimensione del carattere: 1 significa che la forma ha le stesse dimensioni di una lettera."
       }
     }
@@ -1487,6 +1510,7 @@
         "type=color": "Colore",
         "type=shape": "Forma",
         "type=corner": "Angolo",
+        "type=text": "Testo",
         "type=icon": "Icona",
         "type=border": "Bordo"
       }

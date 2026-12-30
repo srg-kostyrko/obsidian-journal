@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import { screen } from "@testing-library/vue";
+import { screen, within } from "@testing-library/vue";
 import { toTypedSchema } from "@vee-validate/valibot";
 import * as v from "valibot";
 import { useForm } from "vee-validate";
@@ -8,11 +8,16 @@ import { defineComponent, h } from "vue";
 
 import { decorationSchema, type JournalDecoration } from "@/decorations";
 import { m } from "@/i18n";
+import { journalsCoreModule } from "@/journals/module";
+import type { Routine } from "@/journals/routines/config";
+import { buildNumber, buildRating } from "@/journals/routines/testing";
+import { fixedJournal } from "@/journals/testing";
 import { calendarAppearanceCoreModule } from "@/notes-calendar/appearance/module";
 import { appearanceSlice } from "@/notes-calendar/appearance/slice";
 import { testContainer } from "@/testing";
 
 import { STYLE_SLOT_KEYS, type StyleSlotKey } from "../../style-slots";
+import { buildText } from "../../testing";
 
 import DecorationCanvas from "./DecorationCanvas.vue";
 
@@ -21,19 +26,25 @@ function layerChipLabel(type: StyleSlotKey, occupied: boolean): string {
 }
 
 // Each layer creates its style through a different gesture: a whole-cell region for
-// background/color, a 3x3 mark slot for shape/icon, a corner, or the border ring.
+// background/color, a 3x3 mark slot for shape/icon/text, a corner, or the border ring.
 const createStyleIn: Record<StyleSlotKey, () => Promise<void>> = {
   background: () => userEvent.click(screen.getByRole("button", { name: "Cell background" })),
   color: () => userEvent.click(screen.getByRole("button", { name: "Cell text" })),
   border: () => userEvent.click(screen.getByRole("button", { name: "Cell outline" })),
   shape: () => userEvent.click(screen.getByRole("button", { name: "Top left" })),
   icon: () => userEvent.click(screen.getByRole("button", { name: "Top left" })),
+  text: () => userEvent.click(screen.getByRole("button", { name: "Top left" })),
   corner: () => userEvent.click(screen.getByRole("button", { name: "Top left" })),
 };
 
-async function mount(styles: JournalDecoration["styles"] = [], minHeight?: number | null) {
+const textTab = () => screen.queryByRole("tab", { name: /^Text/ });
+
+async function mount(styles: JournalDecoration["styles"] = [], minHeight?: number | null, routines?: Routine[]) {
   const exposed = {} as { values: JournalDecoration };
-  const harness = await testContainer({ modules: [calendarAppearanceCoreModule] });
+  const harness = await testContainer({
+    modules: [journalsCoreModule, calendarAppearanceCoreModule],
+    data: { journals: { daily: fixedJournal("daily", { type: "day" }, { routines: routines ?? [] }) } },
+  });
   if (minHeight !== undefined) {
     const slice = harness.settings.getSlice(appearanceSlice);
     slice.state = { ...slice.state, wide: { ...slice.state.wide, cell: { ...slice.state.wide.cell, minHeight } } };
@@ -45,7 +56,12 @@ async function mount(styles: JournalDecoration["styles"] = [], minHeight?: numbe
         validationSchema: toTypedSchema(decorationSchema),
       });
       exposed.values = form.values;
-      return () => h(DecorationCanvas, { name: "styles", styles: form.values.styles });
+      return () =>
+        h(DecorationCanvas, {
+          name: "styles",
+          styles: form.values.styles,
+          ...(routines !== undefined && { journalName: "daily" }),
+        });
     },
   });
   harness.render(Host);
@@ -154,6 +170,43 @@ describe("DecorationCanvas", () => {
     expect(screen.queryByRole("button", { name: "Middle left" })).toBeNull();
   });
 
+  describe("text", () => {
+    it.each([
+      ["without a journal", undefined],
+      ["for a journal with no routines", []],
+    ])("is not offered %s", async (_label, routines) => {
+      await mount([], undefined, routines);
+      expect(textTab()).toBeNull();
+    });
+
+    it("starts from the first routine where the cell is clicked, then moves", async () => {
+      const host = await mount([], undefined, [buildNumber(), buildRating()]);
+      await userEvent.click(textTab()!);
+      expect(screen.queryByRole("button", { name: "Center" })).toBeNull();
+
+      await userEvent.click(screen.getByRole("button", { name: "Bottom right" }));
+      expect(host.values.styles).toEqual([buildText({ placement_x: "right" })]);
+
+      await userEvent.click(screen.getByRole("button", { name: "Top left" }));
+      expect(host.values.styles).toEqual([buildText({ placement_x: "left", placement_y: "top" })]);
+    });
+
+    it("previews a sample of the routine", async () => {
+      await mount([buildText({ pattern: "💧{{value}}" })], undefined, [buildNumber()]);
+      expect(within(screen.getByTestId("decoration-preview")).getByText("💧12")).toBeTruthy();
+    });
+
+    it("stays until removed when its routine is gone, then hands over to another layer", async () => {
+      await mount([buildText()], undefined, []);
+      expect(textTab()?.getAttribute("aria-selected")).toBe("true");
+
+      await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+
+      expect(textTab()).toBeNull();
+      expect(screen.getByRole("tab", { name: "Background" }).getAttribute("aria-selected")).toBe("true");
+    });
+  });
+
   describe("border", () => {
     it("creates a linked border when the ring is clicked", async () => {
       const host = await mount();
@@ -253,9 +306,9 @@ describe("DecorationCanvas", () => {
 
     // Every Style*.vue leaf sets keepValueOnUnmount so vee-validate doesn't prune its fields when
     // its inspector unmounts on a layer switch. Only exercising a couple of leaves would let the
-    // flag silently go missing from the rest, so this covers all six.
+    // flag silently go missing from the rest, so this covers every one.
     it.each(STYLE_SLOT_KEYS)("keeps a %s style parseable after switching layers", async (layer) => {
-      const host = await mount();
+      const host = await mount([], undefined, [buildNumber()]);
       await userEvent.click(screen.getByRole("tab", { name: layerChipLabel(layer, false) }));
       await createStyleIn[layer]();
       const other = STYLE_SLOT_KEYS.find((key) => key !== layer);

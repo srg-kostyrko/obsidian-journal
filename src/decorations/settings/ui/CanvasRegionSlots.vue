@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { computed } from "vue";
+
 import { m } from "@/i18n";
 
 import type { Placement } from "../../resolve-cell";
 
-defineProps<{ occupied?: Placement }>();
+const props = defineProps<{ occupied?: Placement; withoutCenter?: boolean }>();
 defineEmits<{ choose: [placement: Placement] }>();
 
 const PLACEMENTS: readonly Placement[] = [
@@ -17,15 +19,24 @@ const PLACEMENTS: readonly Placement[] = [
   "center_bottom",
   "right_bottom",
 ];
+
+// Seated by hand, so leaving the center out does not slide the slots after it back by one.
+const slots = computed(() =>
+  PLACEMENTS.map((placement, index) => ({
+    placement,
+    area: `${Math.floor(index / 3) + 1} / ${(index % 3) + 1}`,
+  })).filter(({ placement }) => !props.withoutCenter || placement !== "center_middle"),
+);
 </script>
 
 <template>
   <div class="slot-grid">
     <button
-      v-for="placement of PLACEMENTS"
+      v-for="{ placement, area } of slots"
       :key="placement"
       type="button"
       class="slot"
+      :style="{ gridArea: area }"
       :aria-label="m.decoration_canvas_slot_label({ slot: placement })"
       :aria-pressed="occupied === placement"
       @click="$emit('choose', placement)"

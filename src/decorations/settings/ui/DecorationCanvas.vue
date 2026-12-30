@@ -4,6 +4,7 @@ import { computed, ref, useId, useTemplateRef, watch } from "vue";
 
 import { m } from "@/i18n";
 import { useService } from "@/infrastructure/di";
+import { JournalsRepository } from "@/journals/repository";
 import { appearanceSlice, ROW_FLOOR_PX } from "@/notes-calendar/appearance/slice";
 import { SettingsService } from "@/settings";
 import { icons } from "@/ui/icons";
@@ -13,6 +14,7 @@ import UiSettingRow from "@/ui/UiSettingRow.vue";
 import { defaultStyle } from "../../defaults";
 import { previewStyle } from "../../ramp";
 import { STYLE_SLOT_KEYS } from "../../style-slots";
+import { defaultTextStyle } from "../../text-pattern";
 import DecorationPreview from "../../ui/DecorationPreview.vue";
 
 import CanvasRegionBorder from "./CanvasRegionBorder.vue";
@@ -26,6 +28,7 @@ import StyleColor from "./StyleColor.vue";
 import StyleCorner from "./StyleCorner.vue";
 import StyleIcon from "./StyleIcon.vue";
 import StyleShape from "./StyleShape.vue";
+import StyleText from "./StyleText.vue";
 import { useStyleSlots } from "./use-style-slots";
 
 import type { JournalDecorationCorner, JournalDecorationShape, JournalDecorationStyle } from "../../config";
@@ -41,7 +44,20 @@ const slots = useStyleSlots(props.name, () => props.styles);
 const activeLayer = ref<StyleSlotKey>(STYLE_SLOT_KEYS.find((key) => slots.occupied.value.has(key)) ?? "background");
 const activeSide = ref<BorderSideName>("top");
 
-// The six chips are tabs over one inspector, so every tab points at the same panel.
+// Shelf and vault-wide decorations have no journal, so there is no routine to write out.
+const journals = props.journalName === undefined ? undefined : useService(JournalsRepository);
+const routines = computed(() =>
+  props.journalName === undefined ? [] : (journals?.get(props.journalName).getOrUndefined()?.routines ?? []),
+);
+// A text whose routine is gone keeps its layer, or there would be no way to see or remove it.
+const layers = computed(() =>
+  STYLE_SLOT_KEYS.filter((key) => key !== "text" || routines.value.length > 0 || slots.occupied.value.has("text")),
+);
+watch(layers, (keys) => {
+  if (!keys.includes(activeLayer.value)) activeLayer.value = "background";
+});
+
+// The chips are tabs over one inspector, so every tab points at the same panel.
 const inspectorId = useId();
 
 const SIDES: readonly BorderSideName[] = ["top", "right", "bottom", "left"];
@@ -70,7 +86,9 @@ const slotIndexOfActive = computed(() => props.styles.findLastIndex((s) => s.typ
 const activeName = computed(() => `${props.name}.${slotIndexOfActive.value}`);
 const isOccupied = computed(() => slotIndexOfActive.value !== -1);
 
-const previewStyles = computed(() => props.styles.map((style) => previewStyle(style)));
+const previewStyles = computed(() =>
+  props.styles.map((style) => previewStyle(style, (id) => routines.value.find((routine) => routine.id === id))),
+);
 const border = computed(() => slots.get("border"));
 
 // activeSide is UI-only state — it does not come from the stored border, so nothing else keeps
@@ -94,7 +112,7 @@ watch(
 const markPlacement = computed<Placement | undefined>(() => {
   const style = slots.get(activeLayer.value);
   if (style === undefined) return;
-  if (style.type !== "shape" && style.type !== "icon") return;
+  if (style.type !== "shape" && style.type !== "icon" && style.type !== "text") return;
   return `${style.placement_x}_${style.placement_y}`;
 });
 
@@ -134,8 +152,14 @@ const MARK_PLACEMENTS: Record<
 // from `get() ?? defaultStyle()` and writing once sidesteps the ordering entirely.
 function chooseMark(placement: Placement): void {
   const layer = activeLayer.value;
-  if (layer !== "shape" && layer !== "icon") return;
   const { x, y } = MARK_PLACEMENTS[placement];
+  if (layer === "text") {
+    const first = routines.value.at(0);
+    const text = slots.get("text") ?? (first === undefined ? undefined : defaultTextStyle(first));
+    if (text !== undefined) slots.put("text", { ...text, placement_x: x, placement_y: y });
+    return;
+  }
+  if (layer !== "shape" && layer !== "icon") return;
   const style = slots.get(layer) ?? defaultStyle(layer);
   slots.put(layer, { ...style, placement_x: x, placement_y: y });
 }
@@ -186,7 +210,12 @@ function removeActive(): void {
 
 <template>
   <div class="decoration-canvas" :style="canvasStyle">
-    <DecorationLayerStrip v-model="activeLayer" :occupied="slots.occupied.value" :panel-id="inspectorId" />
+    <DecorationLayerStrip
+      v-model="activeLayer"
+      :keys="layers"
+      :occupied="slots.occupied.value"
+      :panel-id="inspectorId"
+    />
 
     <div class="stage">
       <div ref="cell" class="cell" :style="cellStyle">
@@ -198,8 +227,9 @@ function removeActive(): void {
           @choose="chooseWhole()"
         />
         <CanvasRegionSlots
-          v-else-if="activeLayer === 'shape' || activeLayer === 'icon'"
+          v-else-if="activeLayer === 'shape' || activeLayer === 'icon' || activeLayer === 'text'"
           :occupied="markPlacement"
+          :without-center="activeLayer === 'text'"
           @choose="chooseMark"
         />
         <CanvasRegionCorners v-else-if="activeLayer === 'corner'" :occupied="cornerPlacement" @choose="chooseCorner" />
@@ -224,6 +254,7 @@ function removeActive(): void {
         <StyleColor v-else-if="activeLayer === 'color'" :name="activeName" :journal-name="journalName" />
         <StyleShape v-else-if="activeLayer === 'shape'" :name="activeName" :journal-name="journalName" />
         <StyleIcon v-else-if="activeLayer === 'icon'" :name="activeName" :journal-name="journalName" />
+        <StyleText v-else-if="activeLayer === 'text'" :name="activeName" :journal-name="journalName" />
         <StyleCorner v-else-if="activeLayer === 'corner'" :name="activeName" :journal-name="journalName" />
         <StyleBorder v-else :name="activeName" :journal-name="journalName" :side="activeSide" />
         <UiSettingRow controls-only>

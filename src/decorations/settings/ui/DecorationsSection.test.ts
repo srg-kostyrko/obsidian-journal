@@ -10,6 +10,8 @@ import type { VaultPath } from "@/infrastructure/host";
 import { AsyncResult } from "@/infrastructure/result";
 import { JournalsIndex, type TypeId } from "@/journals";
 import { journalsCoreModule } from "@/journals/module";
+import type { Routine } from "@/journals/routines/config";
+import { buildNumber } from "@/journals/routines/testing";
 import { buildNoteletType, fixedJournal } from "@/journals/testing";
 import { shelvesCoreModule } from "@/shelves/module";
 import { buildShelf } from "@/shelves/testing";
@@ -17,7 +19,7 @@ import { tasksCoreModule } from "@/tasks/module";
 import { testContainer } from "@/testing";
 
 import { decorationsModule } from "../../module";
-import { buildCondition, buildDecoration, buildStyle } from "../../testing";
+import { buildCondition, buildDecoration, buildStyle, buildText } from "../../testing";
 import { decorationBreakdownModal } from "../../ui/modals";
 import { DeleteDecorationFlow } from "../flows/delete-decoration.flow";
 import { EditDecorationFlow } from "../flows/edit-decoration.flow";
@@ -46,7 +48,7 @@ const sampleCalendarDecoration: CalendarDecoration = {
 async function mount(
   owner: DecorationOwner,
   decorations: readonly JournalDecoration[],
-  options: { hasNote?: boolean } = {},
+  options: { hasNote?: boolean; routines?: Routine[] } = {},
 ) {
   const harness = await testContainer({
     modules: [journalsCoreModule, shelvesCoreModule, decorationsModule, decorationsSettingsCoreModule, tasksCoreModule],
@@ -55,7 +57,7 @@ async function mount(
         daily: fixedJournal(
           "daily",
           { type: "day" },
-          owner.kind === "journal" ? { decorations: [...decorations] } : {},
+          owner.kind === "journal" ? { decorations: [...decorations], routines: options.routines ?? [] } : {},
         ),
       },
       shelves: {
@@ -83,6 +85,13 @@ async function mount(
 }
 
 describe("DecorationsSection", () => {
+  it("previews a routine's text with a sample value", async () => {
+    const decoration = buildDecoration({ conditions: [buildCondition("has-note")], styles: [buildText()] });
+    await mount({ kind: "journal", journalName: "daily" }, [decoration], { routines: [buildNumber()] });
+    await userEvent.click(screen.getByText(m.decoration_section_title_journal()));
+    expect(screen.getByText("12 glasses")).toBeTruthy();
+  });
+
   it("renders the empty state when there are no decorations", async () => {
     await mount({ kind: "journal", journalName: "daily" }, []);
     await userEvent.click(screen.getByText(m.decoration_section_title_journal()));
