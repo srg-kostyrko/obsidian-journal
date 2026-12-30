@@ -1,288 +1,251 @@
-# Recipes
+# Routine recipes
 
-Some of what people keep in a journal is text rather than a value: what they were grateful for, the
-best moment of the day, an intention for the week. That needs no feature of its own. It is a few
-properties in a journal's template, and the [Dataview](https://blacksmithgu.github.io/obsidian-dataview/) plugin
-can read them back: a week's entries in the weekly note, or this day in earlier years.
+[Routines](/routines) record values: a mood, the hours you slept, whether you went to the gym. These
+recipes calculate with them, over a week, a month or a year: averages, totals, counts, and one routine
+against another.
 
-For a value you want on the calendar, such as a mood or a habit, use a [routine](/routines).
+They are queries for the [Dataview](https://blacksmithgu.github.io/obsidian-dataview/) plugin, which has to
+be installed. They read what your routines already record, so there is nothing extra to write down, and
+when you change a value the results change with it.
 
-The recipes assume journals named `Daily`, `Weekly`, `Monthly` and `Yearly`. Replace those names with
-your own. Each one goes into the note listed under **Templates** in that journal's settings; see
-[Templates](/journals#templates).
+The recipes use a daily journal named `Daily` with these routines. Replace the names with your own:
 
-## Writing it down
-
-Keep each thing you want to find again in a property of the note, next to the ones Journals and your
-[routines](/routines) already write there. At the top of the daily template:
-
-```markdown
----
-gratitude: []
-highlight:
-oneline:
----
-```
-
-If the template already has properties, add these lines to them. Fill them in and change them in the
-note's properties, as you would any other. `gratitude` is a list, so it can hold several entries. The
-queries read the properties each time, so a later edit shows up in every note that lists it.
-
-To be asked for one of these when the note is created, use a [question](/questions) that saves its answer
-to a property of the same name. The queries work the same.
-
-Text in the body of the note, such as bullets under a heading, is not found by the queries below. Dataview
-can also read `gratitude::` lines from the body, but keep each thing in one place: with both, the two are
-mixed together and the lists come out wrong.
-
-Daily gratitude can turn into a chore. If it does, put the property in the weekly template instead and
-change `Daily` to `Weekly` in the queries.
-
-## Reading it back
+| Routine | Kind   | Property      |
+| ------- | ------ | ------------- |
+| Mood    | Rating | `mood`        |
+| Sleep   | Number | `sleep-hours` |
+| Running | Number | `running`     |
+| Gym     | Check  | `gym`         |
 
 ::: v-pre
 
-These queries need the Dataview plugin. The dates in them are [variables](/reference/variables), filled
-in when the note is created, so each weekly note asks about its own week and not about the last seven
-days. Three things follow:
+## Using a recipe
 
-- A note you already have does not get the query from its template. Paste the query into it and replace
-  each variable with what it stands for: `date(2026-09-14)` for a date, `"09-14"` for the month and day,
-  and the weekly note's path, such as `"Weekly/2026-W38.md"`, for the intention.
-- With Obsidian in Arabic, Bengali, Persian, Khmer, Nepali or Tamil, dates can be filled in with that
-  language's digits, which Dataview cannot read, so the queries that use a date find nothing. In
-  Obsidian 1.16 and later, set **Digits** in Obsidian's **General** settings to `0123456789` before
-  creating the note. Earlier versions have no such setting.
-- In a custom interval journal, a query keeps the end date it was created with, even if you move the
-  interval's end later.
+Put a recipe in the template of a weekly, monthly, quarterly or yearly journal: the note listed under
+**Templates** in [that journal's settings](/journals#templates). The same recipe works in each of them,
+because it covers the period of the note it is in.
 
-The queries for a week work unchanged in a monthly, quarterly or yearly template. If you renamed the
-journal's [date property](/journals#frontmatter), use your name in place of `journal-date`.
+- **The dates are filled in when the note is created.** `{{start_date:YYYY-MM-DD}}` and
+  `{{end_date:YYYY-MM-DD}}` are [variables](/reference/variables). To use a recipe in a note you already
+  have, replace them with dates, as in `date(2026-09-14)`. In a custom interval journal, a note keeps the
+  end date it was created with, even if you move the interval's end later.
+- **Only the journal's own notes count.** `!journal-notelet` leaves out [notelets](/notelets). If you
+  renamed that property or [the date property](/journals#frontmatter), use your names.
+- **A day with nothing recorded is left out**, not counted as zero. So is a value of the wrong type, such
+  as a mood stored as text. A result with no days behind it shows as a dash.
+- **Languages with their own digits:** with Obsidian in Arabic, Bengali, Persian, Khmer, Nepali or Tamil,
+  dates can be filled in with digits Dataview cannot read, and the recipe then finds nothing. In Obsidian
+  1.16 and later, set **Digits** in Obsidian's **General** settings to `0123456789` before creating the
+  note. Earlier versions have no such setting.
 
-[Notelets](/notelets) carry their journal's name and date too, so what you write in them is found as well,
-except for the mood, which is about the day. To leave notelets out of another query, add
-`AND !journal-notelet` after `journal = "Daily"`; in the random pick, add `&& !page["journal-notelet"]`
-after `"Daily"`. If you renamed the [notelet type property](/journals#frontmatter), use your name.
+## Averages
 
-### The week's gratitude
-
-Each entry from the daily notes of the week, next to a link to its day. For highlights, change
-`gratitude` to `highlight`. In the weekly template:
+The average of a rating or a number, over the days it was recorded:
 
 ````markdown
 ```dataview
-TABLE WITHOUT ID file.link AS "Day", gratitude AS "Gratitude"
-WHERE journal = "Daily"
-  AND journal-date >= date({{start_date:YYYY-MM-DD}})
-  AND journal-date <= date({{end_date:YYYY-MM-DD}})
-FLATTEN gratitude
-WHERE gratitude
-SORT journal-date ASC
-```
-````
-
-### Average mood
-
-The average of a [rating or number routine](/routines) stored under `mood`, and how many days it covers.
-Days with nothing recorded, or with something other than a number, are left out rather than counted as
-zero. In the weekly template:
-
-````markdown
-```dataview
-TABLE WITHOUT ID round(average(rows.mood), 1) AS "Average mood", length(rows) AS "Days"
+TABLE WITHOUT ID
+  round(average(filter(rows.mood, (value) => typeof(value) = "number")), 1) AS "Mood",
+  round(average(filter(rows.sleep-hours, (value) => typeof(value) = "number")), 1) AS "Sleep"
 WHERE journal = "Daily" AND !journal-notelet
   AND journal-date >= date({{start_date:YYYY-MM-DD}})
   AND journal-date <= date({{end_date:YYYY-MM-DD}})
-  AND typeof(mood) = "number"
 GROUP BY journal
 ```
 ````
 
-### This week's intention
+Each routine is one line of the table; add or remove lines as you need. For the lowest or highest value
+instead, replace `average` with `min` or `max`.
 
-The `intention` property of the weekly note, shown in every daily note of that week. It appears as soon
-as the weekly note has one. In the daily template:
+## Totals
 
-````markdown
-```dataview
-LIST WITHOUT ID intention
-FROM "{{journal_link(Weekly)}}.md"
-WHERE intention
-```
-````
-
-For the month's intention, use `{{journal_link(Monthly)}}` instead, and keep the `.md`.
-
-### This day in earlier years
-
-The `oneline` property of the same date in every year before, newest first. In the daily template:
+A number added up, with how many days it comes from:
 
 ````markdown
 ```dataview
-TABLE WITHOUT ID file.link AS "Day", oneline AS "One line"
-WHERE journal = "Daily"
-  AND dateformat(journal-date, "MM-dd") = "{{date:MM-DD}}"
-  AND journal-date < date({{date:YYYY-MM-DD}})
-  AND oneline
-SORT journal-date DESC
+TABLE WITHOUT ID
+  round(sum(filter(rows.running, (value) => typeof(value) = "number")), 1) AS "Running, km",
+  length(filter(rows.running, (value) => typeof(value) = "number")) AS "Days"
+WHERE journal = "Daily" AND !journal-notelet
+  AND journal-date >= date({{start_date:YYYY-MM-DD}})
+  AND journal-date <= date({{end_date:YYYY-MM-DD}})
+GROUP BY journal
 ```
 ````
 
-### A random past gratitude
+A recorded `0` counts as a day.
 
-One entry picked from all your daily notes, with a link to its day. It needs **Enable JavaScript queries**
-in Dataview's settings, and picks again whenever Dataview refreshes the note. In any template:
+## Counts of a check
+
+How many days a check was done, missed or skipped:
 
 ````markdown
-```dataviewjs
-const entries = dv
-  .pages()
-  .where((page) => page.journal === "Daily" && page.gratitude)
-  .flatMap((page) => dv.array(page.gratitude).map((text) => ({ text, link: page.file.link })))
-  .where((entry) => entry.text);
-const pick = entries[Math.floor(Math.random() * entries.length)];
-dv.paragraph(pick ? pick.text : "Nothing yet.");
-if (pick) dv.paragraph(pick.link);
+```dataview
+TABLE WITHOUT ID
+  length(filter(rows.gym, (value) => value = "done")) AS "Done",
+  length(filter(rows.gym, (value) => value = "missed")) AS "Missed",
+  length(filter(rows.gym, (value) => value = "skipped")) AS "Skipped"
+WHERE journal = "Daily" AND !journal-notelet
+  AND journal-date >= date({{start_date:YYYY-MM-DD}})
+  AND journal-date <= date({{end_date:YYYY-MM-DD}})
+GROUP BY journal
 ```
 ````
 
-## Whole templates
+Days with no answer are in none of the three. For how a week or month is going against what you planned,
+the routine's row already shows it; see
+[How often you expect a check](/routines#how-often-you-expect-a-check).
 
-Starting points to cut down. A short template you fill in beats a long one you skip.
+## Month by month
 
-### Daily shutdown
-
-Close the day: see what is still open, decide about it, and name where tomorrow starts, in the
-`tomorrow` property. The block
-[lists the day's unfinished tasks](/tasks#listing-tasks-in-a-note): those in the note and its notelets,
-and those dated that day elsewhere. In the daily template:
+A row for each month, for a yearly note:
 
 ````markdown
----
-tomorrow:
----
-
-## Shutdown
-
-Still open today:
-
-```journal-tasks
-status: open
+```dataview
+TABLE WITHOUT ID
+  month AS "Month",
+  round(average(filter(rows.mood, (value) => typeof(value) = "number")), 1) AS "Mood",
+  round(average(filter(rows.sleep-hours, (value) => typeof(value) = "number")), 1) AS "Sleep",
+  length(filter(rows.gym, (value) => value = "done")) AS "Gym"
+WHERE journal = "Daily" AND !journal-notelet
+  AND journal-date >= date({{start_date:YYYY-MM-DD}})
+  AND journal-date <= date({{end_date:YYYY-MM-DD}})
+GROUP BY dateformat(journal-date, "yyyy-MM") AS month
+SORT month ASC
 ```
 ````
 
-What you leave open in the note itself can [roll into tomorrow's note](/tasks#rolling-tasks-forward) by command or by
-itself. Keep the steps of the ritual as plain text rather than checkboxes, or they are listed and rolled
-like any other task. To see on the calendar which days you did it, add a **Check** [routine](/routines) and
-[a decoration for it](/routines#showing-a-routine-on-the-calendar).
+For a row per week in a monthly or quarterly note, change `"yyyy-MM"` to `"kkkk-'W'WW"`, which is the ISO
+week, starting on Monday.
 
-### Evening reflection
+## Best and worst days
 
-A few questions about what the day meant, not only what happened. In the daily template:
+The five days with the lowest mood, with links to their notes:
 
-```markdown
-## Evening
-
-### What stayed with me today, and why?
-
-### What did I feel, and what was it about?
-
-### What do I want to remember from this?
+````markdown
+```dataview
+TABLE WITHOUT ID file.link AS "Day", mood AS "Mood"
+WHERE journal = "Daily" AND !journal-notelet
+  AND journal-date >= date({{start_date:YYYY-MM-DD}})
+  AND journal-date <= date({{end_date:YYYY-MM-DD}})
+  AND typeof(mood) = "number"
+SORT mood ASC, journal-date ASC
+LIMIT 5
 ```
+````
 
-For a different question each day, take one from a list with
-[`{{line_of_year(Prompts/Evening)}}`](/reference/variables#pool-lines).
+For the five highest, change `SORT mood ASC` to `SORT mood DESC`.
+
+## One routine against another
+
+The average mood on days you went to the gym and on the other days:
+
+````markdown
+```dataview
+TABLE WITHOUT ID
+  kind AS "Days",
+  round(average(rows.mood), 1) AS "Mood",
+  length(rows) AS "How many"
+WHERE journal = "Daily" AND !journal-notelet
+  AND journal-date >= date({{start_date:YYYY-MM-DD}})
+  AND journal-date <= date({{end_date:YYYY-MM-DD}})
+  AND typeof(mood) = "number"
+GROUP BY choice(gym = "done", "Gym days", "Other days") AS kind
+```
+````
+
+To split by a number instead, replace `gym = "done"` with a comparison such as `sleep-hours >= 7`, and
+rename the two groups. A day with no sleep recorded then falls among the other days.
+
+Read the result with care. It shows what happened together, not what caused what: you may go to the gym
+because the day is already good. With only a few days in a group, the difference can be chance, which is
+why the last column says how many there are.
+
+## Review templates
+
+Templates that start with the numbers and leave room for what they do not say.
 
 ### Weekly review
 
-What went well, what did not, and what to change, under the week's own mood and highlights. The queries
-need Dataview. In the weekly template:
-
 ````markdown
----
-intention:
----
-
-## Looking back
+## The week in numbers
 
 ```dataview
-TABLE WITHOUT ID round(average(rows.mood), 1) AS "Average mood", length(rows) AS "Days"
+TABLE WITHOUT ID
+  round(average(filter(rows.mood, (value) => typeof(value) = "number")), 1) AS "Mood",
+  round(average(filter(rows.sleep-hours, (value) => typeof(value) = "number")), 1) AS "Sleep",
+  length(filter(rows.gym, (value) => value = "done")) AS "Gym"
+WHERE journal = "Daily" AND !journal-notelet
+  AND journal-date >= date({{start_date:YYYY-MM-DD}})
+  AND journal-date <= date({{end_date:YYYY-MM-DD}})
+GROUP BY journal
+```
+
+## What went well
+
+## What did not
+
+## What to change next week
+````
+
+### Monthly review
+
+````markdown
+## The month in numbers
+
+```dataview
+TABLE WITHOUT ID
+  round(average(filter(rows.mood, (value) => typeof(value) = "number")), 1) AS "Mood",
+  round(average(filter(rows.sleep-hours, (value) => typeof(value) = "number")), 1) AS "Sleep",
+  length(filter(rows.gym, (value) => value = "done")) AS "Gym"
+WHERE journal = "Daily" AND !journal-notelet
+  AND journal-date >= date({{start_date:YYYY-MM-DD}})
+  AND journal-date <= date({{end_date:YYYY-MM-DD}})
+GROUP BY journal
+```
+
+## The lowest days
+
+```dataview
+TABLE WITHOUT ID file.link AS "Day", mood AS "Mood"
 WHERE journal = "Daily" AND !journal-notelet
   AND journal-date >= date({{start_date:YYYY-MM-DD}})
   AND journal-date <= date({{end_date:YYYY-MM-DD}})
   AND typeof(mood) = "number"
-GROUP BY journal
+SORT mood ASC, journal-date ASC
+LIMIT 5
 ```
 
-```dataview
-TABLE WITHOUT ID file.link AS "Day", highlight AS "Highlight"
-WHERE journal = "Daily"
-  AND journal-date >= date({{start_date:YYYY-MM-DD}})
-  AND journal-date <= date({{end_date:YYYY-MM-DD}})
-FLATTEN highlight
-WHERE highlight
-SORT journal-date ASC
-```
+## What did those days have in common?
 
-## Plus
-
-## Minus
-
-## Next
+## What to keep, and what to change
 ````
 
-The `intention` property is the one [the daily notes show](#this-week-s-intention).
-
 ### Yearly review
-
-The year's highlights by month, then questions about the year behind and the year ahead. The query needs
-Dataview. In the yearly template:
 
 ````markdown
 # {{date:YYYY}}
 
-## Highlights
+## Month by month
 
 ```dataview
-LIST rows.highlight
-WHERE journal = "Daily"
+TABLE WITHOUT ID
+  month AS "Month",
+  round(average(filter(rows.mood, (value) => typeof(value) = "number")), 1) AS "Mood",
+  round(average(filter(rows.sleep-hours, (value) => typeof(value) = "number")), 1) AS "Sleep",
+  length(filter(rows.gym, (value) => value = "done")) AS "Gym"
+WHERE journal = "Daily" AND !journal-notelet
   AND journal-date >= date({{start_date:YYYY-MM-DD}})
   AND journal-date <= date({{end_date:YYYY-MM-DD}})
-FLATTEN highlight
-WHERE highlight
-SORT journal-date ASC
-GROUP BY dateformat(journal-date, "yyyy-MM")
+GROUP BY dateformat(journal-date, "yyyy-MM") AS month
+SORT month ASC
 ```
 
-## The year behind
+## What do the good months share?
 
-### What am I proud of?
+## What was hard, and what helped?
 
-### What was hard, and what helped?
-
-### What do I leave behind?
-
-## The year ahead
-
-### What do I want more of?
-
-### What would make it a good year?
+## What do I want more of next year?
 ````
-
-### A monthly exercise
-
-Some exercises are worth doing now and then rather than every day. A monthly journal gives them their
-rhythm. In the monthly template:
-
-```markdown
-# {{date:MMMM YYYY}}
-
-## A good life, some years from now
-
-Imagine that everything has gone as well as it could. Write for fifteen minutes about an ordinary day
-in that life.
-
-## One step towards it this month
-```
 
 :::

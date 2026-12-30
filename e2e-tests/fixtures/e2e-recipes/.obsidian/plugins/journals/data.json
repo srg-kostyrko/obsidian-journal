@@ -48,6 +48,26 @@
           "start": 1,
           "end": 5,
           "labels": {}
+        },
+        {
+          "id": "sleep-id",
+          "name": "Sleep",
+          "frontmatterKey": "sleep-hours",
+          "kind": "number",
+          "unit": "h"
+        },
+        {
+          "id": "running-id",
+          "name": "Running",
+          "frontmatterKey": "running",
+          "kind": "number",
+          "unit": "km"
+        },
+        {
+          "id": "gym-id",
+          "name": "Gym",
+          "frontmatterKey": "gym",
+          "kind": "check"
         }
       ]
     },

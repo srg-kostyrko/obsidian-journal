@@ -65,8 +65,7 @@ Every feature page ends with two or three concrete, copyable configurations.
   with the config copied from that spec's fixture, rather than running a new one.
 - Examples go inside the feature page they demonstrate. `docs/user/guides/` is a
   closed set of three; do not add a fourth.
-- Recipes built on another plugin, or on template text rather than one feature, live in
-  `docs/user/recipes.md`. `e2e-tests/interop/recipes.e2e.ts` reads them off that page and runs them,
+- Dataview queries over routines live in `docs/user/recipes.md`. `e2e-tests/interop/recipes.e2e.ts` reads them off that page and runs them,
   and fails on a query under a heading it has no test for.
 - Run the example in a fixture vault through a `e2e-tests/screenshots/<page>.shot.ts` spec, which
   records what actually happened in `e2e-tests/.reports/outcomes/`. If the outcome disagrees with

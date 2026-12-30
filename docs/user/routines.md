@@ -7,8 +7,7 @@ record it afterwards, from the note itself with the [`journal-routines` block](#
 a view with the [Routines view block](#recording-from-a-view), or
 [from a calendar cell or by command](#recording-from-a-calendar).
 
-For something you write in words, such as what you were grateful for, a template does the job; see
-[Recipes](/recipes).
+To calculate with what you recorded, such as a month's average mood, see [Routine recipes](/recipes).
 
 Routines live in the **Routines** section of a journal's settings page, below **Questions**. Each
 row shows the routine's name, its kind and its property name.

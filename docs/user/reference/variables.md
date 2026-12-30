@@ -140,7 +140,7 @@ template:
 ```
 
 the note for 1 March starts with the 60th question, in leap years too. In a template's properties,
-`question: {{line_of_year(Prompts/Evening)}}` stores the question as a property instead. [Recipes](/recipes) has more templates to start from.
+`question: {{line_of_year(Prompts/Evening)}}` stores the question as a property instead.
 
 ## Date modifications
 
