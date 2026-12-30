@@ -1,6 +1,6 @@
 import { $, browser, expect } from "@wdio/globals";
 
-import { VISIBLE_LEAF, hostNote, openInReadingMode } from "../journeys/code-blocks.js";
+import { VISIBLE_LEAF, openInReadingMode } from "../journeys/code-blocks.js";
 import { manualFences, recipe } from "../support/manual.js";
 import { openViaUri } from "../support/uri.js";
 import { closeAllLeaves, contentOf, seedNote, waitForJournalFrontmatter } from "../support/vault.js";
@@ -45,8 +45,28 @@ async function createFrom(template: string, journal: string, date: string, note:
   await openInReadingMode(note);
 }
 
-function seedDay(date: string, body: string): Promise<void> {
-  return seedEntry(`Daily/${date}.md`, hostNote("Daily", date, body));
+function noteWith(journal: string, date: string, properties: string): string {
+  return `---\njournal: ${journal}\njournal-date: ${date}\n${properties}\n---\n`;
+}
+
+function seedDay(date: string, properties: string): Promise<void> {
+  return seedEntry(`Daily/${date}.md`, noteWith("Daily", date, properties));
+}
+
+// What Obsidian's own properties panel does to a note.
+async function setProperty(path: string, name: string, value: unknown): Promise<void> {
+  await browser.executeObsidian(
+    async ({ app, obsidian }, notePath, key, next) => {
+      const file = app.vault.getAbstractFileByPath(notePath);
+      if (!(file instanceof obsidian.TFile)) return;
+      await app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => {
+        frontmatter[key] = next;
+      });
+    },
+    path,
+    name,
+    value,
+  );
 }
 
 function renderedRows(): Promise<string[][]> {
@@ -137,23 +157,28 @@ describe("manual recipes", () => {
   });
 
   describe("Writing it down", () => {
-    it("gives the daily note lines a weekly query finds once they are filled in", async () => {
-      await createFrom(recipe("Writing it down"), "Daily", "2025-06-02", "Daily/2025-06-02.md");
+    it("gives the daily note properties a weekly query reads, and follows later edits", async () => {
       const note = "Daily/2025-06-02.md";
-      await seedEntry(note, ((await contentOf(note)) ?? "").replace("gratitude::", "gratitude:: warm bread"));
-
+      await createFrom(recipe("Writing it down"), "Daily", "2025-06-02", note);
+      await setProperty(note, "gratitude", ["warm bread"]);
       await createFrom(recipe("The week's gratitude"), "Weekly", "2025-06-02", "Weekly/2025-W23.md");
-
       await expectRows([["2025-06-02", "warm bread"]]);
+
+      await setProperty(note, "gratitude", ["cold rain", "a good book"]);
+
+      await expectRows([
+        ["2025-06-02", "cold rain"],
+        ["2025-06-02", "a good book"],
+      ]);
     });
   });
 
   describe("The week's gratitude", () => {
     it("covers a whole month from a monthly template", async () => {
-      await seedDay("2025-04-30", "gratitude:: before");
-      await seedDay("2025-05-01", "gratitude:: first");
-      await seedDay("2025-05-31", "gratitude:: last");
-      await seedDay("2025-06-01", "gratitude:: after");
+      await seedDay("2025-04-30", "gratitude: before");
+      await seedDay("2025-05-01", "gratitude: first");
+      await seedDay("2025-05-31", "gratitude: last");
+      await seedDay("2025-06-01", "gratitude: after");
 
       await createFrom(recipe("The week's gratitude"), "Monthly", "2025-05-01", "Monthly/2025-05.md");
 
@@ -164,10 +189,10 @@ describe("manual recipes", () => {
     });
 
     it("lists the entries of the note's own week and no others", async () => {
-      await seedDay("2026-09-13", "gratitude:: before");
-      await seedDay("2026-09-14", "gratitude:: first");
-      await seedDay("2026-09-20", "gratitude:: last");
-      await seedDay("2026-09-21", "gratitude:: after");
+      await seedDay("2026-09-13", "gratitude: before");
+      await seedDay("2026-09-14", "gratitude: first");
+      await seedDay("2026-09-20", "gratitude: last");
+      await seedDay("2026-09-21", "gratitude: after");
 
       await createFrom(recipe("The week's gratitude"), "Weekly", "2026-09-14", "Weekly/2026-W38.md");
 
@@ -178,8 +203,8 @@ describe("manual recipes", () => {
     });
 
     it("lists each entry of a day on its own and leaves out an empty line", async () => {
-      await seedDay("2026-08-03", "gratitude:: coffee\ngratitude:: rain");
-      await seedDay("2026-08-04", "gratitude::");
+      await seedDay("2026-08-03", "gratitude:\n  - coffee\n  - rain");
+      await seedDay("2026-08-04", "gratitude:");
 
       await createFrom(recipe("The week's gratitude"), "Weekly", "2026-08-03", "Weekly/2026-W32.md");
 
@@ -190,10 +215,10 @@ describe("manual recipes", () => {
     });
 
     it("counts a notelet's entries until the query leaves notelets out", async () => {
-      await seedDay("2026-07-06", "gratitude:: from the day");
+      await seedDay("2026-07-06", "gratitude: from the day");
       await seedEntry(
         "Daily/Standup.md",
-        "---\njournal: Daily\njournal-date: 2026-07-07\njournal-notelet: Meeting\n---\ngratitude:: from a notelet\n",
+        "---\njournal: Daily\njournal-date: 2026-07-07\njournal-notelet: Meeting\ngratitude: from a notelet\n---\n",
       );
       const query = recipe("The week's gratitude");
 
@@ -221,7 +246,7 @@ describe("manual recipes", () => {
       await seedEntry("Daily/2026-06-01.md", "---\njournal: Daily\njournal-date: 2026-06-01\nmood: 2\n---\n");
       await seedEntry("Daily/2026-06-02.md", "---\njournal: Daily\njournal-date: 2026-06-02\nmood: 5\n---\n");
       await seedEntry("Daily/2026-06-03.md", "---\njournal: Daily\njournal-date: 2026-06-03\nmood: great\n---\n");
-      await seedDay("2026-06-04", "No mood today.");
+      await seedDay("2026-06-04", "highlight: no mood today");
 
       await createFrom(recipe("Average mood"), "Weekly", "2026-06-01", "Weekly/2026-W23.md");
 
@@ -243,8 +268,8 @@ describe("manual recipes", () => {
 
   describe("This week's intention", () => {
     it("reads the weekly note even when a folder has the same name", async () => {
-      await seedEntry("Weekly/2025-W28.md", hostNote("Weekly", "2025-07-07", "intention:: Plant the beans"));
-      await seedEntry("Weekly/2025-W28/Aside.md", "intention:: something else\n");
+      await seedEntry("Weekly/2025-W28.md", noteWith("Weekly", "2025-07-07", "intention: Plant the beans"));
+      await seedEntry("Weekly/2025-W28/Aside.md", "---\nintention: something else\n---\n");
 
       await createFrom(recipe("This week's intention"), "Daily", "2025-07-08", "Daily/2025-07-08.md");
 
@@ -253,7 +278,7 @@ describe("manual recipes", () => {
     });
 
     it("shows the weekly note's intention in the daily note", async () => {
-      await seedEntry("Weekly/2026-W19.md", hostNote("Weekly", "2026-05-04", "intention:: Finish the draft"));
+      await seedEntry("Weekly/2026-W19.md", noteWith("Weekly", "2026-05-04", "intention: Finish the draft"));
 
       await createFrom(recipe("This week's intention"), "Daily", "2026-05-06", "Daily/2026-05-06.md");
 
@@ -265,7 +290,7 @@ describe("manual recipes", () => {
       await $(`${READING_VIEW} .block-language-dataview > *`).waitForExist({ timeoutMsg: "Dataview never rendered" });
       expect(await errorCount()).toBe(0);
 
-      await seedEntry("Weekly/2026-W16.md", hostNote("Weekly", "2026-04-13", "intention:: Rest more"));
+      await seedEntry("Weekly/2026-W16.md", noteWith("Weekly", "2026-04-13", "intention: Rest more"));
 
       await waitForText("Rest more");
     });
@@ -274,10 +299,10 @@ describe("manual recipes", () => {
   describe("This day in earlier years", () => {
     it("lists only the same date in the years before, newest first", async () => {
       for (const date of ["2024-03-10", "2025-03-10", "2025-03-11", "2027-03-10"]) {
-        await seedDay(date, `oneline:: about ${date}`);
+        await seedDay(date, `oneline: about ${date}`);
       }
-      await seedDay("2023-03-10", "A day without a line.");
-      await seedDay("2022-03-10", "oneline::");
+      await seedDay("2023-03-10", "mood: 3");
+      await seedDay("2022-03-10", "oneline:");
 
       await createFrom(recipe("This day in earlier years"), "Daily", "2026-03-10", "Daily/2026-03-10.md");
 
@@ -292,7 +317,7 @@ describe("manual recipes", () => {
     // Every other test's gratitude is in the vault too, so the pick is narrowed to one entry by
     // pointing the recipe at a journal name only this note carries.
     it("shows an entry with a link to its note", async () => {
-      await seedEntry("Jar.md", "---\njournal: Jar\njournal-date: 2020-01-01\n---\ngratitude:: a long walk\n");
+      await seedEntry("Jar.md", "---\njournal: Jar\njournal-date: 2020-01-01\ngratitude: a long walk\n---\n");
 
       await createFrom(
         recipe("A random past gratitude").replace('"Daily"', '"Jar"'),
@@ -306,7 +331,7 @@ describe("manual recipes", () => {
     });
 
     it("shows an entry that is a date the way Dataview shows dates", async () => {
-      await seedEntry("Dates.md", "---\njournal: Dates\njournal-date: 2020-01-02\n---\ngratitude:: 2019-05-04\n");
+      await seedEntry("Dates.md", "---\njournal: Dates\njournal-date: 2020-01-02\ngratitude: 2019-05-04\n---\n");
 
       await createFrom(
         recipe("A random past gratitude").replace('"Daily"', '"Dates"'),
@@ -351,9 +376,9 @@ describe("manual recipes", () => {
     it("Weekly review shows the week's mood and highlights", async () => {
       await seedEntry(
         "Daily/2025-10-06.md",
-        "---\njournal: Daily\njournal-date: 2025-10-06\nmood: 4\n---\nhighlight:: the lake\n",
+        "---\njournal: Daily\njournal-date: 2025-10-06\nmood: 4\nhighlight: the lake\n---\n",
       );
-      await seedDay("2025-10-13", "highlight:: a week later");
+      await seedDay("2025-10-13", "highlight: a week later");
 
       await createFrom(recipe("Weekly review"), "Weekly", "2025-10-06", "Weekly/2025-W41.md");
 
@@ -365,11 +390,11 @@ describe("manual recipes", () => {
     });
 
     it("Yearly review gathers the year's highlights by month", async () => {
-      await seedDay("2023-01-01", "highlight:: new start");
-      await seedDay("2023-01-20", "highlight:: snow");
-      await seedDay("2023-12-31", "highlight:: fireworks");
-      await seedDay("2022-12-31", "highlight:: too early");
-      await seedDay("2024-01-01", "highlight:: too late");
+      await seedDay("2023-01-01", "highlight: new start");
+      await seedDay("2023-01-20", "highlight: snow");
+      await seedDay("2023-12-31", "highlight: fireworks");
+      await seedDay("2022-12-31", "highlight: too early");
+      await seedDay("2024-01-01", "highlight: too late");
 
       await createFrom(recipe("Yearly review"), "Yearly", "2023-01-01", "Yearly/2023.md");
 

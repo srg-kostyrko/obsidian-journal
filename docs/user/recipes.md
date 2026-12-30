@@ -1,8 +1,8 @@
 # Recipes
 
 Some of what people keep in a journal is text rather than a value: what they were grateful for, the
-best moment of the day, an intention for the week. That needs no feature of its own. It is a few lines
-in a journal's template, and the [Dataview](https://blacksmithgu.github.io/obsidian-dataview/) plugin
+best moment of the day, an intention for the week. That needs no feature of its own. It is a few
+properties in a journal's template, and the [Dataview](https://blacksmithgu.github.io/obsidian-dataview/) plugin
 can read them back: a week's entries in the weekly note, or this day in earlier years.
 
 For a value you want on the calendar, such as a mood or a habit, use a [routine](/routines).
@@ -13,22 +13,29 @@ your own. Each one goes into the note listed under **Templates** in that journal
 
 ## Writing it down
 
-In the daily template, give each thing you want to find again a line of its own, with a name followed
-by two colons:
+Keep each thing you want to find again in a property of the note, next to the ones Journals and your
+[routines](/routines) already write there. At the top of the daily template:
 
 ```markdown
-## Evening
-
-gratitude::
-highlight::
-oneline::
+---
+gratitude: []
+highlight:
+oneline:
+---
 ```
 
-Write the text after the colons. For a second entry, repeat the line, name included. Dataview calls
-these inline fields. The queries below look for the names, so plain bullets under a heading stay out of
-them.
+If the template already has properties, add these lines to them. Fill them in and change them in the
+note's properties, as you would any other. `gratitude` is a list, so it can hold several entries. The
+queries read the properties each time, so a later edit shows up in every note that lists it.
 
-Daily gratitude can turn into a chore. If it does, put the line in the weekly template instead and
+To be asked for one of these when the note is created, use a [question](/questions) that saves its answer
+to a property of the same name. The queries work the same.
+
+Text in the body of the note, such as bullets under a heading, is not found by the queries below. Dataview
+can also read `gratitude::` lines from the body, but keep each thing in one place: with both, the two are
+mixed together and the lists come out wrong.
+
+Daily gratitude can turn into a chore. If it does, put the property in the weekly template instead and
 change `Daily` to `Weekly` in the queries.
 
 ## Reading it back
@@ -93,8 +100,8 @@ GROUP BY journal
 
 ### This week's intention
 
-An `intention::` line in the weekly note, shown in every daily note of that week. It appears as soon as
-the weekly note has one. In the daily template:
+The `intention` property of the weekly note, shown in every daily note of that week. It appears as soon
+as the weekly note has one. In the daily template:
 
 ````markdown
 ```dataview
@@ -108,7 +115,7 @@ For the month's intention, use `{{journal_link(Monthly)}}` instead, and keep the
 
 ### This day in earlier years
 
-The `oneline::` entry of the same date in every year before, newest first. In the daily template:
+The `oneline` property of the same date in every year before, newest first. In the daily template:
 
 ````markdown
 ```dataview
@@ -145,11 +152,16 @@ Starting points to cut down. A short template you fill in beats a long one you s
 
 ### Daily shutdown
 
-Close the day: see what is still open, decide about it, and name where tomorrow starts. The block
+Close the day: see what is still open, decide about it, and name where tomorrow starts, in the
+`tomorrow` property. The block
 [lists the day's unfinished tasks](/tasks#listing-tasks-in-a-note): those in the note and its notelets,
 and those dated that day elsewhere. In the daily template:
 
 ````markdown
+---
+tomorrow:
+---
+
 ## Shutdown
 
 Still open today:
@@ -157,8 +169,6 @@ Still open today:
 ```journal-tasks
 status: open
 ```
-
-tomorrow::
 ````
 
 What you leave open in the note itself can [roll into tomorrow's note](/tasks#rolling-tasks-forward) by command or by
@@ -189,6 +199,10 @@ What went well, what did not, and what to change, under the week's own mood and 
 need Dataview. In the weekly template:
 
 ````markdown
+---
+intention:
+---
+
 ## Looking back
 
 ```dataview
@@ -215,11 +229,9 @@ SORT journal-date ASC
 ## Minus
 
 ## Next
-
-intention::
 ````
 
-The `intention::` line is the one [the daily notes show](#this-week-s-intention).
+The `intention` property is the one [the daily notes show](#this-week-s-intention).
 
 ### Yearly review
 
