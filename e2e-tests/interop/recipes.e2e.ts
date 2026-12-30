@@ -1,10 +1,11 @@
 import { browser, expect } from "@wdio/globals";
 
 import { openInReadingMode } from "../journeys/code-blocks.js";
-import { recipe } from "../support/manual.js";
+import { manualText, recipe } from "../support/manual.js";
 import {
   createFrom,
   expectPlainNote,
+  expectReadingText,
   expectRows,
   noteWith,
   recordMood,
@@ -89,6 +90,40 @@ describe("manual recipes", () => {
       await expectRows([["4.5", "7.5"]]);
     });
 
+    it("covers a whole quarter and a whole custom interval", async () => {
+      await seedDay("2024-06-30", "mood: 1\nsleep-hours: 1");
+      await seedDay("2024-07-01", "mood: 3\nsleep-hours: 6");
+      await seedDay("2024-07-14", "mood: 4\nsleep-hours: 7");
+      await seedDay("2024-07-15", "mood: 5\nsleep-hours: 8");
+      await seedDay("2024-09-30", "mood: 5\nsleep-hours: 8");
+      await seedDay("2024-10-01", "mood: 1\nsleep-hours: 1");
+
+      await createFrom(recipe("Averages"), "Sprints", "2024-07-01", "Sprints/2024-07-01.md");
+      await expectRows([["3.5", "6.5"]]);
+
+      await createFrom(recipe("Averages"), "Quarterly", "2024-07-01", "Quarterly/2024-Q3.md");
+      await expectRows([["4.3", "7.3"]]);
+    });
+
+    it("reads a property with a space through its hyphenated name", async () => {
+      await seedDay("2024-02-05", "My Mood: 4\nsleep-hours: 7");
+
+      await createFrom(
+        recipe("Averages").replace("rows.mood", "rows.my-mood"),
+        "Weekly",
+        "2024-02-05",
+        "Weekly/2024-W06.md",
+      );
+
+      await expectRows([["4", "7"]]);
+    });
+
+    it("says there is nothing to show when the period has no daily notes", async () => {
+      await createFrom(recipe("Averages"), "Weekly", "2020-02-03", "Weekly/2020-W06.md");
+
+      await expectReadingText("No results to show");
+    });
+
     // The values the queries read are the ones the Routines block writes, on the first go and on a change.
     it("follows a mood recorded and then changed in the Routines block", async () => {
       const day = "Daily/2025-06-02.md";
@@ -126,6 +161,18 @@ describe("manual recipes", () => {
       await createFrom(recipe("Totals"), "Monthly", "2026-03-01", "Monthly/2026-03.md");
 
       await expectRows([["15.2", "3"]]);
+    });
+  });
+
+  describe("Totals and counts of nothing", () => {
+    it("show a dash for the total and zero for each count", async () => {
+      await seedDay("2020-03-02", "mood: 3");
+
+      await createFrom(recipe("Totals"), "Monthly", "2020-03-01", "Monthly/2020-03.md");
+      await expectRows([["-", "0"]]);
+
+      await createFrom(recipe("Counts of a check"), "Weekly", "2020-03-02", "Weekly/2020-W10.md");
+      await expectRows([["0", "0", "0"]]);
     });
   });
 
@@ -231,23 +278,35 @@ describe("manual recipes", () => {
       ]);
     });
 
-    it("splits by a number, with an unrecorded one among the other days", async () => {
-      await seedDay("2025-02-01", "sleep-hours: 7\nmood: 5");
-      await seedDay("2025-02-02", "sleep-hours: 5\nmood: 2");
-      await seedDay("2025-02-03", "mood: 3");
+    // The condition is the page's own, so a reader who copies it gets these groups.
+    for (const { comparison, date, note, expected } of [
+      { comparison: ">= 7", date: "2025-02-01", note: "Monthly/2025-02.md", expected: ["5", "2"] },
+      { comparison: "< 7", date: "2024-02-01", note: "Monthly/2024-02.md", expected: ["2", "3"] },
+    ]) {
+      it(`splits by a number ${comparison}, with text and unrecorded days among the others`, async () => {
+        const month = date.slice(0, 7);
+        await seedDay(`${month}-21`, "sleep-hours: 7\nmood: 5");
+        await seedDay(`${month}-22`, "sleep-hours: 5\nmood: 2");
+        await seedDay(`${month}-23`, "mood: 1");
+        await seedDay(`${month}-24`, 'sleep-hours: "8"\nmood: 3');
+        const suggested = 'typeof(sleep-hours) = "number" AND sleep-hours >= 7';
+        expect(manualText("recipes.md")).toContain(suggested);
 
-      await createFrom(
-        recipe("One routine against another").replace('gym = "done"', "sleep-hours >= 7"),
-        "Monthly",
-        "2025-02-01",
-        "Monthly/2025-02.md",
-      );
+        await createFrom(
+          recipe("One routine against another").replace('gym = "done"', () =>
+            suggested.replace(">= 7", () => comparison),
+          ),
+          "Monthly",
+          date,
+          note,
+        );
 
-      await expectRows([
-        ["Gym days", "5", "1"],
-        ["Other days", "2.5", "2"],
-      ]);
-    });
+        await expectRows([
+          ["Gym days", expected[0] ?? "", "1"],
+          ["Other days", expected[1] ?? "", "3"],
+        ]);
+      });
+    }
   });
 
   describe("review templates", () => {

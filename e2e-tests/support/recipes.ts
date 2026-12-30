@@ -91,12 +91,13 @@ function renderedRows(): Promise<string[][]> {
 // Dataview indexes on its own clock and re-renders when it catches up. The wait's own timeout says
 // only that rows differed, so the last read is asserted to show how.
 export async function expectRows(expected: string[][]): Promise<void> {
+  let last: string[][] = [];
   await waitForState(
-    renderedRows,
+    async () => (last = await renderedRows()),
     (rows) => JSON.stringify(rows) === JSON.stringify(expected),
     "Dataview rows never settled",
   ).catch(() => undefined);
-  expect(await renderedRows()).toEqual(expected);
+  expect(last).toEqual(expected);
 }
 
 export function errorCount(): Promise<number> {
@@ -110,4 +111,8 @@ export function errorCount(): Promise<number> {
 export async function expectPlainNote(path: string): Promise<void> {
   expect(await contentOf(path)).not.toContain("{{");
   expect(await errorCount()).toBe(0);
+}
+
+export async function expectReadingText(expected: string): Promise<void> {
+  await expect($(READING_VIEW)).toHaveText(expect.stringContaining(expected));
 }

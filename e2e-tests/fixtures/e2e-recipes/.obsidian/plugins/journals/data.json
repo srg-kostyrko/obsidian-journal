@@ -163,6 +163,71 @@
         "sources": []
       },
       "routines": []
+    },
+    "Quarterly": {
+      "name": "Quarterly",
+      "write": {
+        "type": "quarter"
+      },
+      "folder": "Quarterly",
+      "timeline": {
+        "start": "",
+        "end": {
+          "kind": "never"
+        }
+      },
+      "dateFormat": "YYYY-MM-DD",
+      "nameTemplate": "{{date:YYYY-[Q]Q}}",
+      "templates": ["Templates/Quarterly.md"],
+      "frontmatter": {
+        "dateField": "journal-date",
+        "startDateField": "journal-start-date",
+        "endDateField": "journal-end-date",
+        "noteletField": "journal-notelet",
+        "addStartDate": false,
+        "addEndDate": false
+      },
+      "numbering": {
+        "enabled": false,
+        "anchorDate": "",
+        "allowBefore": false,
+        "sources": []
+      },
+      "routines": []
+    },
+    "Sprints": {
+      "name": "Sprints",
+      "write": {
+        "type": "custom",
+        "every": "week",
+        "duration": 2,
+        "anchorDate": "2024-07-01"
+      },
+      "folder": "Sprints",
+      "timeline": {
+        "start": "",
+        "end": {
+          "kind": "never"
+        }
+      },
+      "dateFormat": "YYYY-MM-DD",
+      "nameTemplate": "{{start_date}}",
+      "templates": ["Templates/Sprints.md"],
+      "frontmatter": {
+        "dateField": "journal-date",
+        "startDateField": "journal-start-date",
+        "endDateField": "journal-end-date",
+        "noteletField": "journal-notelet",
+        "addStartDate": false,
+        "addEndDate": false
+      },
+      "numbering": {
+        "enabled": false,
+        "anchorDate": "",
+        "allowBefore": false,
+        "sources": []
+      },
+      "routines": []
     }
   }
 }
