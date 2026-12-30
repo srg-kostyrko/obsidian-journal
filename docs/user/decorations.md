@@ -584,8 +584,8 @@ Example: [A shelf color and a crowded cell](#a-shelf-color-and-a-crowded-cell).
 - **Match badge.** Each decoration in a settings list says how often it matched recently: "Matched 3
   of the last 90 days", or "Matched nothing in the last 26 weeks". The window is 90 days, 26 weeks,
   12 months, 8 quarters, 5 years or 20 intervals, counted back from today — or forward, for a journal
-  that has not started. A period where a [routine color](#ramp) leaves the decoration nothing to draw is
-  not counted. A decoration made only of [checks' goals](#routine-goal) over the same length of period
+  that has not started. A period where a [routine color](#ramp), or a
+  [text](#text) with no value, leaves the decoration nothing to draw is not counted. A decoration made only of [checks' goals](#routine-goal) over the same length of period
   counts the weeks or months it can mark, though its journal is daily. A note-size decoration shows no count — working it out would mean reading every
   note in the window — but still says "No notes yet" when the window holds no notes at all.
 - **Explain decorations.** Right-click a decorated cell — in a calendar, a navigation block, or a

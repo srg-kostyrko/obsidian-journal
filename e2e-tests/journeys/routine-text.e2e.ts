@@ -24,6 +24,8 @@ const waterDay = dayAnchor(9);
 const stepsDay = dayAnchor(11);
 const crowdedDay = dayAnchor(13);
 const sleepDay = dayAnchor(15);
+const dottedDay = dayAnchor(17);
+const centeredDay = dayAnchor(19);
 
 type Values = Record<string, number>;
 
@@ -79,6 +81,23 @@ async function waitForTexts(anchor: string, expected: readonly string[]): Promis
   return shown;
 }
 
+interface Span {
+  left: number;
+  right: number;
+}
+
+function dotsOn(anchor: string): Promise<Span[]> {
+  return browser.execute(
+    (root: string, at: string) =>
+      [...document.querySelectorAll(`${root} [data-anchor="${CSS.escape(at)}"] .shape-decoration`)].map((dot) => {
+        const { left, right } = dot.getBoundingClientRect();
+        return { left, right };
+      }),
+    MONTH_VIEW,
+    anchor,
+  );
+}
+
 function rowHeights(): Promise<number[]> {
   return browser.execute(
     (root: string) =>
@@ -111,7 +130,7 @@ describe("a routine's text in a calendar cell", () => {
     await clickDialogButton(m.common_action_create());
     await waitForDialogClosed();
     await waitForSettings(
-      (settings) => settings.journals?.daily?.decorations?.length === 4,
+      (settings) => settings.journals?.daily?.decorations?.length === 6,
       "the decoration made from the number was not saved",
     );
     await closeSettings();
@@ -141,6 +160,24 @@ describe("a routine's text in a calendar cell", () => {
     const [left, right] = shown.toSorted((a, b) => a.left - b.left);
     expect(left.right).toBeLessThanOrEqual(right.left);
     expect(shown.some(({ cut }) => cut)).toBe(true);
+  });
+
+  it("keeps a long centered text clear of the marks on both sides of it", async () => {
+    await record(dottedDay, { water: 1234, streak: 3 });
+    const [text] = await waitForTexts(dottedDay, ["1234 glasses"]);
+    const dots = await dotsOn(dottedDay);
+    const [left, right] = dots.toSorted((a, b) => a.left - b.left);
+    expect(left.right).toBeLessThanOrEqual(text.left);
+    expect(text.right).toBeLessThanOrEqual(right.left);
+  });
+
+  it("shares the row between a centered text and one beside it", async () => {
+    await record(centeredDay, { water: 1234, pages: 120 });
+    const shown = await waitForTexts(centeredDay, ["1234 glasses", "120 pages read"]);
+    const [side, center] = shown.toSorted((a, b) => a.left - b.left);
+    expect(side.right).toBeLessThanOrEqual(center.left);
+    const widths = [side.right - side.left, center.right - center.left];
+    expect(Math.min(...widths)).toBeGreaterThan(Math.max(...widths) / 2);
   });
 
   it("keeps every row the same height, with values and without", async () => {

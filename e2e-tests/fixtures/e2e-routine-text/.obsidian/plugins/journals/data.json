@@ -111,6 +111,52 @@
               "size": 0.6
             }
           ]
+        },
+        {
+          "mode": "and",
+          "conditions": [
+            {
+              "type": "routine",
+              "routineId": "streak-id",
+              "condition": "recorded"
+            }
+          ],
+          "styles": [
+            {
+              "type": "shape",
+              "size": 0.4,
+              "shape": "circle",
+              "color": {
+                "type": "theme",
+                "name": "text-accent"
+              },
+              "placement_x": "left",
+              "placement_y": "bottom"
+            }
+          ]
+        },
+        {
+          "mode": "and",
+          "conditions": [
+            {
+              "type": "routine",
+              "routineId": "streak-id",
+              "condition": "recorded"
+            }
+          ],
+          "styles": [
+            {
+              "type": "shape",
+              "size": 0.4,
+              "shape": "circle",
+              "color": {
+                "type": "theme",
+                "name": "text-accent"
+              },
+              "placement_x": "right",
+              "placement_y": "bottom"
+            }
+          ]
         }
       ],
       "routines": [
@@ -139,6 +185,13 @@
           "id": "sleep-id",
           "name": "Sleep",
           "frontmatterKey": "sleep",
+          "kind": "number",
+          "unit": ""
+        },
+        {
+          "id": "streak-id",
+          "name": "Streak",
+          "frontmatterKey": "streak",
           "kind": "number",
           "unit": ""
         }

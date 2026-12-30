@@ -19,19 +19,37 @@ interface MarkRow {
   readonly places: readonly [Placement, Placement, Placement];
   /** How the row shares its width, when it holds a text; without one every slot keeps its third. */
   readonly flow: RowFlow | undefined;
+  readonly columns: string | undefined;
 }
 
 const rows = computed<readonly MarkRow[]>(() =>
   (["top", "middle", "bottom"] as const).map((name) => {
     const places = [`left_${name}`, `center_${name}`, `right_${name}`] as const;
-    return { name, places, flow: name === "middle" ? undefined : flowOf(places) };
+    const flow = name === "middle" ? undefined : flowOf(places);
+    return { name, places, flow, columns: flow && columnsOf(places, flow) };
   }),
 );
 
+function holdsText(place: Placement): boolean {
+  return props.marks[place].some((mark) => mark.type === "text");
+}
+
 function flowOf(places: MarkRow["places"]): RowFlow | undefined {
-  if (places.every((place) => props.marks[place].every((mark) => mark.type !== "text"))) return undefined;
+  if (places.every((place) => !holdsText(place))) return undefined;
   if (places.filter((place) => props.marks[place].length > 0).length === 1) return "one";
   return props.marks[places[1]].length > 0 ? "centered" : "sides";
+}
+
+// Only a text can give way, so a slot of marks alone never gets less than they take up.
+function columnsOf([left, center, right]: MarkRow["places"], flow: RowFlow): string {
+  const track = (place: Placement, most: "auto" | "1fr"): string =>
+    `minmax(${holdsText(place) ? "0" : "min-content"}, ${most})`;
+  if (flow === "one") return "minmax(0, 1fr)";
+  if (flow === "sides") return `${track(left, "auto")} ${track(right, "auto")}`;
+  // Equal sides keep the center on the date, but take only what it leaves over, which can be nothing.
+  // A text at the side needs a share of its own, even where that moves the center a little.
+  const side = holdsText(center) && (holdsText(left) || holdsText(right)) ? "auto" : "1fr";
+  return `${track(left, side)} ${track(center, "auto")} ${track(right, side)}`;
 }
 
 const capped = computed(() => capMarks(props.marks, props.limit));
@@ -83,7 +101,14 @@ function capturePopover(element: Element | ComponentPublicInstance | null): void
 
 <template>
   <span class="cell-marks">
-    <span v-for="row of rows" :key="row.name" class="mark-row" :class="`mark-row-${row.name}`" :data-flow="row.flow">
+    <span
+      v-for="row of rows"
+      :key="row.name"
+      class="mark-row"
+      :class="`mark-row-${row.name}`"
+      :data-flow="row.flow"
+      :style="{ gridTemplateColumns: row.columns }"
+    >
       <template v-for="place of row.places" :key="place">
         <span v-if="marks[place].length > 0" :class="`place place-${place}`">
           <DecorationMark v-for="(mark, i) of capped[place].visible" :key="i" :mark="mark" />
@@ -195,6 +220,7 @@ function capturePopover(element: Element | ComponentPublicInstance | null): void
 .mark-row[data-flow] {
   display: grid;
   column-gap: 2px;
+  justify-content: space-between;
   min-width: 0;
 }
 .mark-row-top[data-flow] {
@@ -204,16 +230,6 @@ function capturePopover(element: Element | ComponentPublicInstance | null): void
 .mark-row-bottom[data-flow] {
   grid-area: 3 / 1 / 4 / -1;
   align-self: end;
-}
-.mark-row[data-flow="one"] {
-  grid-template-columns: minmax(0, 1fr);
-}
-.mark-row[data-flow="sides"] {
-  grid-template-columns: minmax(0, auto) minmax(0, auto);
-  justify-content: space-between;
-}
-.mark-row[data-flow="centered"] {
-  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
 }
 .mark-row[data-flow] > .place {
   grid-area: auto;
