@@ -34,6 +34,7 @@ export default defineConfig({
           { text: "Routines", link: "/routines" },
           { text: "Notelets", link: "/notelets" },
           { text: "Tasks", link: "/tasks" },
+          { text: "Recipes", link: "/recipes" },
           { text: "Decorations", link: "/decorations" },
           { text: "Commands", link: "/commands" },
         ],
