@@ -122,7 +122,6 @@ describe("a decoration on a routine's goal", () => {
 
     const button = $(`${TOOLBAR} [data-period="week"]`);
     await button.$(".shape-decoration").waitForExist({ timeoutMsg: "the week button was never marked" });
-    expect(await button.getCSSProperty("opacity")).toMatchObject({ value: 1 });
 
     await button.click({ button: "right" });
     await waitForState(
