@@ -45,9 +45,11 @@ function unwrittenAnchors(report: RollReport): readonly string[] {
 }
 
 // Clean means every earlier note was read and written: one skipped as indexing or unreadable may be
-// the very note the pause is about, still offering what the paused roll already copied.
+// the very note the pause is about, still offering what the paused roll already copied. A roll
+// that found no target read and wrote nothing, so it cannot lift a pause either.
 function isClean(report: RollReport): boolean {
   return (
+    !report.noTarget &&
     report.failedSources.length === 0 &&
     report.unsavedSources.length === 0 &&
     report.changedSources.length === 0 &&

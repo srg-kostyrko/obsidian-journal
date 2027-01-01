@@ -13,7 +13,9 @@ export function indentOf(line: string): number {
   return width;
 }
 
-const QUOTE_PREFIX = /^(?:>[ \t]?)*/u;
+// Up to three spaces before the first marker and extra spaces between nested markers are accepted.
+// Only one space after the final marker belongs to the quote; any more is list indentation.
+const QUOTE_PREFIX = /^ {0,3}(?:>[ \t]*)*>[ \t]?/u;
 
 interface Measured {
   readonly depth: number;
