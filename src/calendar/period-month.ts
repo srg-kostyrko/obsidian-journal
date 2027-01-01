@@ -1,5 +1,6 @@
 import type { Result } from "@/infrastructure/result";
 
+import { anchorFromMoment } from "./ascii-digits";
 import { localMoment } from "./calendar";
 import { CalendarDate } from "./calendar-date";
 import { WeekPeriod } from "./period-week";
@@ -54,7 +55,7 @@ export class MonthPeriod implements PeriodBase<MonthPeriod> {
   *days(): Iterable<CalendarDate> {
     let cursor = localMoment(this.start.toAnchor(), "YYYY-MM-DD", true);
     const endAnchor = this.end.toAnchor();
-    while (cursor.format("YYYY-MM-DD") <= endAnchor) {
+    while (anchorFromMoment(cursor) <= endAnchor) {
       yield CalendarDate._fromMoment(cursor);
       cursor = cursor.clone().add(1, "day");
     }

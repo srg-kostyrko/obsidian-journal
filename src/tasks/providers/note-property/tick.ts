@@ -69,10 +69,10 @@ export class NotePropertyTicker {
         if (isRecurring(frontmatter, state.recurrenceProperties)) throw new RecurringAtWrite();
         frontmatter[state.statusProperty] = statusValue(canonical);
         if (completedProperty !== "") {
-          if (isDone(target)) frontmatter[completedProperty] = now.format("YYYY-MM-DD");
+          if (isDone(target)) frontmatter[completedProperty] = now.toAnchor();
           else delete frontmatter[completedProperty];
         }
-        if (modifiedProperty !== "") frontmatter[modifiedProperty] = now.format("YYYY-MM-DDTHH:mm:ssZ");
+        if (modifiedProperty !== "") frontmatter[modifiedProperty] = now.toTimestamp();
       })
       .mapErr((error): TickError => {
         if (error.kind !== "frontmatter-failed") return error;

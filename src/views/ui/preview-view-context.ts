@@ -1,6 +1,6 @@
 import { computed, shallowRef } from "vue";
 
-import { Clock, type AnchorString } from "@/calendar";
+import { Clock } from "@/calendar";
 import { useService } from "@/infrastructure/di";
 
 import { provideViewContext, type RefDateOrigin } from "../view-context";
@@ -18,7 +18,7 @@ export function provideViewPreviewContext(viewId: ViewId): void {
   provideViewContext({
     viewId,
     viewName: computed(() => view.value?.name ?? ""),
-    refDate: computed(() => Clock.now().format("YYYY-MM-DD") as AnchorString),
+    refDate: computed(() => Clock.now().toAnchor()),
     refDateOrigin: shallowRef<RefDateOrigin>("navigate"),
     followActiveDate: shallowRef(true),
     shelf: computed(() => view.value?.defaultShelf ?? null),

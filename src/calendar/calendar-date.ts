@@ -1,5 +1,6 @@
 import { Err, Ok, type Result } from "@/infrastructure/result";
 
+import { anchorFromMoment, toAsciiDigits } from "./ascii-digits";
 import { localMoment } from "./calendar";
 import { DateFormatError, ParseError } from "./errors";
 
@@ -16,7 +17,7 @@ export class CalendarDate {
   static parse(input: string, format?: string): Result<CalendarDate, ParseError> {
     const effectiveFormat = format ?? ANCHOR_FORMAT;
     try {
-      const m = localMoment(input, effectiveFormat, true);
+      const m = localMoment(toAsciiDigits(input), effectiveFormat, true);
       if (!m.isValid()) {
         return new Err(new ParseError(input, format));
       }
@@ -27,11 +28,11 @@ export class CalendarDate {
   }
 
   static fromAnchor(s: AnchorString): CalendarDate {
-    return this._fromMoment(localMoment(s, ANCHOR_FORMAT, true));
+    return this._fromMoment(localMoment(toAsciiDigits(s), ANCHOR_FORMAT, true));
   }
 
   static _fromMoment(m: ReturnType<typeof localMoment>): CalendarDate {
-    return new CalendarDate(m.year(), m.month() + 1, m.date(), m.format(ANCHOR_FORMAT) as AnchorString);
+    return new CalendarDate(m.year(), m.month() + 1, m.date(), anchorFromMoment(m));
   }
 
   readonly #anchor: AnchorString;

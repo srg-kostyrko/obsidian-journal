@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 
-import { Clock, type AnchorString } from "@/calendar";
+import { Clock } from "@/calendar";
 import { m } from "@/i18n";
 import { useService } from "@/infrastructure/di";
 import { Flows } from "@/infrastructure/flows";
@@ -50,7 +50,7 @@ const journalsVM = useService(JournalsViewModel);
 const config = computed(() => journalsVM.getJournal(journalName).getOrUndefined());
 const expanded = ref(false);
 
-const todayAnchor = computed(() => Clock.now().format("YYYY-MM-DD") as AnchorString);
+const todayAnchor = computed(() => Clock.now().toAnchor());
 const previewPeriod = computed(() =>
   config.value ? periodForJournal(config.value.write, todayAnchor.value) : undefined,
 );
