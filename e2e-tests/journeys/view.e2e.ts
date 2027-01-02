@@ -236,6 +236,28 @@ function sprintAnchorThisMonth(): string {
   return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
 }
 
+// The fixture's side marks widen every column past the sidebar, so the grid's later columns are cut
+// off and a real click on them misses. A Monday is in the first two columns whether the week starts
+// on Sunday or Monday.
+function secondMondayAnchor(): string {
+  const now = new Date();
+  const firstWeekday = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
+  return dayAnchor(8 + ((1 - firstWeekday + 7) % 7));
+}
+
+// The fixture's sprint journal decorates with this corner; its daily journal's corners are other colors.
+const SPRINT_CORNER_HEX = "#ff00ff";
+
+async function cornerHexes(host: string): Promise<(string | undefined)[]> {
+  const corners = await $$(`${host} .decoration-corner`).getElements();
+  const hexes: (string | undefined)[] = [];
+  for (const corner of corners) {
+    const color = await corner.getCSSProperty("border-top-color");
+    hexes.push((color.parsed as { hex?: string }).hex);
+  }
+  return hexes;
+}
+
 describe("calendar view", () => {
   describe("journeys", () => {
     before(async () => {
@@ -243,7 +265,7 @@ describe("calendar view", () => {
     });
 
     it("creates, opens, and live-activates a day note when its calendar cell is clicked", async () => {
-      const anchor = dayAnchor(15);
+      const anchor = secondMondayAnchor();
       const path = `day/${anchor}.md`;
 
       await openCalendarView();
@@ -928,14 +950,24 @@ describe("calendar view", () => {
       // The interval entry going active proves the index and view have processed the seeded
       // note, so the day cell's decoration eval (driven off the same index event) has settled
       // before we assert it carries nothing.
-      const entry = $(`${sprintSection} [data-anchor="${anchor}"]`);
+      const entrySelector = `${sprintSection} [data-anchor="${anchor}"]`;
+      const entry = $(entrySelector);
       await waitForState(
         async () => (await entry.getAttribute("data-active")) ?? undefined,
         (value) => value === "true",
         "the open custom-interval note's entry did not become active",
       );
 
-      await expect(calendar.cell(anchor).$(".decoration-corner")).not.toExist();
+      await waitForState(
+        () => cornerHexes(entrySelector),
+        (hexes) => hexes.includes(SPRINT_CORNER_HEX),
+        "the sprint's interval entry did not paint its has-note corner",
+      );
+
+      // By color, not by absence: in some months the sprint starts on a day the daily journal decorates.
+      expect(await cornerHexes(`${MONTH_VIEW} .notes-month-view__day[data-anchor="${anchor}"]`)).not.toContain(
+        SPRINT_CORNER_HEX,
+      );
     });
   });
 
