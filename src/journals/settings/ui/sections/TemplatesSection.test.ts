@@ -1,6 +1,6 @@
 import userEvent from "@testing-library/user-event";
 import { screen, waitFor } from "@testing-library/vue";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { m } from "@/i18n";
 import { JournalsRepository } from "@/journals";
@@ -55,6 +55,15 @@ describe("TemplatesSection", () => {
   });
 
   describe("template path preview", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-05-19T12:00:00"));
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
     it("renders the path preview only when the path contains a variable", async () => {
       const harness = await testContainer({
         modules: [journalsCoreModule],

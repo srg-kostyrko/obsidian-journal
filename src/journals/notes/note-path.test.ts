@@ -1111,6 +1111,10 @@ describe("bodyContextFor", () => {
 });
 
 describe("NotePathService week_of_month", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   describe("a weekly note named by its month and week number", () => {
     let harness: TestHarness;
 
@@ -1139,7 +1143,11 @@ describe("NotePathService week_of_month", () => {
       expect(result.isOk() && result.value).toBe("September week 3.md");
     });
 
-    it("recovers the week whose number a name carries", () => {
+    // The name carries no year, so it reads as the current one.
+    it("recovers the week of the current year whose number a name carries", () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-05-19T12:00:00"));
+
       const result = harness.resolve(NotePathService).candidateFor("weekly", "September week 3.md" as VaultPath);
 
       expect(unwrap(result).anchor).toBe("2026-09-14");
