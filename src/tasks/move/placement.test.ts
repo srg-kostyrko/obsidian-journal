@@ -118,6 +118,32 @@ describe("placeGroups", () => {
     expect(placeGroups(target, [group("Tasks", "- [ ] x")], "")).toBe(`${target}- [ ] x\n`);
   });
 
+  it("a heading may be indented up to three spaces", () => {
+    const target = "  ## Tasks\n- [ ] a\n## Other\n- [ ] o\n";
+    expect(placeGroups(target, [group("Tasks", "- [ ] x")], "")).toBe(
+      "  ## Tasks\n- [ ] a\n- [ ] x\n## Other\n- [ ] o\n",
+    );
+  });
+
+  it("closing hashes separated by spaces still match the heading text", () => {
+    const target = "## Tasks # #\n- [ ] a\n## Other\n- [ ] o\n";
+    expect(placeGroups(target, [group("Tasks", "- [ ] x")], "")).toBe(
+      "## Tasks # #\n- [ ] a\n- [ ] x\n## Other\n- [ ] o\n",
+    );
+  });
+
+  it("an underlined heading matches by its text", () => {
+    const target = "Tasks\n---\n- [ ] a\n## Other\n- [ ] o\n";
+    expect(placeGroups(target, [group("Tasks", "- [ ] x")], "")).toBe(
+      "Tasks\n---\n- [ ] a\n- [ ] x\n## Other\n- [ ] o\n",
+    );
+  });
+
+  it("a heading indented four spaces is code, not a section", () => {
+    const target = "    ## Tasks\n- [ ] a\n## Other\n- [ ] o\n";
+    expect(placeGroups(target, [group("Tasks", "- [ ] x")], "")).toBe(`${target}- [ ] x\n`);
+  });
+
   it("a trailing hash belongs to the heading unless a closing sequence follows whitespace", () => {
     const target = "## C#\n- [ ] a\n\n## Tasks ##\n- [ ] b\n";
     expect(placeGroups(target, [group("C#", "- [ ] x")], "")).toBe("## C#\n- [ ] a\n- [ ] x\n\n## Tasks ##\n- [ ] b\n");

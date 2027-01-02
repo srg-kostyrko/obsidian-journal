@@ -1,10 +1,16 @@
 import { hiddenLines } from "./hidden-lines";
 import { lineHasTag } from "./line-tags";
-import { ancestorsOf } from "./subtree";
+import { ancestorsOf, indentOf } from "./subtree";
 
 import type { BlockGroup } from "./plan";
 
-const HEADING = /^(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/;
+const ATX_HEADING = /^[ \t]*(#{1,6})(?=[ \t]|$)(.*)$/u;
+// Obsidian's heading text: trailing whitespace and a whitespace-preceded closing #-run go.
+const ATX_CLOSING = /(?:^|[ \t])[ \t#]*$/u;
+const HEADING_UNDERLINE = /^[ \t]*(=+|-+)[ \t]*$/u;
+const LIST_OR_QUOTE = /^[ \t]*(?:>|(?:[-*+]|\d+[.)])(?:[ \t]|$))/u;
+const THEMATIC_BREAK = /^[ \t]*(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,})$/u;
+const MAX_HEADING_INDENT = 3;
 
 interface HeadingAt {
   readonly index: number;
@@ -18,10 +24,27 @@ const isBlank = (line: string): boolean => line.trim() === "";
 function scanHeadings(lines: readonly string[]): HeadingAt[] {
   const hidden = hiddenLines(lines);
   const found: HeadingAt[] = [];
-  for (const [i, raw] of lines.entries()) {
+  for (let i = 0; i < lines.length; i++) {
     if (hidden.has(i)) continue;
-    const match = HEADING.exec(raw.replace(/\r$/, ""));
-    if (match) found.push({ index: i, level: (match[1] ?? "").length, text: match[2] ?? "" });
+    const line = lines[i] ?? "";
+    // Four spaces start an indented code block, not a heading.
+    if (indentOf(line) > MAX_HEADING_INDENT) continue;
+    const atx = ATX_HEADING.exec(line);
+    if (atx !== null) {
+      const text = (atx[2] ?? "").replace(ATX_CLOSING, "").trim();
+      found.push({ index: i, level: (atx[1] ?? "").length, text });
+      continue;
+    }
+    if (line.trim() === "" || LIST_OR_QUOTE.test(line) || THEMATIC_BREAK.test(line)) continue;
+    const underlineLine = lines[i + 1];
+    if (underlineLine === undefined || hidden.has(i + 1) || indentOf(underlineLine) > MAX_HEADING_INDENT) {
+      continue;
+    }
+    const underline = HEADING_UNDERLINE.exec(underlineLine);
+    if (underline === null) continue;
+    const marks = underline[1] ?? "";
+    found.push({ index: i, level: marks.startsWith("=") ? 1 : 2, text: line.trim() });
+    i++;
   }
   return found;
 }

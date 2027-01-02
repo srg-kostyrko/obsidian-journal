@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ancestorsOf, indentOf, subtreeEnd } from "./subtree";
+import { ancestorsOf, indentOf, isCheckboxLine, isListLine, subtreeEnd } from "./subtree";
 
 describe("indentOf", () => {
   it("counts a tab as four columns", () => {
@@ -31,6 +31,18 @@ describe("subtreeEnd", () => {
   it("a line at another quote depth is not part of the subtree", () => {
     expect(subtreeEnd(["> - [ ] Parent", ">>   - [ ] deeper", ">   - [ ] child"], 0)).toBe(0);
     expect(subtreeEnd(["- [ ] Parent", ">   - [ ] quoted", "    - [ ] child"], 0)).toBe(0);
+  });
+  it("a quote may have spaces before its marker", () => {
+    const lines = [" > - [ ] Parent", " >     - detail", " >     - [x] done kid", " > - [ ] Sibling"];
+    expect(isListLine(lines[0] ?? "")).toBe(true);
+    expect(isCheckboxLine(lines[0] ?? "")).toBe(true);
+    expect(subtreeEnd(lines, 0)).toBe(2);
+    expect(ancestorsOf(lines, 2)).toEqual([0]);
+  });
+  it("nested quote markers may have extra spaces between them", () => {
+    const lines = [">  > - [ ] Parent", ">  >     - detail", ">  > - [ ] Sibling"];
+    expect(isCheckboxLine(lines[0] ?? "")).toBe(true);
+    expect(subtreeEnd(lines, 0)).toBe(1);
   });
 });
 

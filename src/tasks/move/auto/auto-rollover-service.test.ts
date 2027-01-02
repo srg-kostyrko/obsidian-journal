@@ -821,6 +821,42 @@ describe("AutoRolloverService", () => {
     expect(await text(workTarget)).toBe("- [ ] Work item\n");
   });
 
+  it("an automatic roll that finds no target does not lift a pause left by a manual roll", async () => {
+    const { put, text, calls, boot, resume, notes, harness, index, realRoll } = await autoFor({
+      daily: automatic("daily"),
+      work: dayJournal("work"),
+    });
+    const source = put("daily", "2026-10-20", "- [ ] Call Bob\n");
+    const target = put("daily", "2026-10-21", "");
+    const release = holdLock(harness.resolve(MoveLocks), "daily");
+    const manual = realRoll("daily", { interactive: true });
+    await boot();
+
+    // The manual roll copies to today's note and then cannot write the source. Before the queued
+    // automatic roll gets its turn, today's note disappears from the index.
+    const process = notes.process.bind(notes);
+    const processSpy = vi.spyOn(notes, "process").mockImplementation((path, transform) => {
+      if (path === source) {
+        notes.delete(target);
+        index.unregister(target, "deleted");
+        return AsyncResult.err(new NoteWriteError(source, "disk full"));
+      }
+      return process(path, transform);
+    });
+    release();
+    expectOk(await manual);
+    await vi.advanceTimersByTimeAsync(SETTLE);
+    processSpy.mockRestore();
+    expect(calls("daily")).toBe(1);
+
+    put("daily", "2026-10-21", "");
+    await resume();
+    await vi.advanceTimersByTimeAsync(SETTLE);
+
+    expect(calls("daily")).toBe(1);
+    expect(await text(target)).toBe("");
+  });
+
   it("a roll by hand that could not update an earlier note leaves a journal that is not automatic alone", async () => {
     const { put, boot, notes, harness, realRoll } = await autoFor({
       daily: automatic("daily"),
