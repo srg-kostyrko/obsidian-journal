@@ -67,8 +67,9 @@ describe("POST /journals/:name/notes/:date", () => {
     const { api, send } = await restHarness();
     const ensureNote = vi.spyOn(api, "ensureNote");
     // A stand-in for what the host hands over on a non-JSON content type: an object whose
-    // prototype is not Object.prototype, the same shape a real Buffer has.
-    const bufferLike = Object.create({ constructor: { name: "Buffer" } }) as unknown;
+    // prototype is not Object.prototype, the same shape a real Buffer has. It carries answers so
+    // that reading it as a JSON body would show.
+    const bufferLike = Object.assign(Object.create({}) as object, { answers: { mood: "good" } });
 
     await send("post", "/journals/:name/notes/:date", createRequest({ body: bufferLike }));
 
